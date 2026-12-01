@@ -81,7 +81,7 @@
 pstackのスキルを使う時も、このファイルと `CONTRIBUTING.md` の規約をpstackの手順より優先する。pstackの手順のうち、次のものを置き換える。
 
 - コードを書く委任とレビューの委任では、pstackが `poteto-agent` か `general-purpose` を起動する手順でも、「エージェントの役割」の表の役を起動する。モデルとeffortは役の定義のfrontmatterに従い、pstackのモデルの表で決めない
-  - 調査・swarm・arena・interrogateのように、コードを書かずレビューでもない委任は、pstackの手順のとおりに起動してよい
+  - 調査の委任と、swarm・arena・interrogateの起動は、pstackの手順のとおりでよい。そこで出たコードの変更をPRにするのは実装役で、マージの判定は区分で決まるレビュー役の承認で行う
 - 委任の指示書の1行目に `worker.md` を読ませる時は、指示書に「`worker.md` と `AGENTS.md` が食い違う時は `AGENTS.md` に従う」と書く
 - マージは `CONTRIBUTING.md` の「マージ」と「スタックPR」に従う。pstackのShippingにあるsquashマージ・`--force-with-lease` のpush・`gh pr merge`・`watch-pr` は使わない。Shippingの「書いていないエージェントの判定」は、区分で決まるレビュー役の承認に置き換える
 - PRのタイトルは `CONTRIBUTING.md` のコミットメッセージの1行目の形にする。本文の見出しはpstackの6つを英語のまま使ってよく、文は日本語で書き、「決めきれなかった点」の見出しを別に加える
