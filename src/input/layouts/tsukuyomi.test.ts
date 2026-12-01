@@ -138,7 +138,7 @@ test('外来音は、pの後にTK音直入力法の位置で子音と母音の�
       count++;
     }
   }
-  assert.equal(count, 35);
+  assert.equal(count, 34);
 });
 
 test('同じかなの2つ目の打ち方と、文字を出さない入力は持たない', () => {

@@ -7,7 +7,7 @@
     "commit": "bc0b0783b54bd4bf6e393d57d95f24c9275c07d6",
     "path": "users/tokioka/seqkana.c",
     "sha256": "94b61ef38f66cbfd0e1f148bcd66238695b6040d977f9ed130660ce95800458b",
-    "transform": "front_face・back_face・dakuten・handakuten・i_row・has_smallの表・onchoku_letter・gairai・clusters・vowel_chordsを写し、ローマ字はかなに直した。front・backは前置のキーとqを持たない。gairaiのkwaとgwaは、定義書に従って くゎ・ぐゎ に直した。vowel_chordsは、2文字以上を出す組を除き、1つの母音とyで始まる組だけを写した"
+    "transform": "front_face・back_face・dakuten・handakuten・i_row・has_smallの表・onchoku_letter・gairai・clusters・vowel_chordsを写し、ローマ字はかなに直した。front・backは前置のキーとqを持たない。vowel_chordsは、2文字以上を出す組を除き、1つの母音とyで始まる組だけを写した"
   },
   "front": {
     "w": "こ",
@@ -159,8 +159,8 @@
     "qi": "くぃ",
     "qe": "くぇ",
     "qo": "くぉ",
-    "kwa": "くゎ",
-    "gwa": "ぐゎ",
+    "kwa": "くぁ",
+    "gwa": "ぐぁ",
     "swi": "すぃ",
     "zwi": "ずぃ",
     "fyu": "ふゅ",

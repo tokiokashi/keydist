@@ -18,7 +18,7 @@ import { faceFromEntries, fromFaces, withAliases, withSequenceInputs, type Face,
  * 直接書いた打鍵列は単打の層に数え、前置のキーをトリガーに数えない。
  *
  * 同じかなを出す打ち方が複数ある時は、定義がそのかなの節に書いた打ち方1つだけを入れる。
- * 入れないのは、`r`+`t`と`y`+`u`の！？、`d` `d`と`k` `k`の後の同じ手の裏、`l`の後の濁音を持たない表、
+ * 入れないのは、`r`+`t`と`y`+`u`の！？、`p`の後の`k`と`w`の くぁ（`q`の くぁ と同じかな）、`d` `d`と`k` `k`の後の同じ手の裏、`l`の後の濁音を持たない表、
  * `l` `l` `n`の っ、`p`の後に子音を1つずつ打つ外来音、`p`の後の`w`の小書き、`p`の後の じゃ・じゅ・じょ・ゔ、
  * `d`か`k`の後に裏のい段で打つ拗音である。
  * TK音直入力法の母音のコンボのうち、2文字以上を出すもの（ふぁん等）も入れない。
@@ -223,8 +223,7 @@ const GAIRAI: Array<{ consonant: string; vowel: string; output: string }> = [
   { consonant: 'q', vowel: 'i', output: 'くぃ' },
   { consonant: 'q', vowel: 'e', output: 'くぇ' },
   { consonant: 'q', vowel: 'o', output: 'くぉ' },
-  { consonant: 'kw', vowel: 'a', output: 'くゎ' },
-  { consonant: 'gw', vowel: 'a', output: 'ぐゎ' },
+  { consonant: 'gw', vowel: 'a', output: 'ぐぁ' },
   { consonant: 'sw', vowel: 'i', output: 'すぃ' },
   { consonant: 'zw', vowel: 'i', output: 'ずぃ' },
   { consonant: 'f', vowel: 'iu', output: 'ふゅ' },
