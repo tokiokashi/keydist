@@ -92,7 +92,7 @@ git config core.hooksPath .githooks
 
 設定はworktreeと共有されるので、worktreeの中では打たない。
 サブエージェント用のworktreeを作る時に、値が絶対パス（本体の `.githooks`）へ書き換わるが、値は直さない。
-hooksは本体のチェックアウトにある版が使われるので、作業を始める前に、本体を `origin/main` に保つ。
+hooksは本体のチェックアウトにある版が使われるので、エージェントは作業を始める前に、本体を `origin/main` に保つ。
 
 検査するのは次の4点。`Merge` / `Revert` / `fixup!` / `squash!` で始まるメッセージは
 gitが形を決めるので素通しする。
@@ -402,7 +402,7 @@ patchが当たらなくなった更新PRは、そのままマージしない。�
 
 - 画面に出る文の言い回しや、知らせ・注意・説明の文にどの値や種類が挙がるかを確かめるテスト。
   上の「利用者のデータ」に挙げた、操作の前に消える範囲を伝える部分は除く。操作の後の知らせが誤っていても、データそのものは変わらない
-- 画面の文言の規約（開発の内部の語を出さない等）を確かめるテスト。規約に反した語が出ても、数値もデータも変わらず、後の変更の前提にもならない。規約はレビュー役がPRごとに確かめる
+- 画面の文言の規約（開発の内部の語を出さない等）を確かめるテスト。規約に反した語が出ても、数値もデータも変わらず、後の変更の前提にもならない。規約はreviewerがPRごとに確かめる
 - 定数・列の定義・ラベルの並びを写して比べるテストと、型検査が既に保証している事を確かめるテスト
 - 名前の置き場所の選び方・目盛りの刻みの段数・余白・ページの配置・折り返し・幅ごとの見え方のように、使えば見えて値の取り違えにつながらない表示を確かめるテスト
 - 消した表示・文言・設定項目が無い事を確かめるテスト
@@ -483,7 +483,7 @@ PRを開く前に全件を見たい時は、draft PRを開くか、`e2e.yml` を
 - 固定するもの。`e2e/screenshot-helper.ts` が、画面の大きさ（1280×900）・テーマ（ライト）・動き（`prefers-reduced-motion: reduce` と `animations: 'disabled'`）・フォントを固定する。
   フォントはrunnerに入っているものに頼らず、`package-lock.json` で版を固定したnpmのパッケージ `@fontsource-variable/noto-sans-jp` を、アプリのサーバーを通さずに配って全要素へ当てる。
   runnerのイメージが更新されても、字形と幅が動かない。比較の許容は `playwright.config.ts` の `expect.toHaveScreenshot` に置く（文字の縁の揺れだけを許す小ささ）
-- 図の見た目を変えるPRは、基準の画像を作り直して同じPRに入れる。行うのはPRを作った人（エージェントなら実装役）。
+- 図の見た目を変えるPRは、基準の画像を作り直して同じPRに入れる。行うのはPRを作った人。
   1. PRにラベル `update-screenshots` を付ける。付けると `Update Screenshots`（`.github/workflows/update-screenshots.yml`）が走る。
      同じPRで作り直しをもう一度したい時は、ラベルを外して付け直す。Actions画面から `workflow_dispatch` で起動する方法は、workflowのファイルが `main` にある時だけ使える
   2. 実行が終わったら、artifact `screenshots` を取る。`gh run list --workflow update-screenshots.yml --branch <ブランチ>` で実行を探し、`gh run download <run-id> -n screenshots -D <空のディレクトリ>` で取る

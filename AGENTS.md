@@ -37,7 +37,8 @@
 開発の進め方は、pstackの `poteto-mode` のplaybookと原則に従う。このファイルと `CONTRIBUTING.md` には、pstackが知りようのないkeydistの制約だけを書き、pstackの手順と食い違う所ではこちらを優先する。
 
 - マージは `CONTRIBUTING.md` の「マージ」と「スタックPR」に従う。pstackのShippingにあるsquashマージ・`--force-with-lease` のpush・`gh pr merge`・`watch-pr` は使わない
-- pstackが、コードを書いていないエージェントの判定を求める手順では、`.claude/agents/reviewer.md` のreviewerを起動する
+- pstackが、コードを書いていないエージェントの判定を求める手順では、`.claude/agents/reviewer.md` のreviewerを起動する。pstackのShippingの `PASS` には、reviewerが今のheadに出した「通す」を当てる
+- 推奨案で決めた選択は、PR本文の `## Tradeoffs` に、選択肢と、選んだ案と、他を選んだ時に変わることを書く
 - 委任の指示書の1行目に `worker.md` を読ませる時は、指示書に「`worker.md` と `AGENTS.md` が食い違う時は `AGENTS.md` に従う」と書く
 - PRのタイトルは `CONTRIBUTING.md` のコミットメッセージの1行目の形にする。PR本文はpstackの見出しを英語のまま使い、文は日本語で書く
 - 文章は「文章表現」に従う。pstackのunslopとtechnical-writingは英語の文章を前提にしているので、日本語の文章には当てはめない
@@ -95,7 +96,7 @@ pushの前に通すもの、e2eの回し方は `CONTRIBUTING.md` の「ブラン
 - 計算部（`docs/architecture.md` の「純粋な層」）をReact・DOM・storage・ブラウザAPIに依存させない
 - コードコメントは日本語で書く
 - コメントに、issue・PRの番号や経緯（いつ誰が決めたか、何から分けたか、以前はどうだったか）を書かない。例外は、上流の不具合を回避するコードに付ける上流のissueの完全なURLと、TODOの追跡先
-- 上の2項目は、`spec/`・`docs/`（`docs/adr/` を除く）・テストの説明文（テスト名・`describe` の文）にも当てはめる
+- 上の項目の、issue・PRの番号や経緯を書かない規則は、`spec/`・`docs/`（`docs/adr/` を除く）・テストの説明文（テスト名・`describe` の文）にも当てはめる
 - テストを足すかは `CONTRIBUTING.md`「書くテストと書かないテスト」で決め、節が挙げる書かないテストは足さない
 
 ## 画面に出る文言
