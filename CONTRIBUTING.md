@@ -169,7 +169,7 @@ CI（`CI` が設定されている環境）では飛ばさず、zip が無けれ
 
 `release-plan.sh` がマージ後に機械で確かめる項目を、スタブで再現して確かめ直さない。
 
-方式はmerge commit（クラウドのセッションでは `gh api -X PUT repos/tokiokashi/keydist/pulls/<番号>/merge -f merge_method=merge -f sha=<承認したhead>`）。`sha` を付け、承認の後にheadが動いていたらGitHubに拒ませる。squash・rebaseマージは使わない。
+方式はmerge commit（クラウドのセッションでは `gh api -X PUT repos/tokiokashi/keydist/pulls/<番号>/merge -f merge_method=merge -f sha=<検証したhead>`）。`sha` を付け、検証の後にheadが動いていたらGitHubに拒ませる。squash・rebaseマージは使わない。
 
 ### スタックPR
 

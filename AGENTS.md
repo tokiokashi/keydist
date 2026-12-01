@@ -36,7 +36,8 @@
 
 開発の進め方は、pstackの `poteto-mode` のplaybookと原則に従う。このファイルと `CONTRIBUTING.md` には、pstackが知りようのないkeydistの制約だけを書き、pstackの手順と食い違う所ではこちらを優先する。
 
-- マージは `CONTRIBUTING.md` の「マージ」と「スタックPR」に従う。pstackのShippingにあるsquashマージ・`--force-with-lease` のpush・`gh pr merge`・`watch-pr` は使わない
+- マージは `CONTRIBUTING.md` の「マージ」と「スタックPR」に従う。pstackのShippingにあるsquashマージ・`--force-with-lease` のpush・`gh pr merge` は使わない
+- pstackのplaybookが使う `watch-pr` は使わない。PRの状態は `gh api` のRESTで読む
 - 推奨案で決めた選択は、PR本文の `## Tradeoffs` に、選択肢と、選んだ案と、他を選んだ時に変わることを書く
 - 委任の指示書の1行目に `worker.md` を読ませる時は、指示書に「`worker.md` と `AGENTS.md` が食い違う時は `AGENTS.md` に従う」と書く
 - PRのタイトルは `CONTRIBUTING.md` のコミットメッセージの1行目の形にする。PR本文はpstackの見出しを英語のまま使い、文は日本語で書く
@@ -160,7 +161,7 @@ pushの前に通すもの、e2eの回し方は `CONTRIBUTING.md` の「ブラン
 - 数値が期待と食い違ったら、推測で説明を書かず、条件（配列・ローマ字の綴り・窓幅 `N`・物理配列・指の割り当て・テキストの前処理）を揃えて測り直し、原因を特定する
 - 測る時はアプリと同じ前処理を通す
 - 書いた本人以外が検証する時は、PR本文の数値を使わず、同じ条件で測り直す
-- 日本語の既定サンプル `ja.legacy` は漢字かな交じりの原文なので、入力文字数は読みに直した後の字数で数える。`DICTIONARY_SPEC` の版の辞書で、読みの直しを当てずに `sampleText('ja', 'legacy')` を `convertToReading`（`src/input/text/reading.ts`）に通し、結果を `resolveEngineInput`（`src/engine/resolved-input.ts`）の `text` に渡して、返った `input.text` の字数を数える
+- 日本語の既定サンプル `ja.legacy` は漢字かな交じりの原文なので、入力文字数は読みに直した後の字数で数える。`DICTIONARY_SPEC` の版の辞書で、読みの直しを当てずに `sampleText('ja', 'legacy')` を `convertToReading`（`src/input/text/reading.ts`）に通し、結果を `resolveEngineInput`（`src/engine/resolved-input.ts`）の `text` に渡して、返った `input.text` の字数を数える。`scripts/check-sample-text.ts` が同じ値を出す
 - リファクタでは数値が動かないのが正しい。動いたら仕様変更か不具合混入かを切り分け、変更前後を測ってPRに載せる
 - 測定値を書く時は、再現に必要な条件を併記する
 - 改変した状態や既定と違う設定で出した数値を、変えた条件を併記せずにkeydistの数値として示さない
