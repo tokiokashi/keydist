@@ -34,7 +34,7 @@
 
 ## 開発の進め方
 
-開発の進め方は、pstackの `poteto-mode` のplaybookと原則に従う。このファイルと `CONTRIBUTING.md` には、pstackが知りようのないkeydistの制約だけを書き、pstackの手順と食い違う所ではこちらを優先する。
+開発の進め方は、pstackの `poteto-mode` のplaybookと原則に従う。このファイルと `CONTRIBUTING.md` には、pstackが知りようのないkeydistの制約と、オーナーが決めた進め方の例外だけを書き、pstackの手順と食い違う所ではこちらを優先する。
 
 - マージは `CONTRIBUTING.md` の「マージ」と「スタックPR」に従う。pstackのShippingにあるsquashマージ・`--force-with-lease` のpush・`gh pr merge` は使わない
 - pstackのplaybookが使う `watch-pr` は使わない。PRの状態は `gh api` のRESTで読む
