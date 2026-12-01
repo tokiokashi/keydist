@@ -92,7 +92,7 @@ git config core.hooksPath .githooks
 
 設定はworktreeと共有されるので、worktreeの中では打たない。
 サブエージェント用のworktreeを作る時に、値が絶対パス（本体の `.githooks`）へ書き換わるが、値は直さない。
-hooksは本体のチェックアウトにある版が使われるので、リードは単位を始める前に本体を `origin/main` に保つ。
+hooksは本体のチェックアウトにある版が使われるので、エージェントは作業を始める前に、本体を `origin/main` に保つ。
 
 検査するのは次の4点。`Merge` / `Revert` / `fixup!` / `squash!` で始まるメッセージは
 gitが形を決めるので素通しする。
@@ -146,14 +146,14 @@ CI（`CI` が設定されている環境）では飛ばさず、zip が無けれ
 
 オーナーはいつでもマージしてよい。エージェントがマージするのは、baseが `main` のPRで、次を全部満たす時だけ。
 
-- 実装者と別のレビュアー（区分で決まるレビュー役のエージェント）が、現在のheadを承認している。スタックなら全PRのheadについて。レビュー後に修正コミットを足したら、再レビューを受ける
+- コードを書いていないエージェントが、pstackのShippingの手順で現在のheadを検証し、`PASS` か `PASS+NOTES` を出している。スタックなら全PRのheadについて。検証の後に修正コミットを足したら、検証し直す
 - headのCIが緑。CIはマージの必須条件にしていないので、`gh api repos/tokiokashi/keydist/commits/<sha>/check-runs` で自分で確かめる
-- PRのheadが今の `origin/main` を祖先に含まない時は、`main` をマージした状態で `npm run lint`・`npm run typecheck`・`npm test`・`npm run build` が通る。リードがマージの直前に確かめ、e2eは見ない
+- PRのheadが今の `origin/main` を祖先に含まない時は、`main` をマージした状態で `npm run lint`・`npm run typecheck`・`npm test`・`npm run build` が通る。マージするエージェントが直前に確かめ、e2eは見ない
   - `git fetch origin main <ブランチ>` の後に `git merge-base --is-ancestor origin/main origin/<ブランチ>` が0で終われば、この検査は要らない
   - 一時の作業ツリーは `origin/<ブランチ>` から作る。`FETCH_HEAD` は使わない。直前の `git fetch` が複数のrefを取ると、`FETCH_HEAD` の先頭が `main` を指す
   - 一時の作業ツリーには `node_modules` が無い。差分に `package.json`・`package-lock.json`・`patches/` が含まれる時は `npm ci` し、含まれない時は本体の `node_modules` をsymlinkする。symlinkは `git worktree remove` の前に外す
-  - 衝突した時か検査が落ちた時は、実装役に `main` をマージさせ、新しいheadで再レビューを受ける
-- 推奨案で決めた選択があれば、PR本文の「決めきれなかった点」に挙げてある
+  - 衝突した時か検査が落ちた時は、ブランチに `main` をマージし、新しいheadで検証し直す
+- 推奨案で決めた選択があれば、PR本文の `## Tradeoffs` に挙げてある
 - PRで直さずに残すもの（後続）は、マージ前にissueにしてマイルストーンを決め、PR本文にはその番号だけを書く
 
 スタックに入っていないPRは直接マージし、スタックは一番上のPRに `merge-stack` ラベルを付けて入れる（「スタックPR」）。
@@ -169,7 +169,7 @@ CI（`CI` が設定されている環境）では飛ばさず、zip が無けれ
 
 `release-plan.sh` がマージ後に機械で確かめる項目を、スタブで再現して確かめ直さない。
 
-方式はmerge commit（クラウドのセッションでは `gh api -X PUT repos/tokiokashi/keydist/pulls/<番号>/merge -f merge_method=merge -f sha=<承認したhead>`）。`sha` を付け、承認の後にheadが動いていたらGitHubに拒ませる。squash・rebaseマージは使わない。
+方式はmerge commit（クラウドのセッションでは `gh api -X PUT repos/tokiokashi/keydist/pulls/<番号>/merge -f merge_method=merge -f sha=<検証したhead>`）。`sha` を付け、検証の後にheadが動いていたらGitHubに拒ませる。squash・rebaseマージは使わない。
 
 ### スタックPR
 
@@ -192,7 +192,7 @@ CI（`CI` が設定されている環境）では飛ばさず、zip が無けれ
   - 判定してからマージ要求までの間に、どれかのPRのheadが動いていないかを取り直して照合する（動いていたら断る。付け直す）。
     `merge-async` のshaで固定できるのは一番上のPRだけなので、下のPRは照合で守る。照合とマージ要求の間の一瞬は固定できない
   - 一番上のPRを `merge-async`（merge commit）でマージし、終わるまで待つ
-  - 「マージ」の条件のうち、レビュー・「決めきれなかった点」の記載・後続のissue化など上に挙げた以外のものは機械では確かめない。ラベルを付けることが、それらを全部満たしたという宣言になる
+  - 「マージ」の条件のうち、検証・`## Tradeoffs` の記載・後続のissue化など上に挙げた以外のものは機械では確かめない。ラベルを付けることが、それらを全部満たしたという宣言になる
 - `merge-stack` はsecret `STACK_MERGE_TOKEN`（Contents・Pull requestsにwriteを持つfine-grained PAT）でマージする。
   このリポジトリには設定してあるので、マージはオーナーとして行われ、`main` へのpushでCIと `release.yml` が走る
   （`version` を変えないので `release.yml` は何も公開せずに終わる）。
@@ -268,7 +268,7 @@ PRの目的と関係の無い変更が増えてレビューしにくくなるな
 - セキュリティ更新は、`security` グループの1つのPRにまとまる
 - 更新PRのコミットの件名は `build(deps): …` / `build(deps-dev): …` になる。`commit-messages` の検査（72文字以内）を通る。
   Dependabotが件名を72文字以内に切り詰める。通らない件名のPRが来たら、`dependabot.yml` のグループ名を短くする
-- 更新PRも、通常のPRと同じ条件（独立したレビューの承認・CIの緑）でマージする
+- 更新PRも、通常のPRと同じ条件（書いた本人以外の検証・CIの緑）でマージする
 
 ### patchの当たらない更新
 
@@ -299,7 +299,7 @@ patchが当たらなくなった更新PRは、そのままマージしない。�
 
 - エージェントはオーナーに頼まれた時だけリリースPRを作る。自分の判断でリリースを始めない。
   頼まれていれば、「マージ」の「リリースPRの条件」を満たした時に自分でマージしてよい
-- リリースPRはリード（エージェント本人）が `npm version` で作ってよい。実装役（implementer）に出さない
+- リリースPRは、オーナーと話しているエージェントが `npm version` で作る。サブエージェントに出さない
 - 作る前に、その版のマイルストーンの開いたissueを0件にする（「リリースの前に片付ける」）
 - 作り方: 最新の `main` から `chore/release-X.Y.Z` を切り、`npm version <minor|patch> --no-git-tag-version` で
   `package.json` と `package-lock.json` の `version` だけを上げ、`chore(release): X.Y.Z` でコミットする。
@@ -392,8 +392,8 @@ patchが当たらなくなった更新PRは、そのままマージしない。�
 - 配列の定義: 作者の資料と一致し、全かなが打てる事
 - 利用者のデータ: 元に戻す操作・別タブとの同期・保存・保存データの移行で、データが実際に消えない・書き換わらない事。
   操作の前に、消える・置き換わる値の範囲を利用者に伝える文の、範囲の部分も含む。範囲を誤って伝えると、利用者は気付かないまま、残したい値を消す操作をする
-- 開発の基盤: 層の依存の向きの検査、別々のファイルに書いた一覧どうしの一致の検査、CI・フック・エージェントの定義の検査。
-  一覧の一致は、`src/hosts/workspace/single-analyzers.ts` と `analyzer-registry.ts` の登録の一致がその例である。エージェントの定義は、`reviewer` と `reviewer-strict` の本文の一致がその例である
+- 開発の基盤: 層の依存の向きの検査、別々のファイルに書いた一覧どうしの一致の検査、CI・フックの検査。
+  一覧の一致は、`src/hosts/workspace/single-analyzers.ts` と `analyzer-registry.ts` の登録の一致がその例である
 
 ページのe2eは、上の性質とは別に、ページごとに1本持つ。範囲は「ブラウザe2e」の「e2eに書く範囲」に従う。図の描画は、図のスクリーンショット（`e2e/visual-figures.spec.ts`）で見る。
 
@@ -402,7 +402,7 @@ patchが当たらなくなった更新PRは、そのままマージしない。�
 
 - 画面に出る文の言い回しや、知らせ・注意・説明の文にどの値や種類が挙がるかを確かめるテスト。
   上の「利用者のデータ」に挙げた、操作の前に消える範囲を伝える部分は除く。操作の後の知らせが誤っていても、データそのものは変わらない
-- 画面の文言の規約（開発の内部の語を出さない等）を確かめるテスト。規約に反した語が出ても、数値もデータも変わらず、後の変更の前提にもならない。規約はレビュー役がPRごとに確かめる
+- 画面の文言の規約（開発の内部の語を出さない等）を確かめるテスト。規約に反した語が出ても、数値もデータも変わらず、後の変更の前提にもならない。規約は書いた本人以外の検証役がPRごとに確かめる
 - 定数・列の定義・ラベルの並びを写して比べるテストと、型検査が既に保証している事を確かめるテスト
 - 名前の置き場所の選び方・目盛りの刻みの段数・余白・ページの配置・折り返し・幅ごとの見え方のように、使えば見えて値の取り違えにつながらない表示を確かめるテスト
 - 消した表示・文言・設定項目が無い事を確かめるテスト
@@ -483,7 +483,7 @@ PRを開く前に全件を見たい時は、draft PRを開くか、`e2e.yml` を
 - 固定するもの。`e2e/screenshot-helper.ts` が、画面の大きさ（1280×900）・テーマ（ライト）・動き（`prefers-reduced-motion: reduce` と `animations: 'disabled'`）・フォントを固定する。
   フォントはrunnerに入っているものに頼らず、`package-lock.json` で版を固定したnpmのパッケージ `@fontsource-variable/noto-sans-jp` を、アプリのサーバーを通さずに配って全要素へ当てる。
   runnerのイメージが更新されても、字形と幅が動かない。比較の許容は `playwright.config.ts` の `expect.toHaveScreenshot` に置く（文字の縁の揺れだけを許す小ささ）
-- 図の見た目を変えるPRは、基準の画像を作り直して同じPRに入れる。行うのはPRを作った人（エージェントなら実装役）。
+- 図の見た目を変えるPRは、基準の画像を作り直して同じPRに入れる。行うのはPRを作った人。
   1. PRにラベル `update-screenshots` を付ける。付けると `Update Screenshots`（`.github/workflows/update-screenshots.yml`）が走る。
      同じPRで作り直しをもう一度したい時は、ラベルを外して付け直す。Actions画面から `workflow_dispatch` で起動する方法は、workflowのファイルが `main` にある時だけ使える
   2. 実行が終わったら、artifact `screenshots` を取る。`gh run list --workflow update-screenshots.yml --branch <ブランチ>` で実行を探し、`gh run download <run-id> -n screenshots -D <空のディレクトリ>` で取る

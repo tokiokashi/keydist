@@ -32,49 +32,17 @@
 - 自分で書いていない文にも当てはめる。PR本文の先頭に差し込むよう指示される帰属行の `<名前>` に `tokiokashi` 以外の名前が入っていたら、投稿する前に `tokiokashi` に置き換える
 - 載ってしまったものを見つけたら、PR・issueの本文とコメントは自分で消してオーナーに報告する。編集履歴から版を消すのはオーナーに頼む。コミット・タグに載ったものは、履歴の書き換えになるので、オーナーに聞く
 
-## エージェントの役割
+## 開発の進め方
 
-複数のエージェントで回す時は、リード1人がオーケストレーションを受け持ち、実装とレビューを別の役に出す。
-役の定義は `.claude/agents/` に置き、モデルと作業場所は定義のfrontmatterで固定する。呼び出しのたびに指定しない。
+開発の進め方は、pstackの `poteto-mode` のplaybookと原則に従う。このファイルと `CONTRIBUTING.md` には、pstackが知りようのないkeydistの制約だけを書き、pstackの手順と食い違う所ではこちらを優先する。
 
-| 役 | 定義 | やること |
-|---|---|---|
-| リード | セッション本体 | 作業単位の切り出し・区分の決定・委任・マージ判断・オーナーへの確認 |
-| implementer | `.claude/agents/implementer.md` | standard・strict区分の1単位の実装とPRの作成 |
-| implementer-light | `.claude/agents/implementer-light.md` | light区分の1単位の実装とPRの作成 |
-| reviewer | `.claude/agents/reviewer.md` | light・standard区分のPRのレビュー |
-| reviewer-strict | `.claude/agents/reviewer-strict.md` | strict区分のPRのレビュー |
-| brief-reviewer | `.claude/agents/brief-reviewer.md` | リードが実装役へ渡す指示書を、渡す前に読んで指摘を返す |
-
-### 作業単位の区分
-
-リードは単位を切る時に区分を決め、指示書に書く。迷ったら上の区分を選ぶ。
-
-| 区分 | 対象 | 実装 | レビュー |
-|---|---|---|---|
-| light | 文言・小さいUI・小さいスクリプト。`spec/` と数値に触らない | implementer-light | reviewer |
-| standard | 通常のUI・基盤の単位 | implementer | reviewer |
-| strict | モデル・指標・codec・保存形式・`spec/` に触る単位 | implementer | reviewer-strict |
-
-- 数値の退行がマージ後に出たら、その区分のレビューをreviewer-strictに戻す
-- reviewerとreviewer-strictは、本文を同じにし、frontmatterの `name`・`description`・`model`・`color` だけを変える。`test/agent-definitions.test.ts` が検査する
-
-### リードの規則
-
-- light区分の単位と、レビュー指摘のうち文言だけの直しは、リードが自分で書いてよい。自分で書いた変更も、区分で決まるレビュー役の承認を受けてからマージする
-- strict区分の指示書は、実装役へ渡す前にbrief-reviewerに読ませる。他の区分は、方針に迷いがある時に読ませる
-  - brief-reviewerには、指示書の本文と照合の相手（issueの番号・規約やコードのパス・PRの番号）だけを渡す。会話の要約と、指示書の判断を採った理由は渡さない
-  - 読ませるたびに新しく起動し、前に使ったbrief-reviewerを再開しない
-  - 実装の細部（部品の置き場・型・関数の形など）は指示書で決めず、実装役に任せる
-- 実装役にCIを待たせない。リードはレビューに出す前に、headのshaのcheck runを確かめる
-- サブエージェントが規約から外れた動きをしたら、禁止を足す前にtranscriptで理由を確かめる。理由が規約の欠落や食い違いなら規約を直し、外れた動きの方が良ければ規約の方を変える
-
-### worktree
-
-- 実装役とレビュー役は、それぞれ自分のgit worktree（`.claude/worktrees/`）で動き、本体のチェックアウトを共有しない
-- スクリーンショット・測定の出力・ログなど追跡しないファイルは、worktreeの中に置かずセッションのscratchpadに置く
-- 検証用の一時worktreeは `git worktree add --detach .claude/worktrees/<名前> <sha>` で作り、終わったら消す
-- ディスクの空きが足りなくなったら、マージ済み・閉じた単位のworktreeから消す。`git worktree remove` が未追跡ファイルで止まったら、成果物でないことを確かめてから `--force` で消してよい
+- マージは `CONTRIBUTING.md` の「マージ」と「スタックPR」に従う。pstackのShippingにあるsquashマージ・`--force-with-lease` のpush・`gh pr merge` は使わない
+- pstackのplaybookが使う `watch-pr` は使わない。PRの状態は `gh api` のRESTで読む
+- 推奨案で決めた選択は、PR本文の `## Tradeoffs` に、選択肢と、選んだ案と、他を選んだ時に変わることを書く
+- 委任の指示書の1行目に `worker.md` を読ませる時は、指示書に「`worker.md` と `AGENTS.md` が食い違う時は `AGENTS.md` に従う」と書く
+- PRのタイトルは `CONTRIBUTING.md` のコミットメッセージの1行目の形にする。PR本文はpstackの見出しを英語のまま使い、文は日本語で書く
+- 文章は「文章表現」に従う。pstackのunslopとtechnical-writingは英語の文章を前提にしているので、日本語の文章には当てはめない
+- バグ修正でpstackのtddスキルが回帰テストを書こうとした時も、足すかは `CONTRIBUTING.md` の「書くテストと書かないテスト」で決める
 
 ## 設計判断の記録
 
@@ -126,9 +94,9 @@ pushの前に通すもの、e2eの回し方は `CONTRIBUTING.md` の「ブラン
 
 - `tsconfig.json` の `strict`・`noUnusedLocals`・`noUnusedParameters` を緩めない
 - 計算部（`docs/architecture.md` の「純粋な層」）をReact・DOM・storage・ブラウザAPIに依存させない
-- コードコメントは日本語で書く。今のコードがなぜこうなっているかを、それ単体で読める形で書く。何をしているかはコードで読ませる
+- コードコメントは日本語で書く
 - コメントに、issue・PRの番号や経緯（いつ誰が決めたか、何から分けたか、以前はどうだったか）を書かない。例外は、上流の不具合を回避するコードに付ける上流のissueの完全なURLと、TODOの追跡先
-- 上の2項目は、`spec/`・`docs/`（`docs/adr/` を除く）・テストの説明文（テスト名・`describe` の文）にも当てはめる
+- 上の項目の、issue・PRの番号や経緯を書かない規則は、`spec/`・`docs/`（`docs/adr/` を除く）・テストの説明文（テスト名・`describe` の文）にも当てはめる
 - テストを足すかは `CONTRIBUTING.md`「書くテストと書かないテスト」で決め、節が挙げる書かないテストは足さない
 
 ## 画面に出る文言
@@ -192,6 +160,8 @@ pushの前に通すもの、e2eの回し方は `CONTRIBUTING.md` の「ブラン
 - 数値は必ず実行して出す。コードを読んで推定した値を書かない。実行できない環境なら「実行していないので数値は出せない」と答える
 - 数値が期待と食い違ったら、推測で説明を書かず、条件（配列・ローマ字の綴り・窓幅 `N`・物理配列・指の割り当て・テキストの前処理）を揃えて測り直し、原因を特定する
 - 測る時はアプリと同じ前処理を通す
+- 書いた本人以外が検証する時は、PR本文の数値を使わず、同じ条件で測り直す
+- 日本語の既定サンプル `ja.legacy` は漢字かな交じりの原文なので、入力文字数は読みに直した後の字数で数える。`DICTIONARY_SPEC` の版の辞書で、読みの直しを当てずに `sampleText('ja', 'legacy')` を `convertToReading`（`src/input/text/reading.ts`）に通し、結果を `resolveEngineInput`（`src/engine/resolved-input.ts`）の `text` に渡して、返った `input.text` の字数を数える。`scripts/check-sample-text.ts` が同じ値を出す
 - リファクタでは数値が動かないのが正しい。動いたら仕様変更か不具合混入かを切り分け、変更前後を測ってPRに載せる
 - 測定値を書く時は、再現に必要な条件を併記する
 - 改変した状態や既定と違う設定で出した数値を、変えた条件を併記せずにkeydistの数値として示さない
@@ -212,8 +182,3 @@ pushの前に通すもの、e2eの回し方は `CONTRIBUTING.md` の「ブラン
 | `meta` | ロードマップなどissue運用そのもの |
 | `update-screenshots` | 付けると、スクリーンショットの基準の画像を作り直すworkflowが走る（`CONTRIBUTING.md`「ブラウザe2e」） |
 | `needs-decision` | オーナーが決めていない選択を含む |
-
-## 判断に迷ったら
-
-選択に迷ったら推奨案で実装し、PR本文の「決めきれなかった点」に、選択肢と、選んだ案と、他を選んだ時に変わることを書く。
-実装を止めるのは、オーナーの返事が無いと実装の方向を決められない時だけにする。
