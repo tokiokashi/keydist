@@ -255,12 +255,13 @@ function gairaiFaces(): Face[] {
   return [...byTrigger.values()].map(({ trigger, entries, groups }) => modifierFace(trigger, entries, groups));
 }
 
-const CHUU = '中指シフト';
+/** 中指シフト・濁音・半濁音の層の名前。時置式も同じ名前の層を持つ。 */
+export const CHUU = '中指シフト';
 const CHUU_SAME = SAME_HAND_LAYER;
-const DAKU_LAYER = '濁音';
-const DAKU_SAME = '濁音（同じ手）';
-const HANDAKU_LAYER = '半濁音';
-const HANDAKU_SAME = '半濁音（同じ手）';
+export const DAKU_LAYER = '濁音';
+export const DAKU_SAME = '濁音（同じ手）';
+export const HANDAKU_LAYER = '半濁音';
+export const HANDAKU_SAME = '半濁音（同じ手）';
 
 /** 2キーの同時押しで記号を出す面。打鍵はコンボ枠に数える。 */
 const comboFace = (trigger: string[], entries: Record<string, string>, triggerOrder?: Face['triggerOrder']): Face =>

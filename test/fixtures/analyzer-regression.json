@@ -16202,6 +16202,353 @@
       "analysis": {
         "arpeggio": {
           "coverage": {
+            "rate": 0.16203143893591293,
+            "strokes": 268
+          },
+          "meanSpanLength": 2.134920634920635,
+          "spans": 126
+        },
+        "directionalTransitions": {
+          "empty": 0,
+          "inward": 467,
+          "mixed": 14,
+          "outward": 471,
+          "same": 85,
+          "total": 1037
+        },
+        "redirect": {
+          "events": 353,
+          "pivots": {
+            "rate": 0.21160822249093109,
+            "strokes": 350
+          }
+        },
+        "roll": {
+          "anyRoll": {
+            "rate": 0.16203143893591293,
+            "strokes": 268
+          },
+          "longRoll": {
+            "rate": 0.03083434099153567,
+            "strokes": 51
+          },
+          "twoRoll": {
+            "rate": 0.13180169286577992,
+            "strokes": 218
+          }
+        },
+        "sfb": {
+          "events": 98,
+          "involvedStrokes": {
+            "rate": 0.1094316807738815,
+            "strokes": 181
+          }
+        },
+        "strokeCount": 1654
+      },
+      "conditions": {
+        "actionRealizationPolicy": {
+          "triggerActivation": "disabled",
+          "triggerActivationClassOverrides": {},
+          "triggerActivationOverrides": []
+        },
+        "arpeggioInterpretation": {
+          "bridgeSameFinger": false,
+          "includeSingleRedirectTail": false,
+          "includeThumb": false
+        },
+        "centerShiftThumb": "right",
+        "chainInterpretation": {
+          "breakOnOppositeHandSimultaneous": false,
+          "breakOnSameFinger": true,
+          "breakOnThumbOnly": true,
+          "breakOnTriggerOnly": false
+        },
+        "fingerAssignmentId": "default",
+        "geometryShapeId": "row-staggered",
+        "romajiRuleId": null,
+        "sfbHomeCost": true,
+        "spaceThumb": "right",
+        "triggerRealizationPolicy": {
+          "useHold": false
+        },
+        "windowSize": 3
+      },
+      "id": "ja:tokiokashiki:kana",
+      "language": "ja",
+      "layoutId": "tokiokashiki",
+      "metrics": {
+        "actions": 1654,
+        "adjacent": [
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.043907172096953315,
+            "pair": [
+              "LP",
+              "LR"
+            ],
+            "stdDev": 0.15971450446632557
+          },
+          {
+            "maxExcess": 1.0155644370746373,
+            "meanExcess": 0.0722778743174366,
+            "pair": [
+              "LR",
+              "LM"
+            ],
+            "stdDev": 0.19644150643078684
+          },
+          {
+            "maxExcess": 1.6925824035672523,
+            "meanExcess": 0.17455490828662418,
+            "pair": [
+              "LM",
+              "LI"
+            ],
+            "stdDev": 0.3717775281248057
+          },
+          {
+            "maxExcess": 1.6925824035672523,
+            "meanExcess": 0.15209842246825755,
+            "pair": [
+              "RI",
+              "RM"
+            ],
+            "stdDev": 0.35459490150349066
+          },
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.08970092632829171,
+            "pair": [
+              "RM",
+              "RR"
+            ],
+            "stdDev": 0.22480117236434888
+          },
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.06015998106875809,
+            "pair": [
+              "RR",
+              "RP"
+            ],
+            "stdDev": 0.18686393482649616
+          }
+        ],
+        "comboPresses": 0,
+        "combos": {
+          "definitions": 1,
+          "hits": 0,
+          "matched": 0
+        },
+        "fingerAssignmentId": "default",
+        "fingerAssignmentName": "既定（列固定）",
+        "geometryId": "row-staggered",
+        "geometryName": "ロウスタッガード（ANSI）",
+        "inputChars": 1676,
+        "layers": [
+          {
+            "id": "single",
+            "label": "単打",
+            "presses": 1113
+          },
+          {
+            "id": "layer:中指シフト",
+            "label": "中指シフト",
+            "presses": 526
+          },
+          {
+            "id": "layer:濁音",
+            "label": "濁音",
+            "presses": 430
+          },
+          {
+            "id": "layer:半濁音",
+            "label": "半濁音",
+            "presses": 6
+          },
+          {
+            "id": "face:7",
+            "label": "小書き",
+            "presses": 0
+          },
+          {
+            "id": "face:8",
+            "label": "拗音（ゃ）",
+            "presses": 4
+          },
+          {
+            "id": "face:9",
+            "label": "濁音の拗音（ゃ）",
+            "presses": 0
+          },
+          {
+            "id": "face:10",
+            "label": "半濁音の拗音（ゃ）",
+            "presses": 0
+          },
+          {
+            "id": "face:11",
+            "label": "拗音（ゅ）",
+            "presses": 6
+          },
+          {
+            "id": "face:12",
+            "label": "濁音の拗音（ゅ）",
+            "presses": 6
+          },
+          {
+            "id": "face:13",
+            "label": "半濁音の拗音（ゅ）",
+            "presses": 0
+          },
+          {
+            "id": "face:14",
+            "label": "拗音（ょ）",
+            "presses": 24
+          },
+          {
+            "id": "face:15",
+            "label": "濁音の拗音（ょ）",
+            "presses": 9
+          },
+          {
+            "id": "face:16",
+            "label": "半濁音の拗音（ょ）",
+            "presses": 0
+          },
+          {
+            "id": "face:17",
+            "label": "外来音（ぃ）",
+            "presses": 0
+          },
+          {
+            "id": "face:18",
+            "label": "外来音（ぅ）",
+            "presses": 0
+          },
+          {
+            "id": "face:19",
+            "label": "外来音（ぇ）",
+            "presses": 0
+          },
+          {
+            "id": "face:20",
+            "label": "外来音（ぉ）",
+            "presses": 0
+          },
+          {
+            "id": "face:21",
+            "label": "外来音（ぁ）",
+            "presses": 0
+          },
+          {
+            "id": "face:22",
+            "label": "濁音の外来音（ぃ）",
+            "presses": 0
+          },
+          {
+            "id": "face:23",
+            "label": "でゅ",
+            "presses": 0
+          },
+          {
+            "id": "face:24",
+            "label": "濁音の外来音（ぅ）",
+            "presses": 0
+          },
+          {
+            "id": "face:25",
+            "label": "ゔぁ",
+            "presses": 0
+          },
+          {
+            "id": "face:26",
+            "label": "ゔぇ",
+            "presses": 0
+          },
+          {
+            "id": "face:27",
+            "label": "濁音の外来音（ぉ）",
+            "presses": 0
+          },
+          {
+            "id": "face:28",
+            "label": "じぇ",
+            "presses": 0
+          },
+          {
+            "id": "face:29",
+            "label": "ぐぁ",
+            "presses": 0
+          },
+          {
+            "id": "face:30",
+            "label": "ずぃ",
+            "presses": 0
+          },
+          {
+            "id": "layer:中指シフト（同じ手）",
+            "label": "中指シフト（同じ手）",
+            "presses": 76
+          },
+          {
+            "id": "layer:濁音（同じ手）",
+            "label": "濁音（同じ手）",
+            "presses": 0
+          },
+          {
+            "id": "layer:半濁音（同じ手）",
+            "label": "半濁音（同じ手）",
+            "presses": 0
+          }
+        ],
+        "meanPerStroke": 0.7868763122004885,
+        "perCharPresses": 1.3126491646778042,
+        "perCharSteps": 0.986873508353222,
+        "perCharUnits": 0.7765473868613412,
+        "perFinger": {
+          "LI": 322.3197204876614,
+          "LM": 144.92421612879355,
+          "LP": 48.07546151624543,
+          "LR": 126.05613373769062,
+          "LT": 0,
+          "RI": 300.44170940738167,
+          "RM": 145.70252412407,
+          "RP": 93.11322223214052,
+          "RR": 120.86043274563076,
+          "RT": 0
+        },
+        "perFingerPresses": {
+          "LI": 436,
+          "LM": 343,
+          "LP": 93,
+          "LR": 213,
+          "LT": 0,
+          "RI": 455,
+          "RM": 320,
+          "RP": 113,
+          "RR": 227,
+          "RT": 0
+        },
+        "presses": 2200,
+        "sameFinger": 187,
+        "singleKeyRate": 67.29141475211608,
+        "singleTapLayerRate": 66.40811455847255,
+        "singleTapRate": 67.29141475211608,
+        "skipped": 0,
+        "strokes": 1654,
+        "totalMm": 24793.44965823153,
+        "totalUnits": 1301.4934203796079
+      },
+      "sampleId": "kana",
+      "textLength": 1676,
+      "textSha256": "2a61be92b6bfc223fa4b1282f374426e5a058d84c2d04b289c39431b62bf7fc0"
+    },
+    {
+      "analysis": {
+        "arpeggio": {
+          "coverage": {
             "rate": 0.19039679893297765,
             "strokes": 571
           },
@@ -17696,6 +18043,223 @@
       "analysis": {
         "arpeggio": {
           "coverage": {
+            "rate": 0.18802289740202555,
+            "strokes": 427
+          },
+          "meanSpanLength": 2.092233009708738,
+          "spans": 206
+        },
+        "directionalTransitions": {
+          "empty": 0,
+          "inward": 349,
+          "mixed": 1,
+          "outward": 393,
+          "same": 32,
+          "total": 775
+        },
+        "redirect": {
+          "events": 239,
+          "pivots": {
+            "rate": 0.10523998238661382,
+            "strokes": 239
+          }
+        },
+        "roll": {
+          "anyRoll": {
+            "rate": 0.18802289740202555,
+            "strokes": 427
+          },
+          "longRoll": {
+            "rate": 0.02509907529722589,
+            "strokes": 57
+          },
+          "twoRoll": {
+            "rate": 0.16424482606781154,
+            "strokes": 373
+          }
+        },
+        "sfb": {
+          "events": 33,
+          "involvedStrokes": {
+            "rate": 0.028181417877586965,
+            "strokes": 64
+          }
+        },
+        "strokeCount": 2271
+      },
+      "conditions": {
+        "actionRealizationPolicy": {
+          "triggerActivation": "disabled",
+          "triggerActivationClassOverrides": {},
+          "triggerActivationOverrides": []
+        },
+        "arpeggioInterpretation": {
+          "bridgeSameFinger": false,
+          "includeSingleRedirectTail": false,
+          "includeThumb": false
+        },
+        "centerShiftThumb": "right",
+        "chainInterpretation": {
+          "breakOnOppositeHandSimultaneous": false,
+          "breakOnSameFinger": true,
+          "breakOnThumbOnly": true,
+          "breakOnTriggerOnly": false
+        },
+        "fingerAssignmentId": "default",
+        "geometryShapeId": "row-staggered",
+        "romajiRuleId": null,
+        "sfbHomeCost": true,
+        "spaceThumb": "right",
+        "triggerRealizationPolicy": {
+          "useHold": false
+        },
+        "windowSize": 3
+      },
+      "id": "ja:tsukuyomi:kana",
+      "language": "ja",
+      "layoutId": "tsukuyomi",
+      "metrics": {
+        "actions": 2271,
+        "adjacent": [
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.026500552180257805,
+            "pair": [
+              "LP",
+              "LR"
+            ],
+            "stdDev": 0.12388137211418573
+          },
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.0446372249032577,
+            "pair": [
+              "LR",
+              "LM"
+            ],
+            "stdDev": 0.1574445003173933
+          },
+          {
+            "maxExcess": 1.6925824035672523,
+            "meanExcess": 0.10811809016622698,
+            "pair": [
+              "LM",
+              "LI"
+            ],
+            "stdDev": 0.28138976301692853
+          },
+          {
+            "maxExcess": 2.400367627183861,
+            "meanExcess": 0.17307633361420868,
+            "pair": [
+              "RI",
+              "RM"
+            ],
+            "stdDev": 0.3559094379469983
+          },
+          {
+            "maxExcess": 1.0155644370746373,
+            "meanExcess": 0.057413424434842326,
+            "pair": [
+              "RM",
+              "RR"
+            ],
+            "stdDev": 0.17602605531553384
+          },
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.03222016650017376,
+            "pair": [
+              "RR",
+              "RP"
+            ],
+            "stdDev": 0.13995956167815196
+          }
+        ],
+        "comboPresses": 30,
+        "combos": {
+          "definitions": 35,
+          "hits": 15,
+          "matched": 9
+        },
+        "fingerAssignmentId": "default",
+        "fingerAssignmentName": "既定（列固定）",
+        "geometryId": "row-staggered",
+        "geometryName": "ロウスタッガード（ANSI）",
+        "inputChars": 1676,
+        "layers": [
+          {
+            "id": "single",
+            "label": "単打",
+            "presses": 977
+          },
+          {
+            "id": "face:1",
+            "label": "D",
+            "presses": 542
+          },
+          {
+            "id": "face:2",
+            "label": "K",
+            "presses": 408
+          },
+          {
+            "id": "face:3",
+            "label": "濁音",
+            "presses": 332
+          },
+          {
+            "id": "face:4",
+            "label": "半濁音",
+            "presses": 4
+          }
+        ],
+        "meanPerStroke": 0.5624747377593692,
+        "perCharPresses": 1.3681384248210025,
+        "perCharSteps": 1.3550119331742243,
+        "perCharUnits": 0.7621599817729877,
+        "perFinger": {
+          "LI": 255.77013882158136,
+          "LM": 117.11536695060788,
+          "LP": 24.596747752497677,
+          "LR": 114.29411481433957,
+          "LT": 0,
+          "RI": 355.5997379351808,
+          "RM": 229.2479764503211,
+          "RP": 45.57762079170921,
+          "RR": 135.17842593529716,
+          "RT": 0
+        },
+        "perFingerPresses": {
+          "LI": 363,
+          "LM": 418,
+          "LP": 100,
+          "LR": 202,
+          "LT": 0,
+          "RI": 382,
+          "RM": 431,
+          "RP": 87,
+          "RR": 310,
+          "RT": 0
+        },
+        "presses": 2293,
+        "sameFinger": 151,
+        "singleKeyRate": 99.03126376045795,
+        "singleTapLayerRate": 56.5035799522673,
+        "singleTapRate": 41.69969176574197,
+        "skipped": 0,
+        "strokes": 2271,
+        "totalMm": 24334.0914660516,
+        "totalUnits": 1277.3801294515274
+      },
+      "sampleId": "kana",
+      "textLength": 1676,
+      "textSha256": "2a61be92b6bfc223fa4b1282f374426e5a058d84c2d04b289c39431b62bf7fc0"
+    },
+    {
+      "analysis": {
+        "arpeggio": {
+          "coverage": {
             "rate": 0.11961989938513136,
             "strokes": 428
           },
@@ -18325,6 +18889,6 @@
     }
   ],
   "modelVersion": 23,
-  "sourceCommit": "d280f6566021f6f5d61307ebfed734946cd69c85",
+  "sourceCommit": "66964e99157ecde985bc920b79ce425a3c55c3dd",
   "version": 1
 }

@@ -1,0 +1,1341 @@
+{
+  "format": "naginata-engine-chords",
+  "layoutId": "tokiokashiki",
+  "source": {
+    "url": "https://github.com/tokiokashi/vial-qmk/blob/bc0b0783b54bd4bf6e393d57d95f24c9275c07d6/users/tokioka/naginata.c",
+    "repository": "https://github.com/tokiokashi/vial-qmk",
+    "commit": "bc0b0783b54bd4bf6e393d57d95f24c9275c07d6",
+    "path": "users/tokioka/naginata.c",
+    "sha256": "a41a27ea1f6df9d18381d9eb7f56e5973b20c6ddad65b5ef1f99f492c5a1caa1",
+    "transform": "面の配列（base_face・shift_face・daku_face・handaku_face・small_face）、拗音のgens、外来音のgairaiを、出力と押すキーの組にした。keysは必ず押すキー、oneOfはどれか1つを足すシフトのキー。ローマ字はかなに直した。出典が文字を出さない入力（qの単打のEsc・j+hとf+gのIME・中指シフトとtの後の矢印とリーダー・dとkとzの後の【】）は入れていない。出典は濁点キーを押し続けている間だけj+hとf+gでも ぼ・ぶ を出すが、IMEの切り替えと同じ打鍵になるので、ぼ はfとh、ぶ はjとgの組だけを写した。中指シフトの面で空のキーが単打のかなになる入力と、かなを押したままシフトを叩く入力は、単打・シフトの組と同じ出力なので写していない。？ はresolveとpair_romajiの分岐から写した"
+  },
+  "chords": [
+    {
+      "output": "く",
+      "keys": [
+        "w"
+      ]
+    },
+    {
+      "output": "た",
+      "keys": [
+        "e"
+      ]
+    },
+    {
+      "output": "り",
+      "keys": [
+        "r"
+      ]
+    },
+    {
+      "output": "、",
+      "keys": [
+        "t"
+      ]
+    },
+    {
+      "output": "。",
+      "keys": [
+        "y"
+      ]
+    },
+    {
+      "output": "は",
+      "keys": [
+        "u"
+      ]
+    },
+    {
+      "output": "て",
+      "keys": [
+        "i"
+      ]
+    },
+    {
+      "output": "ら",
+      "keys": [
+        "o"
+      ]
+    },
+    {
+      "output": "れ",
+      "keys": [
+        "p"
+      ]
+    },
+    {
+      "output": "っ",
+      "keys": [
+        "a"
+      ]
+    },
+    {
+      "output": "し",
+      "keys": [
+        "s"
+      ]
+    },
+    {
+      "output": "ん",
+      "keys": [
+        "d"
+      ]
+    },
+    {
+      "output": "の",
+      "keys": [
+        "f"
+      ]
+    },
+    {
+      "output": "ー",
+      "keys": [
+        "g"
+      ]
+    },
+    {
+      "output": "あ",
+      "keys": [
+        "h"
+      ]
+    },
+    {
+      "output": "か",
+      "keys": [
+        "j"
+      ]
+    },
+    {
+      "output": "な",
+      "keys": [
+        "k"
+      ]
+    },
+    {
+      "output": "い",
+      "keys": [
+        "l"
+      ]
+    },
+    {
+      "output": "さ",
+      "keys": [
+        ";"
+      ]
+    },
+    {
+      "output": "つ",
+      "keys": [
+        "z"
+      ]
+    },
+    {
+      "output": "き",
+      "keys": [
+        "x"
+      ]
+    },
+    {
+      "output": "る",
+      "keys": [
+        "c"
+      ]
+    },
+    {
+      "output": "す",
+      "keys": [
+        "v"
+      ]
+    },
+    {
+      "output": "に",
+      "keys": [
+        "b"
+      ]
+    },
+    {
+      "output": "け",
+      "keys": [
+        "n"
+      ]
+    },
+    {
+      "output": "こ",
+      "keys": [
+        "m"
+      ]
+    },
+    {
+      "output": "う",
+      "keys": [
+        ","
+      ]
+    },
+    {
+      "output": "と",
+      "keys": [
+        "."
+      ]
+    },
+    {
+      "output": "お",
+      "keys": [
+        "/"
+      ]
+    },
+    {
+      "output": "み",
+      "keys": [
+        "w"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "そ",
+      "keys": [
+        "r"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "・",
+      "keys": [
+        "y"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "む",
+      "keys": [
+        "u"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "や",
+      "keys": [
+        "i"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "へ",
+      "keys": [
+        "o"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "ぬ",
+      "keys": [
+        "p"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "ひ",
+      "keys": [
+        "a"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "も",
+      "keys": [
+        "s"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "ろ",
+      "keys": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "ふ",
+      "keys": [
+        "g"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "ほ",
+      "keys": [
+        "h"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "ま",
+      "keys": [
+        "j"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "せ",
+      "keys": [
+        "l"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "え",
+      "keys": [
+        ";"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "め",
+      "keys": [
+        "x"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "ち",
+      "keys": [
+        "c"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "わ",
+      "keys": [
+        "v"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "よ",
+      "keys": [
+        "m"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "ゆ",
+      "keys": [
+        "."
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "ね",
+      "keys": [
+        "/"
+      ],
+      "oneOf": [
+        "d",
+        "k"
+      ]
+    },
+    {
+      "output": "ぐ",
+      "keys": [
+        "w"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "だ",
+      "keys": [
+        "e"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ぞ",
+      "keys": [
+        "r"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ば",
+      "keys": [
+        "u"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "で",
+      "keys": [
+        "i"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "べ",
+      "keys": [
+        "o"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "び",
+      "keys": [
+        "a"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "じ",
+      "keys": [
+        "s"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ぶ",
+      "keys": [
+        "g"
+      ],
+      "oneOf": [
+        "j"
+      ]
+    },
+    {
+      "output": "ぼ",
+      "keys": [
+        "h"
+      ],
+      "oneOf": [
+        "f"
+      ]
+    },
+    {
+      "output": "が",
+      "keys": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ぜ",
+      "keys": [
+        "l"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ざ",
+      "keys": [
+        ";"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "づ",
+      "keys": [
+        "z"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ぎ",
+      "keys": [
+        "x"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ぢ",
+      "keys": [
+        "c"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ず",
+      "keys": [
+        "v"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "げ",
+      "keys": [
+        "n"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ご",
+      "keys": [
+        "m"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ゔ",
+      "keys": [
+        ","
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ど",
+      "keys": [
+        "."
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "を",
+      "keys": [
+        "/"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "！",
+      "keys": [
+        "t"
+      ],
+      "oneOf": [
+        "r",
+        "u"
+      ]
+    },
+    {
+      "output": "ぱ",
+      "keys": [
+        "r",
+        "u"
+      ]
+    },
+    {
+      "output": "ぺ",
+      "keys": [
+        "o"
+      ],
+      "oneOf": [
+        "r",
+        "u"
+      ]
+    },
+    {
+      "output": "ぴ",
+      "keys": [
+        "a"
+      ],
+      "oneOf": [
+        "r",
+        "u"
+      ]
+    },
+    {
+      "output": "ぷ",
+      "keys": [
+        "g"
+      ],
+      "oneOf": [
+        "r",
+        "u"
+      ]
+    },
+    {
+      "output": "ぽ",
+      "keys": [
+        "h"
+      ],
+      "oneOf": [
+        "r",
+        "u"
+      ]
+    },
+    {
+      "output": "ゃ",
+      "keys": [
+        "q",
+        "i"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "っ",
+      "keys": [
+        "q",
+        "a"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "ぁ",
+      "keys": [
+        "q",
+        "h"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "ヵ",
+      "keys": [
+        "q",
+        "j"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "ぃ",
+      "keys": [
+        "q",
+        "l"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "ぇ",
+      "keys": [
+        "q",
+        ";"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "っ",
+      "keys": [
+        "q",
+        "z"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "ゎ",
+      "keys": [
+        "q",
+        "v"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "ヶ",
+      "keys": [
+        "q",
+        "n"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "ょ",
+      "keys": [
+        "q",
+        "m"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "ぅ",
+      "keys": [
+        "q",
+        ","
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "ゅ",
+      "keys": [
+        "q",
+        "."
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "ぉ",
+      "keys": [
+        "q",
+        "/"
+      ],
+      "note": "qを先に押すか、相手のキーから50ms以内に押す"
+    },
+    {
+      "output": "きゃ",
+      "keys": [
+        "x",
+        "i"
+      ]
+    },
+    {
+      "output": "ぎゃ",
+      "keys": [
+        "x",
+        "i"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "きゅ",
+      "keys": [
+        "x",
+        "."
+      ]
+    },
+    {
+      "output": "ぎゅ",
+      "keys": [
+        "x",
+        "."
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "きょ",
+      "keys": [
+        "x",
+        "m"
+      ]
+    },
+    {
+      "output": "ぎょ",
+      "keys": [
+        "x",
+        "m"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "しゃ",
+      "keys": [
+        "s",
+        "i"
+      ]
+    },
+    {
+      "output": "じゃ",
+      "keys": [
+        "s",
+        "i"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "しゅ",
+      "keys": [
+        "s",
+        "."
+      ]
+    },
+    {
+      "output": "じゅ",
+      "keys": [
+        "s",
+        "."
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "しょ",
+      "keys": [
+        "s",
+        "m"
+      ]
+    },
+    {
+      "output": "じょ",
+      "keys": [
+        "s",
+        "m"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ちゃ",
+      "keys": [
+        "c",
+        "i"
+      ]
+    },
+    {
+      "output": "ぢゃ",
+      "keys": [
+        "c",
+        "i"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ちゅ",
+      "keys": [
+        "c",
+        "."
+      ]
+    },
+    {
+      "output": "ぢゅ",
+      "keys": [
+        "c",
+        "."
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ちょ",
+      "keys": [
+        "c",
+        "m"
+      ]
+    },
+    {
+      "output": "ぢょ",
+      "keys": [
+        "c",
+        "m"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ひゃ",
+      "keys": [
+        "a",
+        "i"
+      ]
+    },
+    {
+      "output": "びゃ",
+      "keys": [
+        "a",
+        "i"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ぴゃ",
+      "keys": [
+        "a",
+        "i"
+      ],
+      "oneOf": [
+        "r",
+        "u"
+      ]
+    },
+    {
+      "output": "ひゅ",
+      "keys": [
+        "a",
+        "."
+      ]
+    },
+    {
+      "output": "びゅ",
+      "keys": [
+        "a",
+        "."
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ぴゅ",
+      "keys": [
+        "a",
+        "."
+      ],
+      "oneOf": [
+        "r",
+        "u"
+      ]
+    },
+    {
+      "output": "ひょ",
+      "keys": [
+        "a",
+        "m"
+      ]
+    },
+    {
+      "output": "びょ",
+      "keys": [
+        "a",
+        "m"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ぴょ",
+      "keys": [
+        "a",
+        "m"
+      ],
+      "oneOf": [
+        "r",
+        "u"
+      ]
+    },
+    {
+      "output": "みゃ",
+      "keys": [
+        "w",
+        "i"
+      ]
+    },
+    {
+      "output": "みゅ",
+      "keys": [
+        "w",
+        "."
+      ]
+    },
+    {
+      "output": "みょ",
+      "keys": [
+        "w",
+        "m"
+      ]
+    },
+    {
+      "output": "りゃ",
+      "keys": [
+        "r",
+        "i"
+      ]
+    },
+    {
+      "output": "りゅ",
+      "keys": [
+        "r",
+        "."
+      ]
+    },
+    {
+      "output": "りょ",
+      "keys": [
+        "r",
+        "m"
+      ]
+    },
+    {
+      "output": "にゃ",
+      "keys": [
+        "b",
+        "i"
+      ]
+    },
+    {
+      "output": "にゅ",
+      "keys": [
+        "b",
+        "."
+      ]
+    },
+    {
+      "output": "にょ",
+      "keys": [
+        "b",
+        "m"
+      ]
+    },
+    {
+      "output": "でぃ",
+      "keys": [
+        "i",
+        "l"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "でゅ",
+      "keys": [
+        "i",
+        "."
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "どぅ",
+      "keys": [
+        ".",
+        ","
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ゔぁ",
+      "keys": [
+        ",",
+        "h"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ゔぃ",
+      "keys": [
+        ",",
+        "l"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ゔぇ",
+      "keys": [
+        ",",
+        ";"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ゔぉ",
+      "keys": [
+        ",",
+        "/"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "じぇ",
+      "keys": [
+        "s",
+        ";"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ぐぁ",
+      "keys": [
+        "w",
+        "h"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "ずぃ",
+      "keys": [
+        "v",
+        "l"
+      ],
+      "oneOf": [
+        "f",
+        "j"
+      ]
+    },
+    {
+      "output": "てぃ",
+      "keys": [
+        "i",
+        "l"
+      ]
+    },
+    {
+      "output": "てゅ",
+      "keys": [
+        "i",
+        "."
+      ]
+    },
+    {
+      "output": "とぅ",
+      "keys": [
+        ".",
+        ","
+      ]
+    },
+    {
+      "output": "うぃ",
+      "keys": [
+        ",",
+        "l"
+      ]
+    },
+    {
+      "output": "うぇ",
+      "keys": [
+        ",",
+        ";"
+      ]
+    },
+    {
+      "output": "うぉ",
+      "keys": [
+        ",",
+        "/"
+      ]
+    },
+    {
+      "output": "ふぁ",
+      "keys": [
+        "g",
+        "h"
+      ]
+    },
+    {
+      "output": "ふぃ",
+      "keys": [
+        "g",
+        "l"
+      ]
+    },
+    {
+      "output": "ふぇ",
+      "keys": [
+        "g",
+        ";"
+      ]
+    },
+    {
+      "output": "ふぉ",
+      "keys": [
+        "g",
+        "/"
+      ]
+    },
+    {
+      "output": "ふゅ",
+      "keys": [
+        "g",
+        "."
+      ]
+    },
+    {
+      "output": "ちぇ",
+      "keys": [
+        "c",
+        ";"
+      ]
+    },
+    {
+      "output": "しぇ",
+      "keys": [
+        "s",
+        ";"
+      ]
+    },
+    {
+      "output": "いぇ",
+      "keys": [
+        "l",
+        ";"
+      ]
+    },
+    {
+      "output": "つぁ",
+      "keys": [
+        "z",
+        "h"
+      ]
+    },
+    {
+      "output": "つぃ",
+      "keys": [
+        "z",
+        "l"
+      ]
+    },
+    {
+      "output": "つぇ",
+      "keys": [
+        "z",
+        ";"
+      ]
+    },
+    {
+      "output": "つぉ",
+      "keys": [
+        "z",
+        "/"
+      ]
+    },
+    {
+      "output": "くぁ",
+      "keys": [
+        "w",
+        "h"
+      ]
+    },
+    {
+      "output": "すぃ",
+      "keys": [
+        "v",
+        "l"
+      ]
+    },
+    {
+      "output": "？",
+      "keys": [
+        ".",
+        "/"
+      ],
+      "note": "押し始めの差が50ms以内"
+    }
+  ]
+}
