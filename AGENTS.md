@@ -34,11 +34,12 @@
 
 ## 開発の進め方
 
-開発の進め方は、pstackの `poteto-mode` のplaybookと原則に従う。このファイルと `CONTRIBUTING.md` には、pstackが知りようのないkeydistの制約だけを書き、pstackの手順と食い違う所ではこちらを優先する。
+開発の進め方は、pstackの `poteto-mode` のplaybookと原則に従う。このファイルと `CONTRIBUTING.md` には、pstackが知りようのないkeydistの制約と、オーナーが決めた進め方の例外だけを書き、pstackの手順と食い違う所ではこちらを優先する。
 
 - マージは `CONTRIBUTING.md` の「マージ」と「スタックPR」に従う。pstackのShippingにあるsquashマージ・`--force-with-lease` のpush・`gh pr merge` は使わない
 - pstackのplaybookが使う `watch-pr` は使わない。PRの状態は `gh api` のRESTで読む
 - 推奨案で決めた選択は、PR本文の `## Tradeoffs` に、選択肢と、選んだ案と、他を選んだ時に変わることを書く
+- オーナーの依頼に、何が確かめられたら完了かが書かれていない時は、着手する前にオーナーへ完了の基準を1回だけ聞く。自分が推す基準を1つ添え、オーナーがそのまま答えられる形で聞く。委任先には聞かせない
 - 委任の指示書の1行目に `worker.md` を読ませる時は、指示書に「`worker.md` と `AGENTS.md` が食い違う時は `AGENTS.md` に従う」と書く
 - PRのタイトルは `CONTRIBUTING.md` のコミットメッセージの1行目の形にする。PR本文はpstackの見出しを英語のまま使い、文は日本語で書く
 - 文章は「文章表現」に従う。pstackのunslopとtechnical-writingは英語の文章を前提にしているので、日本語の文章には当てはめない
