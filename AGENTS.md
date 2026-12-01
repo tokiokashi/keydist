@@ -80,12 +80,14 @@
 
 pstackのスキルを使う時も、このファイルと `CONTRIBUTING.md` の規約をpstackの手順より優先する。pstackの手順のうち、次のものを置き換える。
 
-- 委任では、pstackが `poteto-agent` か `general-purpose` を起動する手順でも、上の表の役を起動する。モデルとeffortは役の定義のfrontmatterに従い、pstackのモデルの表で決めない
+- コードを書く委任とレビューの委任では、pstackが `poteto-agent` か `general-purpose` を起動する手順でも、「エージェントの役割」の表の役を起動する。モデルとeffortは役の定義のfrontmatterに従い、pstackのモデルの表で決めない
+  - 調査・swarm・arena・interrogateのように、コードを書かずレビューでもない委任は、pstackの手順のとおりに起動してよい
 - 委任の指示書の1行目に `worker.md` を読ませる時は、指示書に「`worker.md` と `AGENTS.md` が食い違う時は `AGENTS.md` に従う」と書く
-- マージは `CONTRIBUTING.md` の「マージ」と「スタックPR」に従う。pstackのShippingにあるsquashマージ・`--force-with-lease` のpush・`gh pr merge`・`watch-pr` は使わない。Shippingの「書いていないエージェントの判定」は、区分で決まるレビュー役の承認で満たす
-- PRのタイトルは `CONTRIBUTING.md` のコミットメッセージの1行目の形にする。本文はpstackの見出しを使ってよいが、日本語で書き、「決めきれなかった点」の見出しを加える
+- マージは `CONTRIBUTING.md` の「マージ」と「スタックPR」に従う。pstackのShippingにあるsquashマージ・`--force-with-lease` のpush・`gh pr merge`・`watch-pr` は使わない。Shippingの「書いていないエージェントの判定」は、区分で決まるレビュー役の承認に置き換える
+- PRのタイトルは `CONTRIBUTING.md` のコミットメッセージの1行目の形にする。本文の見出しはpstackの6つを英語のまま使ってよく、文は日本語で書き、「決めきれなかった点」の見出しを別に加える
 - 文章は「文章表現」に従う。pstackのunslopとtechnical-writingは英語の文章を前提にしているので、日本語の文章には当てはめない
-- テストを足すかは `CONTRIBUTING.md` の「書くテストと書かないテスト」で決める。pstackのtddスキルが求める失敗するテストも、この節が書かないとするテストなら足さない
+- pstackのno-commentsは使わない。コメントは「実装の方針」に従って書く
+- バグ修正でpstackのtddスキルが回帰テストを書こうとした時も、足すかは `CONTRIBUTING.md` の「書くテストと書かないテスト」で決める
 
 ## 設計判断の記録
 
