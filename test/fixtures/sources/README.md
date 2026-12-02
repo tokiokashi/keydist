@@ -43,13 +43,28 @@ Shiftを要する入力や2キーの入力のように位置を持たない行�
 
 ## ファームウェアの同時押しの表の写し（`format`: `naginata-engine-chords`）
 
-薙刀式私家版の出典は、ファームウェアの薙刀式エンジン（C）である。面の配列・拗音の行・外来音の表を、出力と押すキーの組の一覧に写す。
+薙刀式私家版と時置式の出典は、ファームウェアのかなのエンジン（C）である。面の配列・拗音の行・外来音の表を、出力と押すキーの組の一覧に写す。
 面と格子を持たないので、`scripts/generate-kana-fixtures.ts` の対象にしない。fixture は生成しない。
 
 - `source`: `url`・`repository`・`commit`・`path`・`sha256`（そのコミットのファイルの sha256）・`transform`（何を写し、何を写さないか）
 - `chords`: `output`（出力）・`keys`（必ず押すキー）・`oneOf`（どれか1つを足すシフトのキー。無ければ足さない）・`note`（押す順など、キーの組で表せない条件）
 
-突き合わせの unit test は `src/input/layouts/naginata-private.test.ts`。
+突き合わせの unit test は `src/input/layouts/naginata-private.test.ts` と `src/input/layouts/tokiokashiki.test.ts`。
+
+## ファームウェアの順次打鍵の表の写し（`format`: `seqkana-tables`）
+
+月夜見配列の出典は、ファームウェアの順次打鍵のかなのエンジン（C）である。表と裏の面、濁音・半濁音・小書きの変換表、拗音の い段、外来音の綴りの表を写し、ローマ字はかなに直す。
+面と格子を持たないので、`scripts/generate-kana-fixtures.ts` の対象にしない。fixture は生成しない。
+
+- `source`: `url`・`repository`・`commit`・`path`・`sha256`（そのコミットのファイルの sha256）・`transform`（何を写し、何を写さないか）
+- `front`・`back`: 表と裏の面。キーからかなへの写像で、前置のキーと `q` は持たない
+- `dakuten`・`handakuten`: 清音から濁音・半濁音への写像
+- `iRow`: 後に続く や・ゆ・よ・う・お を拗音にする い段のかな
+- `small`: `l` `l` の後で小書きになるかな
+- `onchokuLetters`: TK音直入力法の、キーの位置の文字。上段・中段・下段の各10キーの順
+- `gairai`: 外来音の綴りとかな。`clusters` は2文字の子音の綴り、`vowelChords` は母音のコンボのキーの文字と綴り
+
+突き合わせの unit test は `src/input/layouts/tsukuyomi.test.ts`。
 
 ## 順次打鍵の表の写し（`format`: `t-code-table`）
 

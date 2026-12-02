@@ -4,6 +4,8 @@ import { seotoRomaji } from '#input/romaji/seoto.ts';
 import { tomisukeRomaji } from '#input/romaji/tomisuke.ts';
 import { NAGINATA_V18 } from './naginata.ts';
 import { NAGINATA_PRIVATE } from './naginata-private.ts';
+import { TOKIOKASHIKI } from './tokiokashiki.ts';
+import { TSUKUYOMI } from './tsukuyomi.ts';
 import { CUSTOM_COMBOS } from './combos-custom.ts';
 import {
   fromRows,
@@ -263,6 +265,7 @@ export const LAYOUTS_JA: Layout[] = [
   withRomaji(ALPHA_BY_ID.get('tk-onchoku')!, ROMAJI),
   NAGINATA_V18,
   NAGINATA_PRIVATE,
+  TOKIOKASHIKI,
   NICOLA,
   SHIN_KOUME,
   ASUKA,
@@ -276,6 +279,7 @@ export const LAYOUTS_JA: Layout[] = [
   TSUKIMISOU_EXTRACT,
   TSUKI_EX,
   TSUKI_RINGO,
+  TSUKUYOMI,
   YUMI,
   KAWASEMI_PLUS,
   JIS_KANA,
