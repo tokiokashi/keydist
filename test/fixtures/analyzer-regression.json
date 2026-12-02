@@ -18043,11 +18043,11 @@
       "analysis": {
         "arpeggio": {
           "coverage": {
-            "rate": 0.18802289740202555,
-            "strokes": 427
+            "rate": 0.18229854689564068,
+            "strokes": 414
           },
-          "meanSpanLength": 2.092233009708738,
-          "spans": 206
+          "meanSpanLength": 2.085,
+          "spans": 200
         },
         "directionalTransitions": {
           "empty": 0,
@@ -18066,16 +18066,16 @@
         },
         "roll": {
           "anyRoll": {
-            "rate": 0.18802289740202555,
-            "strokes": 427
+            "rate": 0.18229854689564068,
+            "strokes": 414
           },
           "longRoll": {
-            "rate": 0.02509907529722589,
-            "strokes": 57
+            "rate": 0.022457067371202115,
+            "strokes": 51
           },
           "twoRoll": {
-            "rate": 0.16424482606781154,
-            "strokes": 373
+            "rate": 0.16116248348745046,
+            "strokes": 366
           }
         },
         "sfb": {
@@ -18191,7 +18191,7 @@
           {
             "id": "single",
             "label": "単打",
-            "presses": 977
+            "presses": 947
           },
           {
             "id": "face:1",
@@ -18201,17 +18201,47 @@
           {
             "id": "face:2",
             "label": "K",
-            "presses": 408
+            "presses": 414
           },
           {
             "id": "face:3",
             "label": "濁音",
-            "presses": 332
+            "presses": 347
           },
           {
             "id": "face:4",
             "label": "半濁音",
             "presses": 4
+          },
+          {
+            "id": "prefix:d d",
+            "label": "D → D",
+            "presses": 3
+          },
+          {
+            "id": "prefix:k k",
+            "label": "K → K",
+            "presses": 3
+          },
+          {
+            "id": "prefix:k l",
+            "label": "K → L",
+            "presses": 0
+          },
+          {
+            "id": "prefix:k p",
+            "label": "K → P",
+            "presses": 3
+          },
+          {
+            "id": "prefix:l l",
+            "label": "L → L",
+            "presses": 0
+          },
+          {
+            "id": "prefix:l l d",
+            "label": "L → L → D",
+            "presses": 0
           }
         ],
         "meanPerStroke": 0.5624747377593692,
@@ -18888,7 +18918,7 @@
       "textSha256": "2a61be92b6bfc223fa4b1282f374426e5a058d84c2d04b289c39431b62bf7fc0"
     }
   ],
-  "modelVersion": 23,
-  "sourceCommit": "a8397cd60a7f2b0d4225c2b8e547d40cc451a638",
+  "modelVersion": 24,
+  "sourceCommit": "596679b7e11e1942110678ca2c60c69b71be4205",
   "version": 1
 }

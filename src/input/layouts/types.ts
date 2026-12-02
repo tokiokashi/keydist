@@ -1,6 +1,7 @@
 import {
   canonicalInputAlternativeIdentity,
   compileFaceSemanticInputs,
+  compilePrefixedSequenceInputAlternative,
   compileSequenceInputAlternative,
   faceAggregatesAsCombo,
   mapInputAlternativePhysicalKeys,
@@ -24,6 +25,17 @@ export type Step = string[];
 
 /** 1文字を打つための打鍵ステップ列。順次打鍵はステップを並べる */
 export type Sequence = Step[];
+
+/**
+ * 前置を持つ打鍵列（仕様 §4）。前置のキーを押す順に1打ずつ並べ（同じキーが続いてよい）、最後に`body`を押す。
+ * 前置の押下はトリガー、`body`の押下は出力に数え、全打鍵を前置のキーの並びで決まる層に計上する。
+ */
+export interface PrefixedSequence {
+  /** 前置のキー。1キー以上 */
+  readonly prefix: readonly string[];
+  /** 最後のステップで押すキー。2キー以上なら同時押し */
+  readonly body: readonly string[];
+}
 
 /** 面の発火方式。triggerと入力キーを同時に押すか、前後に分けるかを表す。 */
 export type FaceMode = 'prefix' | 'suffix' | 'simultaneous';
@@ -135,6 +147,11 @@ export interface LayerDefinition {
    * `layerDefinitionsWithLabels` が配列の刻印から名前を作る。組み立ての途中では刻印が揃わないので、ここでは作らない。
    */
   labelIsDefault?: true;
+  /**
+   * 前置を持つ打鍵列が作った層の、前置のキーを押す順に並べたもの。
+   * 面を持たない層なので、名前の無い層の名前をこのキーの並びから作る。
+   */
+  prefixKeys?: readonly string[];
 }
 
 export interface CompactLayerViewPresentation {
@@ -724,6 +741,51 @@ export function* withSequenceInputsSteps(layout: Layout, entries: readonly (read
       ? layerDefinitions
       : [{ id: SINGLE_LAYER_ID, kind: 'layer', label: '単打' }, ...layerDefinitions],
   };
+}
+
+/**
+ * 面から作った配列に、前置を持つ打鍵列の字を足す（仕様 §4）。
+ * 前置のキーの並びが、前置で後置を持たない1キーのtriggerの面のtriggerと同じなら、その面の層に入れる。
+ * 違う並びは、並びごとに新しい層を作って入れる。同じ出力がすでにある時は、足した列が後の経路になる。
+ */
+export function withPrefixedSequenceInputs(layout: Layout, entries: readonly (readonly [string, PrefixedSequence])[]): Layout {
+  const canonicalInputs = cloneCanonicalInputs(layout.canonicalInputs);
+  const map = new Map(layout.map);
+  const layerDefinitions = [...(layout.layerDefinitions ?? [])];
+  const kindOf = (id: string | undefined) => layerDefinitions.find((definition) => definition.id === id)?.kind;
+  const faceLayerIdByTrigger = new Map<string, string>();
+  for (const face of layout.faces ?? []) {
+    const layerId = layout.faceLayerIds?.get(face);
+    if (face.mode !== 'prefix' || face.suffixTrigger !== undefined || face.trigger.length !== 1 || kindOf(layerId) !== 'layer') continue;
+    const key = resolveKeyId(face.trigger[0]!);
+    if (!faceLayerIdByTrigger.has(key)) faceLayerIdByTrigger.set(key, layerId!);
+  }
+
+  const layerIdOf = (prefix: readonly string[]): string => {
+    const keys = prefix.map(resolveKeyId);
+    const faceLayerId = keys.length === 1 ? faceLayerIdByTrigger.get(keys[0]!) : undefined;
+    if (faceLayerId !== undefined) return faceLayerId;
+    const id = `prefix:${keys.join(' ')}`;
+    if (kindOf(id) === undefined) {
+      layerDefinitions.push({
+        id,
+        kind: 'layer',
+        label: '',
+        labelIsDefault: true,
+        presentationRole: 'layer',
+        presentationModeLabel: '前置',
+        prefixKeys: keys,
+      });
+    }
+    return id;
+  };
+
+  for (const [output, sequence] of entries) {
+    appendCanonicalAlternative(canonicalInputs, output, compilePrefixedSequenceInputAlternative(output, sequence, layerIdOf(sequence.prefix)));
+    if (!map.has(output)) map.set(output, [...sequence.prefix.map((key) => [key]), [...sequence.body]]);
+  }
+  validateCanonicalInputMap(canonicalInputs);
+  return { ...layout, map, canonicalInputs, layerDefinitions };
 }
 
 /**

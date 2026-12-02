@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { assertKanaLayout } from '../../../test/kana-layout-helpers.ts';
+import { computeKeyDetails } from '../../interpretation/key-detail.ts';
+import { computeMetrics } from '../../interpretation/metrics.ts';
+import { generateTrace } from '../../trace/generate.ts';
+import { buildGeometry } from '../shapes/geometry.ts';
 import { LAYOUT_BY_ID } from './index.ts';
 import { uncoveredKana } from './kana-coverage.ts';
 
@@ -95,6 +99,20 @@ test('前置を重ねる打ち方は、出典の っ と裏・小書きと一致
   assert.deepEqual(routes('ゎ'), ['l l d u']);
   // っ は d n だけで打つ
   assert.deepEqual(routes('っ'), ['d n']);
+});
+
+test('前置を重ねた っふ（k k s）は、前置の2打をトリガーに、sを出力に数え、3打とも同じ層に計上する', () => {
+  const geometry = buildGeometry('row-staggered');
+  const trace = generateTrace('っふ', layout, geometry, { windowSize: 3, sfbHomeCost: true });
+  const used = computeMetrics(trace, geometry).layers.filter((stat) => stat.presses > 0);
+  assert.equal(used.length, 1);
+  const stat = used[0]!;
+  assert.notEqual(stat.id, 'single');
+  assert.equal(stat.presses, 3);
+  assert.deepEqual(Object.fromEntries(stat.triggerKeyCounts), { k: 2 });
+  const keys = computeKeyDetails(trace, geometry).faces.get(stat.id)!;
+  assert.deepEqual(Object.fromEntries(keys.get('k')!.roles), { trigger: 2 });
+  assert.deepEqual(Object.fromEntries(keys.get('s')!.roles), { output: 1 });
 });
 
 test('拗音は、い段のかなを持つキーと、や・ゆ・よ・う・おのキーの同時押しで打つ', () => {

@@ -59,20 +59,27 @@ function outputHandsOf(stroke: TriggerParticipationStroke): Set<Hand> {
 
 /**
  * triggerが参加したStrokeの、比べる出力の手。
- * 出力を持つStrokeは自分の出力とだけ比べる。triggerだけのStrokeは、同じ入力の選択・同じ帰属先のすぐ隣の出力のStrokeと比べる
- * 前置と、分けた実現で出力のStrokeより前に置かれる同時はすぐ後、後置はすぐ前と比べる。
+ * 出力を持つStrokeは自分の出力とだけ比べる。triggerだけのStrokeは、同じ入力の選択・同じ帰属先の隣の出力のStrokeと比べる
+ * 前置と、分けた実現で出力のStrokeより前に置かれる同時は後、後置は前と比べる。
+ * 間にある同じ選択・同じ帰属先のtriggerだけのStrokeは飛ばす（前置を重ねた打鍵列は、最後のステップの出力と比べる）。
  */
 function comparedOutputHands(strokes: readonly TriggerParticipationStroke[], index: number, orders: ReadonlySet<TriggerOrder>): Set<Hand> {
   const stroke = strokes[index]!;
   const own = outputHandsOf(stroke);
   if (own.size > 0) return own;
   const hands = new Set<Hand>();
-  const take = (neighbor: TriggerParticipationStroke | undefined): void => {
-    if (neighbor === undefined || neighbor.selectionIndex !== stroke.selectionIndex || neighbor.aggregationGroupId !== stroke.aggregationGroupId) return;
-    for (const hand of outputHandsOf(neighbor)) hands.add(hand);
+  const take = (step: 1 | -1): void => {
+    for (let at = index + step; ; at += step) {
+      const neighbor = strokes[at];
+      if (neighbor === undefined || neighbor.selectionIndex !== stroke.selectionIndex || neighbor.aggregationGroupId !== stroke.aggregationGroupId)
+        return;
+      const outputs = outputHandsOf(neighbor);
+      for (const hand of outputs) hands.add(hand);
+      if (outputs.size > 0 || !neighbor.participations.some(isTriggerParticipation)) return;
+    }
   };
-  if (orders.has('before') || orders.has('overlap')) take(strokes[index + 1]);
-  if (orders.has('after')) take(strokes[index - 1]);
+  if (orders.has('before') || orders.has('overlap')) take(1);
+  if (orders.has('after')) take(-1);
   return hands;
 }
 

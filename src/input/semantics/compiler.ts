@@ -1,6 +1,6 @@
 import { keyId, resolveKeyId } from '../shapes/geometry.ts';
 import { validateBaseActionRealizations } from './realization.ts';
-import type { Face } from '../layouts/types.ts';
+import type { Face, PrefixedSequence } from '../layouts/types.ts';
 import type {
   BaseActionRealizationSequence,
   CanonicalInputMap,
@@ -615,6 +615,27 @@ export function compileSequenceInputAlternative(
     contextRequirements: normalizeContextRequirements(contextRequirements),
     origin,
   };
+}
+
+/**
+ * 前置を持つ打鍵列をcanonical入力列へ変換する（仕様 §4）。
+ * 前置の1打ごとにトリガーだけのステップを作り、最後に`body`のステップを作る。
+ * ステップ間の順序は返却配列の順序で表し、Requirement.orderへ重複させない。全ステップを`aggregationGroupId`へ帰属させる。
+ */
+export function compilePrefixedSequenceInputAlternative(output: string, sequence: PrefixedSequence, aggregationGroupId: string): InputAlternative {
+  if (sequence.prefix.length === 0) {
+    throw new Error(`前置を持つ打鍵列「${output}」は前置のキーが1つ以上必要`);
+  }
+  const steps = [...sequence.prefix.map((key) => [key]), sequence.body];
+  const semanticInputs = compileSequenceSemanticInputs(output, steps, aggregationGroupId);
+  const baseRealizations: BaseActionRealizationSequence = semanticInputs.map((input, index) => {
+    const keys = steps[index].map(resolveKeyId);
+    return index < sequence.prefix.length
+      ? { input, actions: [keys], defaultOutputKeys: [], defaultTriggerKeys: keys }
+      : { input, actions: [keys], defaultOutputKeys: keys };
+  });
+  validateBaseActionRealizations(baseRealizations);
+  return { semanticInputs, baseRealizations, contextRequirements: [], origin: 'sequence' };
 }
 
 const samePhysicalKeySet = (left: readonly PhysicalKeyId[], right: readonly PhysicalKeyId[]): boolean => {

@@ -6,6 +6,7 @@ export {
   isComboFrameAlternative,
   canonicalInputAlternativeIdentity,
   inputAlternativeSelectionIdentity,
+  compilePrefixedSequenceInputAlternative,
   compileSequenceInputAlternative,
   compileSequenceInputArtifacts,
   compileSequenceSemanticInputs,

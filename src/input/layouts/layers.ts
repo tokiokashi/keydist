@@ -323,6 +323,7 @@ function listedOutputsName(outputs: readonly string[]): string {
  *    並べても重なる時は、3の名前にする
  * 3. 文字の種類で呼べない層はトリガーの表示そのもの（例: C）。
  *    トリガーの表示は、配列が意味を書いたキーならその意味の文字（`triggerChordsDisplayText`）。
+ *    前置を持つ打鍵列の層（`prefixKeys`）は、前置のキーの表示を押す順に「→」でつないだもの（例: D → D）で、1と2を使わない。
  *    これも重なる時は、後ろの層に（2）のような番号を付ける
  * 配列が付けた名前は変えず、既定の名前が配列が付けた名前と重ならないようにする。
  * 刻印は配列の組み立ての後で差し替わることがあるので、
@@ -333,6 +334,10 @@ export function defaultLayerNames(layout: DefaultLayerNameLayout): ReadonlyMap<s
   const definitions = layout.layerDefinitions ?? [];
   const candidates = definitions.flatMap((definition) => {
     if (definition.labelIsDefault !== true) return [];
+    if (definition.prefixKeys !== undefined) {
+      const trigger = definition.prefixKeys.map((key) => triggerChordsDisplayText(layout, [[key]])).join(' → ');
+      return [{ id: definition.id, trigger, kind: undefined, listed: trigger, outputCount: 0 }];
+    }
     const faces = (layout.faces ?? []).filter((face) => layout.faceLayerIds?.get(face) === definition.id);
     const trigger = triggerChordsDisplayText(
       layout,
