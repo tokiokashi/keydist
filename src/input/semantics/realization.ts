@@ -22,7 +22,8 @@ export interface SemanticInputAction {
  * - action keyはinput.physicalKeysのsubset
  * - input.physicalKeysをrealization全体で過不足なく1回ずつcover
  * - alias解決後に同一physical keyへ衝突する重複をreject
- * - defaultOutputKeysは非空・physicalKeys subset
+ * - defaultOutputKeysは非空・physicalKeys subset。ただし出力の無い入力（`input.output`が空）で
+ *   defaultTriggerKeysを持つもの（トリガーだけのステップ。仕様 §4）は空でよい
  * - defaultTriggerKeysは指定時non-empty・physicalKeys subset
  * - output / triggerは重複可
  * - defaultHoldKeysは非空・defaultTriggerKeys subset・while-held Capabilityとexact match
@@ -111,9 +112,10 @@ export function validateBaseActionRealization(realization: BaseActionRealization
     return { triggerKeys, holdKeys };
   };
 
-  validateParticipationKeys('defaultOutputKeys', realization.defaultOutputKeys, false);
   const defaultTriggerKeys =
     realization.defaultTriggerKeys === undefined ? [] : validateParticipationKeys('defaultTriggerKeys', realization.defaultTriggerKeys, false);
+  const triggerOnly = realization.input.output === '' && defaultTriggerKeys.length > 0;
+  validateParticipationKeys('defaultOutputKeys', realization.defaultOutputKeys, triggerOnly);
 
   if (realization.defaultHoldKeys !== undefined) {
     if (realization.defaultHoldKeys.length === 0) {

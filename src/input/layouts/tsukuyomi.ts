@@ -1,5 +1,5 @@
 import { THUMB_KEY } from '../shapes/geometry.ts';
-import { faceFromEntries, fromFaces, withAliases, withSequenceInputs, type Face, type Layout, type Sequence } from './types.ts';
+import { faceFromEntries, fromFaces, withAliases, withPrefixedSequenceInputs, type Face, type Layout, type PrefixedSequence } from './types.ts';
 
 /**
  * 月夜見配列（作: tokiokashi）。
@@ -14,8 +14,8 @@ import { faceFromEntries, fromFaces, withAliases, withSequenceInputs, type Face,
  * - い段のキーと、や・ゆ・よ・う・おのキーの同時押しで拗音になる。う は ゅう、お は ょう になる
  * - `p`の後に、TK音直入力法の文字の位置で子音のキーと母音のキーを同時に押すと、外来音になる
  *
- * 前置を2回重ねる打鍵と、前置の後の同時押しは面で書けないので、打鍵列を直接書く。
- * 直接書いた打鍵列は単打の層に数え、前置のキーをトリガーに数えない。
+ * 前置を2回重ねる打鍵と、前置の後の同時押しは面で書けないので、前置を持つ打鍵列で書く。
+ * 前置のキーはトリガーに数える。前置が`l`のように1打なら、その前置の面と同じ層に、`d` `d`のように2打以上なら、前置の並びごとの層に数える。
  *
  * 同じかなを出す打ち方が複数ある時は、定義がそのかなの節に書いた打ち方1つだけを入れる。
  * 入れないのは、`r`+`t`と`y`+`u`の！？、`p`の後の`k`と`w`の くぁ（`q`の くぁ と同じかな）、`d` `d`と`k` `k`の後の同じ手の裏、`l`の後の濁音を持たない表、
@@ -233,45 +233,48 @@ const GAIRAI: Array<{ consonant: string; vowel: string; output: string }> = [
 const chordKeys = (letters: string): string[] => [...letters].map((letter) => ONCHOKU_KEY[letter]!);
 
 /** 前置の後の拗音。前置の後に、い段のキーとや・ゆ・よ・う・おのキーを同時に押す。 */
-const prefixedYouon = (prefix: Sequence, iRow: Record<string, string>, head = ''): Array<[string, Sequence]> =>
+const prefixedYouon = (prefix: string[], iRow: Record<string, string>, head = ''): Array<[string, PrefixedSequence]> =>
   Object.entries(iRow).flatMap(([key, kana]) =>
-    Object.entries(YOUON_TAILS).map(([tailKey, tail]): [string, Sequence] => [head + kana + tail, [...prefix, [key, tailKey]]]),
+    Object.entries(YOUON_TAILS).map(([tailKey, tail]): [string, PrefixedSequence] => [head + kana + tail, { prefix, body: [key, tailKey] }]),
   );
 
-/** 前置の面で打てるかなを、前に打鍵を足して っ を付けたもの。 */
-const withSokuon = (prefix: Sequence, trigger: string, entries: Record<string, string>): Array<[string, Sequence]> =>
-  Object.entries(entries).map(([key, kana]): [string, Sequence] => [sokuon(kana), [...prefix, [trigger], [key]]]);
+/** 前置の面で打てるかなを、前に前置を足して っ を付けたもの。 */
+const withSokuon = (prefix: string[], trigger: string, entries: Record<string, string>): Array<[string, PrefixedSequence]> =>
+  Object.entries(entries).map(([key, kana]): [string, PrefixedSequence] => [sokuon(kana), { prefix: [...prefix, trigger], body: [key] }]);
 
-const SEQUENCES: Array<[string, Sequence]> = [
+const SEQUENCES: Array<[string, PrefixedSequence]> = [
   // d dの後の右手、k kの後の左手は、っ と裏
-  ...keysWhere((key) => !isLeft(key) && key !== 'p' && BACK[key] !== undefined).map((key): [string, Sequence] => [
+  ...keysWhere((key) => !isLeft(key) && key !== 'p' && BACK[key] !== undefined).map((key): [string, PrefixedSequence] => [
     sokuon(BACK[key]!),
-    [['d'], ['d'], [key]],
+    { prefix: ['d', 'd'], body: [key] },
   ]),
-  ...keysWhere((key) => isLeft(key) && BACK[key] !== undefined).map((key): [string, Sequence] => [sokuon(BACK[key]!), [['k'], ['k'], [key]]]),
+  ...keysWhere((key) => isLeft(key) && BACK[key] !== undefined).map((key): [string, PrefixedSequence] => [
+    sokuon(BACK[key]!),
+    { prefix: ['k', 'k'], body: [key] },
+  ]),
   // kの後のlとpは、っ の後の前置になる
-  ...withSokuon([['k']], 'l', AFTER_L),
-  ...withSokuon([['k']], 'p', AFTER_P),
+  ...withSokuon(['k'], 'l', AFTER_L),
+  ...withSokuon(['k'], 'p', AFTER_P),
   // l lの後は小書き。っ は d nで打つので入れない
-  ...keysWhere((key) => key !== 'd' && key !== 'n').flatMap((key): Array<[string, Sequence]> => {
+  ...keysWhere((key) => key !== 'd' && key !== 'n').flatMap((key): Array<[string, PrefixedSequence]> => {
     const small = converted(key, SMALL);
-    return small === undefined ? [] : [[small, [['l'], ['l'], [key]]]];
+    return small === undefined ? [] : [[small, { prefix: ['l', 'l'], body: [key] }]];
   }),
-  ['ゎ', [['l'], ['l'], ['d'], ['u']]],
+  ['ゎ', { prefix: ['l', 'l', 'd'], body: ['u'] }],
   // 前置の後の拗音。前置はい段のかなに効く
-  ...prefixedYouon([['l']], I_ROW_AFTER.l),
-  ...prefixedYouon([['p']], I_ROW_AFTER.p),
+  ...prefixedYouon(['l'], I_ROW_AFTER.l),
+  ...prefixedYouon(['p'], I_ROW_AFTER.p),
   // っ の後の拗音。kの後の右手の表、d dの後の右手の裏、k kの後の左手の裏のい段
-  ...prefixedYouon([['k']], { i: 'し', o: 'り', ';': 'に', '/': 'き' }, 'っ'),
-  ...prefixedYouon([['d'], ['d']], { h: 'ひ', '.': 'ち' }, 'っ'),
-  ...prefixedYouon([['k'], ['k']], { w: 'み' }, 'っ'),
-  ...prefixedYouon([['k'], ['l']], I_ROW_AFTER.l, 'っ'),
-  ...prefixedYouon([['k'], ['p']], I_ROW_AFTER.p, 'っ'),
+  ...prefixedYouon(['k'], { i: 'し', o: 'り', ';': 'に', '/': 'き' }, 'っ'),
+  ...prefixedYouon(['d', 'd'], { h: 'ひ', '.': 'ち' }, 'っ'),
+  ...prefixedYouon(['k', 'k'], { w: 'み' }, 'っ'),
+  ...prefixedYouon(['k', 'l'], I_ROW_AFTER.l, 'っ'),
+  ...prefixedYouon(['k', 'p'], I_ROW_AFTER.p, 'っ'),
   // pの後の外来音。子音のキーと母音のキーを同時に押す
-  ...GAIRAI.map(({ consonant, vowel, output }): [string, Sequence] => [output, [['p'], chordKeys(consonant + vowel)]]),
+  ...GAIRAI.map(({ consonant, vowel, output }): [string, PrefixedSequence] => [output, { prefix: ['p'], body: chordKeys(consonant + vowel) }]),
 ];
 
-const layout: Layout = withSequenceInputs(fromFaces('tsukuyomi', '月夜見配列', TSUKUYOMI_FACES), SEQUENCES);
+const layout: Layout = withPrefixedSequenceInputs(fromFaces('tsukuyomi', '月夜見配列', TSUKUYOMI_FACES), SEQUENCES);
 layout.legends.delete(THUMB_KEY.LT);
 layout.legends.delete(THUMB_KEY.RT);
 export const TSUKUYOMI = withAliases(layout, ['つくよみ', 'つくよみはいれつ']);

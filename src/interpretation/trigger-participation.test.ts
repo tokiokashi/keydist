@@ -177,6 +177,18 @@ test('同手: triggerだけのStrokeは、前置なら次の、後置なら前�
   assert.deepEqual(result.faces.get('layer:B'), { participated: 1, sameHand: 0 });
 });
 
+test('同手: 前置を重ねたtriggerだけのStrokeは、間のtriggerだけのStrokeを飛ばして出力のStrokeと比べる', () => {
+  const result = computeTriggerParticipation({
+    strokes: [
+      // 右手の前置を2回重ね、右手で出力する
+      stroke(0, [participation('right', ['trigger'], ['before'])], { group: 'layer:A' }),
+      stroke(0, [participation('right', ['trigger'], ['before'])], { group: 'layer:A' }),
+      stroke(0, [participation('right', ['output'])], { group: 'layer:A' }),
+    ],
+  });
+  assert.deepEqual(result.all, { participated: 2, sameHand: 2 });
+});
+
 const geometry = buildGeometry('row-staggered');
 
 function traceOf(layoutId: string, text: string, useHold = false) {
@@ -252,6 +264,14 @@ test('実際の配列: 前置の面のtriggerだけのStrokeは、次のStroke�
   assert.equal(result.strokes, 13);
   assert.deepEqual(result.all, { participated: 3, sameHand: 0 });
   assert.deepEqual(result.orders.before, { participated: 3, sameHand: 0 });
+});
+
+test('実際の配列: 前置を持つ打鍵列の前置は、前置の行に入り、最後のステップの出力の手と比べる', () => {
+  // 月夜見配列の ゎ は l l d の後に u。lとuは右手、dは左手
+  const result = computeTriggerParticipation(traceOf('tsukuyomi', 'ゎ'));
+  assert.equal(result.strokes, 4);
+  assert.deepEqual(result.orders.before, { participated: 3, sameHand: 2 });
+  assert.deepEqual(result.meaning.layer, { participated: 3, sameHand: 2 });
 });
 
 test('実際の配列: 同時押しを別のStrokeに分けた実現でも、triggerだけのStrokeは次の出力と比べ、同手が0にならない', () => {

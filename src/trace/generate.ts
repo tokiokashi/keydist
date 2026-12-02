@@ -27,7 +27,7 @@ import {
   type RealizedSemanticAction,
   type InputClassification,
   type InputContextRequirement,
-  type Requirement,
+  type SemanticInput,
   type TriggerHoldState,
   type TriggerRealizationPolicy,
 } from '#input/semantics/index.ts';
@@ -84,6 +84,7 @@ export interface StrokeParticipation {
   /**
    * この指のtriggerのキー（`trigger`・`held-trigger` の役のキー）が、入力のRequirementに現れる位置。
    * triggerの役を持つ参加だけが持ち、Requirementに現れないキーしか無ければ持たない。
+   * トリガーだけのステップ（仕様 §4）のtriggerは`before`を持つ。
    */
   triggerOrders?: readonly TriggerOrder[];
   /** この指のtriggerのキーが、入力の定義で `modifier` の役を持つキーである（仕様 §11.10.1）。 */
@@ -710,7 +711,7 @@ export function generateTrace(
           action.triggerKeys,
           action.heldKeys,
           action.holdPhase,
-          action.input.requirements,
+          action.input,
           modifierKeys,
           geometry,
           heldFingerOf,
@@ -843,7 +844,7 @@ function normalizeParticipations(
   triggerKeys: readonly string[],
   heldTriggerKeys: readonly string[],
   holdPhase: HoldPhase | undefined,
-  requirements: readonly Requirement[],
+  input: SemanticInput,
   modifierKeys: ReadonlySet<string>,
   geometry: Geometry,
   heldFingerOf: (id: string) => Finger | undefined,
@@ -882,7 +883,7 @@ function normalizeParticipations(
 
   return [...byFinger].map(([finger, value]) => {
     const isTrigger = value.roles.has('trigger') || value.roles.has('held-trigger');
-    const orders = isTrigger ? triggerOrdersOf(value.keys, triggers, held, requirements) : [];
+    const orders = isTrigger ? triggerOrdersOf(value.keys, triggers, held, input) : [];
     return {
       hand: finger.startsWith('L') ? 'left' : 'right',
       finger,
@@ -899,17 +900,16 @@ function normalizeParticipations(
 
 const TRIGGER_ORDER_SEQUENCE: readonly TriggerOrder[] = ['overlap', 'before', 'after'];
 
-/** triggerのキーがRequirementのどこに現れるかを、`overlap`・`before`・`after` の順に重複なく返す。 */
-function triggerOrdersOf(
-  keys: readonly Key[],
-  triggers: ReadonlySet<string>,
-  held: ReadonlySet<string>,
-  requirements: readonly Requirement[],
-): TriggerOrder[] {
+/**
+ * triggerのキーがRequirementのどこに現れるかを、`overlap`・`before`・`after` の順に重複なく返す。
+ * 出力の無い入力（トリガーだけのステップ。仕様 §4）のtriggerは、Requirementを持たず出力のステップより先に押すので`before`とする。
+ */
+function triggerOrdersOf(keys: readonly Key[], triggers: ReadonlySet<string>, held: ReadonlySet<string>, input: SemanticInput): TriggerOrder[] {
+  if (input.output === '') return ['before'];
   const found = new Set<TriggerOrder>();
   for (const key of keys) {
     if (!triggers.has(key.id) && !held.has(key.id)) continue;
-    for (const requirement of requirements) {
+    for (const requirement of input.requirements) {
       if (requirement.kind === 'overlap') {
         if (requirement.keys.some((candidate) => resolveKeyId(candidate) === key.id)) found.add('overlap');
       } else {
