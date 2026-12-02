@@ -207,6 +207,27 @@ Sequence = Step[]      順次打鍵。前から順に打つ
 Step     = KeyId[]     同時に押すキーの集合
 ```
 
+前置のキーを重ねて打つ打鍵と、前置の後に同時押しを打つ打鍵は、前置を持つ打鍵列で書く。
+
+```
+PrefixedSequence = {
+  prefix: KeyId[],     前置のキー。押す順に1打ずつ並べる。1キー以上で、同じキーが続いてよい
+  body: KeyId[],       最後のステップで押すキー。2キー以上なら同時押し
+}
+```
+
+前置を持つ打鍵列はcompile時に、`prefix` の1打ごとに1つのSemanticInputを作り、最後に `body` のSemanticInputを作る。
+
+- `prefix` の1打のSemanticInputは、そのキーだけを `physicalKeys` に持ち、Requirementを持たない。
+  BaseActionRealizationは、そのキーをtriggerにし、出力のキーを持たない。このステップを**トリガーだけのステップ**と呼ぶ。出力（`output`）は空である
+- `body` のSemanticInputは、2キー以上なら `overlap` を持つ。BaseActionRealizationは、`body` のキーを出力のキーにし、triggerを持たない
+- ステップの順序は、`Sequence` と同じくSemanticInputの並びの順で表し、`order` Requirementを重ねない
+
+前置を持つ打鍵列1つの全ステップ（トリガーだけのステップと最後のステップ）は、1つの層に帰属する。層は前置のキーの並びで決める。
+並びが、配列の面のうち `mode="prefix"` で `suffixTrigger` を持たず、`trigger` が1キーで、コンボ枠に計上しない面の `trigger` と同じなら、その面の層に帰属する。
+そうでない並びは、並びごとに1つの層を作る。前置の後の同時押しも、コンボ枠ではなくこの層に帰属する。
+前置を持つ打鍵列はclassificationを持たず、入力の意味はレイヤーの切り替えである（§11.10.1）。
+
 標準4段gridのキーは **QWERTY刻印**をphysical idとして指す（`d`、`;`、`-` 等）。
 親指キーは `thumb-l` / `thumb-r`、grid外キーは `tab` / `escape` 等のstable
 physical idを使う。これはlogical output名ではなく物理位置のidentityである。旧来の
@@ -263,7 +284,7 @@ compile時のRequirementは、`order(前置trigger → 出力キー)` と `order
 
 前置・後置の両方を持つ面は、両方のtriggerの押下をtriggerの役で数え（§11.11）、打鍵再生のtriggerの印も両方に付ける。
 同じ前置triggerでも、後置triggerが違う面は別の面で、別の層になる。層へ畳む `layer` は、後置triggerの集合が同じ面どうしにだけ宣言できる。
-前置を2段に重ねる形は、この値では表さない。
+前置を2段に重ねる形と、前置の後の同時押しは、面ではなく前置を持つ打鍵列（上記）で表す。
 
 英字の種類の面の形は、空白を右親指（`thumb-r`）の単打で打つ。段の形（`fromRows`）が右親指に空白を置くのと同じ扱いで、
 同じ段を持つ段の形と面の形で、空白を含むテキストの打鍵と数値は一致する。
@@ -902,7 +923,7 @@ authoringするか（かな）を決める。形は、キーへの出力を段�
 規則の範囲は次のとおり。
 
 - 対象の面は、前置または後置のトリガーと出力キーを順次打鍵で打つ面（§4）で、`origin='face'` のcanonical pathが持つtriggerとoutputの役から決める。
-  `Sequence` で直接書いた配列は役を持たないので、対象に入らない
+  `Sequence` で直接書いた配列は役を持たないので、対象に入らない。前置を持つ打鍵列（§4）は、前置のキーにtriggerの役を持つが、面のpathではないので対象に入らない
 - 打鍵の一致は、1キーの打鍵どうしで見る。同時押しの打鍵（1ステップが2キー以上）と、トリガーが2キー以上の面は、規則の対象にしない
 - 「単打1つだけ」は、選ばれたpathが1キーの1打だけであることを指す。Bの最初のキーが後置トリガーでも、Bの打鍵列がそのトリガーの単打1つだけでなければ入れない
 - 数えるのは、面の定義から導く規則に当たる継ぎ目だけである。配列の作者が定義ファイルに個別に書いた読み方（面の定義から導けない例外）は再現しない
@@ -2041,6 +2062,8 @@ H = コンボ枠の見出しが命中した延べ回数
 - triggerの押下は、呼び出した面の層へ計上する。単打面からは引かない
 - prefix / suffix面は、triggerと本体の両方を同じ層へ計上する。前置triggerと後置triggerの両方を持つ面（§4）は、前置trigger・本体・後置triggerの3打を同じ層へ計上する
 - 合成濁音のように複数の面を連結した `Sequence` は、各ステップを元の面の層へ分けて計上する
+- 前置を持つ打鍵列（§4）は、トリガーだけのステップと最後のステップを、前置のキーの並びで決まる1つの層へ計上する。トリガーだけのステップの押下はtriggerの押下である。
+  最後のステップが同時押しでも、コンボ枠には入らない
 - 確定の打鍵（§4.7）は、トリガーを伴わない1キーの押下で、どの面の層にも属さないので、単打の層へ計上する。コンボ枠には入らない
 - `composition` の面は、面が宣言する `compositionAggregation`（§4）に従う。`"layer"` の面はtriggerと出力の両方を、
   面ごとに1つの層へ計上する。triggerのキーごとに1つの層になるよう、同じtriggerキーの `"layer"` の面は
@@ -2130,7 +2153,8 @@ Traceが持つ参加の役と、成立した入力の `Requirement`・`roles`・
 
 順序の対応は、`Requirement` の `overlap`（キーを同時に押す）を同時、`order` の `before` を前置、`after` を後置とする。
 trigger参加の順序は、そのStrokeのtriggerのキー（保持を続けているtriggerのキーを含む）が、成立した入力の `Requirement` のどこに現れるかで決める。
-`Requirement` に現れないtriggerのキーは、順序の行のどれにも入れない。
+トリガーだけのステップ（§4）のtriggerは、ステップの順序を並びの順で表して `Requirement` に現れないので、出力のステップより先に押すキーとして前置に入れる。
+それ以外で `Requirement` に現れないtriggerのキーは、順序の行のどれにも入れない。
 
 *同手trigger率。* 行ごとに、trigger参加の `T_row` を分母にして、同手の回数 `S_row` と率 `S_row / T_row` を出す（`T_row = 0` なら率は定義しない）。
 同手かどうかは、Stroke（trigger参加のあるもの）ごとに1回判定する。
@@ -2139,7 +2163,8 @@ trigger参加の順序は、そのStrokeのtriggerのキー（保持を続けて
 - triggerの手は、そのStrokeの、役に「トリガー」か「押したままのトリガー」を持つ参加の手
 - 出力の手は、次のとおり決める
   - 役に「出力」を持つ参加があるStrokeは、そのStrokeの出力の手とだけ比べる。同じ入力が複数のStrokeに分かれていても（たとえば同じ面で2ステップに分かれる出力）、他のStrokeの出力は混ぜない
-  - triggerだけのStrokeは出力を持たない。前置の面のtriggerは、既定の実現でもtriggerだけのStrokeになる（§11.5）。このStrokeは、同じ入力の選択（Traceの `selectionIndex`）・同じ `aggregationGroupId` のすぐ隣の、出力を持つStrokeの出力の手と比べる。順序が前置か同時ならすぐ後、後置ならすぐ前のStrokeである。同時に押す入力でも、`ActionRealizationPolicy` でtriggerを別のStrokeに分けた実現では、triggerだけのStrokeになる。隣がその条件を満たさなければ、出力の手は無い
+  - triggerだけのStrokeは出力を持たない。前置の面のtriggerは、既定の実現でもtriggerだけのStrokeになる（§11.5）。このStrokeは、同じ入力の選択（Traceの `selectionIndex`）・同じ `aggregationGroupId` の隣の、出力を持つStrokeの出力の手と比べる。順序が前置か同時なら後、後置なら前のStrokeである。同時に押す入力でも、`ActionRealizationPolicy` でtriggerを別のStrokeに分けた実現では、triggerだけのStrokeになる。
+    隣が同じ選択・同じ `aggregationGroupId` のtriggerだけのStrokeなら、それを飛ばして同じ向きの次のStrokeを見る（前置を持つ打鍵列（§4）で重ねた前置のtriggerは、最後のステップの出力と比べる）。見たStrokeがその条件を満たさなければ、出力の手は無い
 - triggerの手と出力の手を合わせて、手が1つだけで、かつ出力の手が1つ以上ある時に同手とする。出力の手が無い時は同手に数えない（分母には入れる）
 - 親指は、指の割り当てが決める側の手に数える
 
@@ -2170,6 +2195,7 @@ trigger参加の順序は、そのStrokeのtriggerのキー（保持を続けて
    役は「出力」「トリガー」「押したままのトリガー」で、参加は指ごとに1つ、役はその指の全キーに対する和である。
    役の組は並べ替えて正規化した1つの値とし、役が1つも無い時は「役なし」として数える。内訳の回数の和は `Q_k` に等しい。
    確定の打鍵（§4.7）は、出力もトリガーも持たないので「役なし」に数える。
+   前置を持つ打鍵列（§4）のトリガーだけのステップの押下は「トリガー」に数える。
    押下を持たない保持だけの参加は数えない。
 3. **前の文字**: `k` を押したStrokeの入力単位（`inputIndex` が同じStrokeのまとまり）の、1つ前の入力単位が持つ `inputChar`
    ごとに数える。「1つ前」は、`inputIndex` が変わる直前のStrokeである。`inputChar` は文字列のまま1つの値として扱い、
