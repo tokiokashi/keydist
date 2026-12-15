@@ -4,7 +4,7 @@ import { DICTIONARY_SPEC } from '../src/platform/reading/dictionary-spec.ts';
 import { ensureDictionaryZip } from './dictionary-fetch.ts';
 
 /**
- * 辞書のzipと告知文を、devサーバーと公開物の同じURL（`<base>lindera-ipadic-6.2.0.zip` など）で配る。
+ * 辞書のzipと告知文を、devサーバーと公開物の同じURL（`<base>lindera-ipadic-7.4.2.zip` など）で配る。
  * zipは `scripts/dictionary-fetch.ts` が版とハッシュを固定して取る。リポジトリには置かない。
  * `vite preview` は公開物のディレクトリをそのまま配るので、ビルドの出力に入れれば足りる。
  */

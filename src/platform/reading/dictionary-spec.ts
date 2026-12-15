@@ -9,20 +9,20 @@ export const DICTIONARY_SPEC = {
   /** 画面に出す辞書の名前 */
   name: 'IPADIC',
   /** 辞書の版。`lindera-wasm` の版と同じ */
-  version: '6.2.0',
+  version: '7.4.2',
   /** 公開物に置くzipのファイル名 */
-  fileName: 'lindera-ipadic-6.2.0.zip',
+  fileName: 'lindera-ipadic-7.4.2.zip',
   /** 公開物に置く告知文のファイル名 */
   noticeFileName: 'lindera-ipadic-NOTICE.txt',
-  upstreamUrl: 'https://github.com/lindera/lindera/releases/download/v6.2.0/lindera-ipadic-6.2.0.zip',
-  sha256: '5ed4bba6b429030b0387df67d40d5751d35dedef0306f4bac6d957cad5f04b72',
+  upstreamUrl: 'https://github.com/lindera/lindera/releases/download/v7.4.2/lindera-ipadic-7.4.2.zip',
+  sha256: '351e03fb1b03381e61c44166dfb1b6b496c016a69d8c261b2cfe19d3a30b6446',
 } as const;
 
 /** 辞書を読んで解析する解析器。数値の条件には名前と版を記録する（画面には出さない）。 */
 export const LIBRARY_SPEC = {
   name: 'lindera-wasm',
   /** `package.json` の `lindera-wasm` の版と同じ */
-  version: '6.2.0',
+  version: '7.4.2',
 } as const;
 
 /** zipの中の告知文のファイル名（ディレクトリを除いた名前） */
