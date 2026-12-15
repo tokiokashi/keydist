@@ -75,3 +75,4 @@
 | [0033](0033-corpus-candidates-by-maximal-repeats.md) | コーパスの文字列の候補を、かなの系列の極大な繰り返しとして、接尾辞配列で取り出す | 採用 |
 | [0034](0034-tsukuyomi-stacked-prefix-as-sequences.md) | 月夜見配列の前置を重ねる打鍵と前置の後の同時押しは、打鍵列で持ち、前置のキーをトリガーに数えない | 置き換え済み（→ ADR-0035） |
 | [0035](0035-prefixed-sequence-counts-prefix-as-trigger.md) | 前置を重ねる打鍵と前置の後の同時押しは、前置を持つ打鍵列で持ち、前置のキーをトリガーに数えて前置の並びの層に入れる | 採用 |
+| [0036](0036-non-table-key-discards-pending-input.md) | 順次打鍵の打ちかけの入力は、表に無いキーを押すと捨てる | 採用 |
