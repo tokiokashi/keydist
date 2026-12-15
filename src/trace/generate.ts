@@ -565,7 +565,11 @@ export function generateTrace(
     cursor += consumed;
 
     let selectedAlternative = selectInputAlternative(alternatives, layout, geometry, options);
-    if (avoidingShiftKeys.size >= 2) {
+    const triggerPolicy = options.triggerRealizationPolicy ?? DEFAULT_TRIGGER_REALIZATION_POLICY;
+    const heldShiftAlternative = layout.keepsHeldShift ? keepHeldShift(selectedAlternative, alternatives, triggerPolicy, triggerHoldState) : undefined;
+    if (heldShiftAlternative !== undefined) {
+      selectedAlternative = heldShiftAlternative;
+    } else if (avoidingShiftKeys.size >= 2) {
       selectedAlternative = avoidSameFingerShift(selectedAlternative, alternatives, avoidingShiftKeys, geometry, previousAlternative, () => {
         const next = matchAt(cursor);
         return next && selectInputAlternative(next.alternatives, layout, geometry, options);
@@ -575,11 +579,7 @@ export function generateTrace(
     const commit = previousAlternative !== undefined && needsCommitStroke(commitRules, previousAlternative, selectedAlternative);
     previousAlternative = selectedAlternative;
 
-    const realized = realizeTriggerActions(
-      selectedAlternative.baseRealizations,
-      options.triggerRealizationPolicy ?? DEFAULT_TRIGGER_REALIZATION_POLICY,
-      triggerHoldState,
-    );
+    const realized = realizeTriggerActions(selectedAlternative.baseRealizations, triggerPolicy, triggerHoldState);
     triggerHoldState = realized.holdState;
     const actions = applyActionRealizationPolicy(realized.actions, options.actionRealizationPolicy ?? DEFAULT_ACTION_REALIZATION_POLICY);
 
@@ -1012,6 +1012,40 @@ function avoidSameFingerShift(
     }
   }
   return best;
+}
+
+/**
+ * 押しているシフトのキーを押し続けたまま打てる打ち方。選んだ打ち方が押し続けられる時はそのまま返す。
+ * 押し続けられる打ち方が無い時はundefined。
+ * 候補は、選んだ打ち方からトリガーのキーだけが違う打ち方で、並び順の先のものを選ぶ。
+ */
+function keepHeldShift(
+  selected: InputAlternative,
+  alternatives: InputAlternativeSet,
+  policy: TriggerRealizationPolicy,
+  holdState: TriggerHoldState | undefined,
+): InputAlternative | undefined {
+  if (!policy.useHold || holdState === undefined) return undefined;
+  const continuesHold = (alternative: InputAlternative) =>
+    realizeTriggerActions(alternative.baseRealizations, policy, holdState).actions[0]?.holdPhase === 'continue';
+  if (continuesHold(selected)) return selected;
+  const shape = triggerMaskedShape(selected);
+  return alternatives.find((alternative) => alternative !== selected && triggerMaskedShape(alternative) === shape && continuesHold(alternative));
+}
+
+/** トリガーのキーを1つの印にまとめた、打ち方の形。形が同じ打ち方は、トリガーのほかは同じキーを同じ順で押し、同じ出力キーを持つ。 */
+function triggerMaskedShape(alternative: InputAlternative): string {
+  return alternative.baseRealizations
+    .map((realization) => {
+      const triggers = new Set((realization.defaultTriggerKeys ?? []).map(resolveKeyId));
+      const mark = (key: string) => (triggers.has(resolveKeyId(key)) ? '<trigger>' : resolveKeyId(key));
+      return JSON.stringify({
+        actions: realization.actions.map((action) => action.map(mark).sort()),
+        triggers: triggers.size,
+        outputs: realization.defaultOutputKeys.map(resolveKeyId).sort(),
+      });
+    })
+    .join('|');
 }
 
 /**

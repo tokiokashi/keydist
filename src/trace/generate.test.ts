@@ -384,6 +384,33 @@ test('手を替えるシフトのキーは、反対の手のキーが直前か�
   assert.deepEqual(strokeKeys('でく', naginata), ['e+j', 'h']);
 });
 
+const heldKeys = (text: string, layout: Layout): string[] =>
+  generateTrace(text, layout, geometry, opts({ triggerRealizationPolicy: { useHold: true } })).strokes.map((stroke) =>
+    stroke.presses
+      .flatMap((press) => press.keys.map((key) => key.id))
+      .sort()
+      .join('+'),
+  );
+
+test('シフト系キーを押し続ける時、押しているシフトのキーで打てる入力は、手を替えてもそのキーを押したまま打つ', () => {
+  const naginata = LAYOUT_BY_ID.get('naginata-private')!;
+  // め は k を押す。の の既定は d+j だが、k を押したまま j を押す
+  assert.deepEqual(heldKeys('めの', naginata), ['k+w', 'j']);
+  // 押し続けは同じ指を避けるより優先する。ま は め の k を押したまま f を押し、次の す と同じ指になる
+  assert.deepEqual(heldKeys('めます', naginata), ['k+w', 'f', 'i']);
+  // 押していない時は、今までどおり同じ指を避ける
+  assert.deepEqual(heldKeys('ます', naginata), ['d+f', 'i']);
+  // 濁音のシフトも押し続ける。だ の既定は f+u だが、で の j を押したまま u を押す
+  assert.deepEqual(heldKeys('でだ', naginata), ['e+j', 'u']);
+});
+
+test('押しているシフトのキーを使い続ける選び方は、押し続けない時と、配列が宣言しない時は掛からない', () => {
+  const naginata = LAYOUT_BY_ID.get('naginata-private')!;
+  assert.deepEqual(strokeKeys('めの', naginata), ['k+w', 'd+j']);
+  const { keepsHeldShift: _, ...withoutKeep } = naginata;
+  assert.deepEqual(heldKeys('めの', withoutKeep), ['k+w', 'd+j']);
+});
+
 test('手を替えるシフトのキーは、打てない文字を挟んだ先の入力を見ない', () => {
   const naginata = LAYOUT_BY_ID.get('naginata-private')!;
   // 空白は薙刀式私家版で打てない文字なので、ま の次の入力は無いものとして扱う

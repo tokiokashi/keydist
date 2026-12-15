@@ -281,6 +281,11 @@ export interface Layout {
    * 既定の打ち方のトリガーがこの集合のキーで、そのキーの指が前後の打鍵と同じ指になる時だけ、集合の別のキーの打ち方を選ぶ。
    */
   sameFingerAvoidingShiftKeys?: readonly string[];
+  /**
+   * シフト系キーを押し続ける時、押しているシフトのキーで打てる入力を、押す手を替えてもそのキーで打つか。
+   * 替える相手は、トリガーのキーだけが違い、他のキー・押す順・出力キーが同じ打ち方である。
+   */
+  keepsHeldShift?: boolean;
   /** この配列が前提とする非親指のホームキー。省略時は物理配列側の既定値を使う。 */
   homeKeys?: Partial<Record<NonThumb, string>>;
   /**
