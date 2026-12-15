@@ -14,7 +14,7 @@ import {
   type StoredReadingOutcome,
 } from './reading-evaluation.ts';
 
-const CONDITIONS = { dictionary: { name: 'IPADIC', version: '6.2.0' }, library: { name: 'lindera-wasm', version: '6.2.0' } } as const;
+const CONDITIONS = { dictionary: { name: 'IPADIC', version: '7.4.2' }, library: { name: 'lindera-wasm', version: '7.4.2' } } as const;
 
 function resolved(text: string, language: ResolvedText['language'] = 'ja'): ResolvedText {
   return {
@@ -115,11 +115,11 @@ test('辞書を読み込めなかった時は、原文のまま評価し、直�
 });
 
 test('条件の要約には辞書の名前と版を出し、解析器の名前は出さない', () => {
-  assert.deepEqual(readingProvenance({ status: 'converted', ...CONDITIONS, corrections: [] }), [{ label: '読みの辞書', value: 'IPADIC（6.2.0）' }]);
+  assert.deepEqual(readingProvenance({ status: 'converted', ...CONDITIONS, corrections: [] }), [{ label: '読みの辞書', value: 'IPADIC（7.4.2）' }]);
   const unavailable = readingProvenance({ status: 'unavailable', ...CONDITIONS, corrections: [] });
   assert.equal(unavailable.length, 1);
-  assert.ok(unavailable[0]!.value.includes('IPADIC（6.2.0）'));
-  assert.notEqual(unavailable[0]!.value, 'IPADIC（6.2.0）');
+  assert.ok(unavailable[0]!.value.includes('IPADIC（7.4.2）'));
+  assert.notEqual(unavailable[0]!.value, 'IPADIC（7.4.2）');
   assert.deepEqual(readingProvenance(null), []);
   assert.deepEqual(readingProvenance(undefined), []);
   for (const item of [...readingProvenance({ status: 'converted', ...CONDITIONS, corrections: [] }), ...unavailable]) {
@@ -195,7 +195,7 @@ test('辞書を読み込めなかった時は、語の列が無いので直し�
 test('直した読みで測った数値には、読みを直したことと表記の数を条件の要約に出す', () => {
   const items = readingProvenance({ status: 'converted', ...CONDITIONS, corrections: [{ surface: '今日', reading: 'こんにち' }] });
   assert.deepEqual(items, [
-    { label: '読みの辞書', value: 'IPADIC（6.2.0）' },
+    { label: '読みの辞書', value: 'IPADIC（7.4.2）' },
     { label: '読みの直し', value: '1表記の読みを直して測定' },
   ]);
 });

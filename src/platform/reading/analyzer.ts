@@ -85,7 +85,7 @@ export interface ReadingAnalyzer {
 
 /**
  * 辞書の9ファイルから解析器を作る。
- * 読み込んだ辞書は解析器を1つ作る時に消費され、同じ辞書で2つ目は作れない。作った解析器を使い回す。
+ * 呼び出し側は、作った解析器を使い回す。
  */
 export function createReadingAnalyzer(lindera: LinderaModule, files: DictionaryFiles): ReadingAnalyzer {
   const builder = new lindera.TokenizerBuilder();
