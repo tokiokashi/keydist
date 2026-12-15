@@ -41,10 +41,10 @@ test('TUT-Code: 3打の入力の途中で割り当ての無い打鍵を続けて
 });
 
 test('T-Code・TUT-Code: 打ちかけの入力の途中で表に無いキーを押すと、打ちかけの打鍵を捨てる', () => {
-  assert.deepEqual(typeKeys(TCODE, ['1', 'escape', 'l']), []);
-  assert.deepEqual(typeKeys(TCODE, ['1', 'escape', 'l', '4']), ['漢']);
-  assert.deepEqual(typeKeys(TUT, ['q', 'escape', 'q', 'q']), ['並']);
-  assert.deepEqual(typeKeys(TUT, ['q', 't', 'escape', 'y']), []);
+  assert.deepEqual(typeKeys(TCODE, ['1', '-', 'l']), []);
+  assert.deepEqual(typeKeys(TCODE, ['1', '-', 'l', '4']), ['漢']);
+  assert.deepEqual(typeKeys(TUT, ['q', '[', 'q', 'q']), ['並']);
+  assert.deepEqual(typeKeys(TUT, ['q', 't', '=', 'y']), []);
 });
 
 test('雪華: かなを単打や同時押しで打つ配列には取り消しを当てず、漢字の1打目を兼ねるキーの後のかなも出る', () => {
