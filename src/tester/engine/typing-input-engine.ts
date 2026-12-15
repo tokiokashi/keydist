@@ -248,6 +248,8 @@ export class TypingInputEngine {
     this.#pressed.add(key);
 
     if (!this.#knownPhysicalKeys.has(key)) {
+      // 単純な順次打鍵だけの配列では、表に無いキーで打ちかけの入力を捨てる。T-Codeの入力環境tcも、表のキーでない打鍵で打ちかけの入力を捨てる。
+      if (this.#allStepsAreSingleKeys) this.#segments.length = 0;
       this.#lastActions = undefined;
       this.#shadowKeys.clear();
       this.#resetRecognitionWindow();
