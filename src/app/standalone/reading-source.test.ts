@@ -33,8 +33,8 @@ test('読み込みに失敗したら例外を返し、次の依頼で読み込�
 
 test('数値の条件に載せる辞書と解析器の名前・版を持つ', () => {
   const { conditions } = createLazyReadingSource(async () => ({ tokenize: async () => [] }), noCandidates);
-  assert.deepEqual(conditions.dictionary, { name: 'IPADIC', version: '6.2.0' });
-  assert.deepEqual(conditions.library, { name: 'lindera-wasm', version: '6.2.0' });
+  assert.deepEqual(conditions.dictionary, { name: 'IPADIC', version: '7.4.2' });
+  assert.deepEqual(conditions.library, { name: 'lindera-wasm', version: '7.4.2' });
 });
 
 test('候補の表は最初に求められるまで読み込まず、読み込めなかった時は次の依頼で読み込み直す', async () => {

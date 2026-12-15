@@ -7,7 +7,7 @@ import { evaluationText, segmentationBasisOf, type ReadingOutcome, type ReadingS
 import { computeSegmentation, type BunsetsuSource } from './segmentation.ts';
 import { userTableRequestOf } from './ngram-table.ts';
 
-const CONDITIONS = { dictionary: { name: 'IPADIC', version: '6.2.0' }, library: { name: 'lindera-wasm', version: '6.2.0' } } as const;
+const CONDITIONS = { dictionary: { name: 'IPADIC', version: '7.4.2' }, library: { name: 'lindera-wasm', version: '7.4.2' } } as const;
 const SOURCE: ReadingSource = { conditions: CONDITIONS, loadCandidates: async () => ({}), tokenize: async () => [] };
 const SPLITTER = { name: 'budoux', version: '0.10.4' } as const;
 

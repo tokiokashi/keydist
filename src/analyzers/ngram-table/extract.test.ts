@@ -169,10 +169,10 @@ test('同梱の標準のコーパスの表で、QWERTYの0次の値が、スク�
   const member = memberOf('qwerty', asset);
   const row = computeNgramTableExtraction([member], [], DEFAULT_NGRAM_TABLE_OPTIONS).rows[0] as NgramTableOkRow;
   assert.equal(row.analysis.occurrences, 79736);
-  assert.equal(row.analysis.entries, 37981);
-  assert.equal(row.analysis.chars, 385782);
-  assert.equal(row.analysis.totalDistance.toFixed(1), '446516.2');
-  assert.equal(row.analysis.perChar!.toFixed(4), '1.1574');
+  assert.equal(row.analysis.entries, 37978);
+  assert.equal(row.analysis.chars, 385363);
+  assert.equal(row.analysis.totalDistance.toFixed(1), '446206.8');
+  assert.equal(row.analysis.perChar!.toFixed(4), '1.1579');
   assert.equal(row.analysis.skipped, 97);
   // 分布の分位点は箱ひげ図の5つの値へ、10%点・25%点・中央値・75%点・90%点の順に入る
   const model = ngramTableModel(
@@ -183,7 +183,7 @@ test('同梱の標準のコーパスの表で、QWERTYの0次の値が、スク�
   const [box] = distributionBoxRows(model.rows, 'distance');
   assert.equal(box!.row.box.median.toFixed(4), '5.2411');
   assert.equal(box!.row.box.lowerWhisker.toFixed(4), '2.2808');
-  assert.equal(box!.row.box.upperWhisker.toFixed(4), '9.0919');
+  assert.equal(box!.row.box.upperWhisker.toFixed(4), '9.0652');
   const [perKana] = distributionBoxRows(model.rows, 'perKana');
   assert.equal(perKana!.row.box.median.toFixed(4), '1.1292');
 });

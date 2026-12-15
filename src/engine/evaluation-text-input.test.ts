@@ -195,8 +195,8 @@ test('示す文をそのまま打つ場面は、前処理を通さない', () =>
 
 const READING: ReadingConditions = {
   status: 'converted',
-  dictionary: { name: 'IPADIC', version: '6.2.0' },
-  library: { name: 'lindera-wasm', version: '6.2.0' },
+  dictionary: { name: 'IPADIC', version: '7.4.2' },
+  library: { name: 'lindera-wasm', version: '7.4.2' },
   corrections: [],
 };
 
