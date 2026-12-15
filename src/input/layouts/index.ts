@@ -78,6 +78,18 @@ const ROMAJI_OONISHI = oonishiRomaji();
 const ROMAJI_TOMISUKE = tomisukeRomaji();
 const ROMAJI_SEOTO = seotoRomaji();
 
+/**
+ * TK音直入力法の版を作る。コンボはどれもromajiOnly（仕様 §4.3）。
+ * かなから展開した綴りの区間はコンボ込み、英文や英字の区間は単打配置だけで打つ。
+ */
+function tkOnchoku(id: string, name: string, rows: string[]): Layout {
+  return withAliases(withCombos(id, name, withShiftedOutputs(fromRows(id, name, rows)), CUSTOM_COMBOS), [
+    'てぃーけーおんちょくにゅうりょくほう',
+    'てぃーけー',
+    'tk',
+  ]);
+}
+
 /** 角度改変の運指で打つ前提の配列に、推奨の指の割り当て（角度改変）を付ける */
 function angleModLayout(layout: Layout): Layout {
   return { ...layout, recommendedFingerAssignmentIds: { ansi: 'angle-mod', jis: 'angle-mod-jis' } };
@@ -228,26 +240,9 @@ const ALPHA: Layout[] = [
     withRomajiOnlyOutputs(withShiftedOutputs(fromRows('oonishi', '大西配列', ['1234567890/', 'qlu,.fwryp', 'eiao-ktnsh', 'zxcv;gdmjb'])), ['/', '?']),
     ['おおにし', 'おおにしはいれつ'],
   ),
-  // コンボはどれもromajiOnly（仕様 §4.3）。かなから展開した綴りの区間はコンボ込み、英文や英字の区間は単打配置だけで打つ。
-  withAliases(
-    withCombos(
-      'tk-onchoku',
-      'TK音直入力法',
-      withShiftedOutputs(fromRows('tk-onchoku', 'TK音直入力法', ['1234567890', 'qlu,.fwryp', 'eiao-ktnsh', 'xjcv/gdmzb'])),
-      CUSTOM_COMBOS,
-    ),
-    ['てぃーけーおんちょくにゅうりょくほう', 'てぃーけー', 'tk'],
-  ),
+  tkOnchoku('tk-onchoku', 'TK音直入力法', ['1234567890', 'qlu,.fwryp', 'eiao-ktnsh', 'xjcv/gdmzb']),
   // 右手を組み替えた試作。拗音をYで打たないのでYを内側へ寄せ、清濁の対（K-G・T-D・S-Z・H-B）は隣に残す。左手とコンボはv1と同じ
-  withAliases(
-    withCombos(
-      'tk-onchoku-v2',
-      'TK音直入力法 v2',
-      withShiftedOutputs(fromRows('tk-onchoku-v2', 'TK音直入力法 v2', ['1234567890', 'qlu,.fwrhb', 'eiao-ytnsk', 'xjcv/pdmzg'])),
-      CUSTOM_COMBOS,
-    ),
-    ['てぃーけーおんちょくにゅうりょくほう', 'てぃーけー', 'tk'],
-  ),
+  tkOnchoku('tk-onchoku-v2', 'TK音直入力法 v2', ['1234567890', 'qlu,.fwrhb', 'eiao-ytnsk', 'xjcv/pdmzg']),
 ];
 
 const ALPHA_BY_ID = new Map(ALPHA.map((l) => [l.id, l]));
