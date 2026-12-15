@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DICTIONARY_CACHE_PREFIX, type DictionaryCache, type DictionaryCacheStorage, dictionaryCacheName, loadDictionary } from './dictionary-store.ts';
 import { buildDictionaryZip } from './zip-fixture.ts';
 
-const URL_ = '/lindera-ipadic-6.2.0.zip';
+const URL_ = '/lindera-ipadic-7.4.2.zip';
 
 function fakeStorage(options: { failOpen?: boolean; failPut?: boolean } = {}) {
   const caches = new Map<string, Map<string, Uint8Array<ArrayBuffer>>>();

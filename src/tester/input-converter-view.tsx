@@ -77,13 +77,10 @@ import { useTypingSession } from './use-typing-session.ts';
 const DIRECT_JA_INPUT_LAYOUTS = LAYOUTS_JA.filter((layout) => layout.romajiTable === undefined);
 // TK音直入力法はコンボ込みで打つので、英文向けの実体（コンボを外した形）ではなく
 // ローマ字表付きの実体を出す。idは言語によらず同じ。
-const TK_DIRECT_JA_LAYOUT = LAYOUTS_JA.find((layout) => layout.id === 'tk-onchoku');
+const TK_LAYOUT_IDS = new Set(['tk-onchoku', 'tk-onchoku-v2']);
+const TK_DIRECT_JA_LAYOUTS = LAYOUTS_JA.filter((layout) => TK_LAYOUT_IDS.has(layout.id));
 
-const INPUT_LAYOUTS = [
-  ...LAYOUTS.filter((layout) => layout.id !== 'tk-onchoku'),
-  ...(TK_DIRECT_JA_LAYOUT === undefined ? [] : [TK_DIRECT_JA_LAYOUT]),
-  ...DIRECT_JA_INPUT_LAYOUTS,
-];
+const INPUT_LAYOUTS = [...LAYOUTS.filter((layout) => !TK_LAYOUT_IDS.has(layout.id)), ...TK_DIRECT_JA_LAYOUTS, ...DIRECT_JA_INPUT_LAYOUTS];
 
 const DEFAULT_INPUT_LAYOUT = DIRECT_JA_INPUT_LAYOUTS[0] ?? INPUT_LAYOUTS[0];
 const DEFAULT_GEOMETRY_ID = PHYSICAL_SHAPES['row-staggered'].id;

@@ -128,7 +128,7 @@ test('Workerを作れない環境はerrorになる', async () => {
 });
 
 test('辞書のURLは公開パスの下に付く', () => {
-  assert.equal(dictionaryUrl('/'), '/lindera-ipadic-6.2.0.zip');
-  assert.equal(dictionaryUrl('/keydist/'), '/keydist/lindera-ipadic-6.2.0.zip');
-  assert.equal(dictionaryUrl('/keydist'), '/keydist/lindera-ipadic-6.2.0.zip');
+  assert.equal(dictionaryUrl('/'), '/lindera-ipadic-7.4.2.zip');
+  assert.equal(dictionaryUrl('/keydist/'), '/keydist/lindera-ipadic-7.4.2.zip');
+  assert.equal(dictionaryUrl('/keydist'), '/keydist/lindera-ipadic-7.4.2.zip');
 });
