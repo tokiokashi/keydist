@@ -5088,6 +5088,208 @@
       "analysis": {
         "arpeggio": {
           "coverage": {
+            "rate": 0.3230309072781655,
+            "strokes": 324
+          },
+          "meanSpanLength": 2.050314465408805,
+          "spans": 159
+        },
+        "directionalTransitions": {
+          "empty": 0,
+          "inward": 77,
+          "mixed": 0,
+          "outward": 107,
+          "same": 18,
+          "total": 202
+        },
+        "redirect": {
+          "events": 19,
+          "pivots": {
+            "rate": 0.018943170488534396,
+            "strokes": 19
+          }
+        },
+        "roll": {
+          "anyRoll": {
+            "rate": 0.3230309072781655,
+            "strokes": 324
+          },
+          "longRoll": {
+            "rate": 0.023928215353938187,
+            "strokes": 24
+          },
+          "twoRoll": {
+            "rate": 0.30109670987038883,
+            "strokes": 302
+          }
+        },
+        "sfb": {
+          "events": 18,
+          "involvedStrokes": {
+            "rate": 0.03589232303090728,
+            "strokes": 36
+          }
+        },
+        "strokeCount": 1003
+      },
+      "conditions": {
+        "actionRealizationPolicy": {
+          "triggerActivation": "disabled",
+          "triggerActivationClassOverrides": {},
+          "triggerActivationOverrides": []
+        },
+        "arpeggioInterpretation": {
+          "bridgeSameFinger": false,
+          "includeSingleRedirectTail": false,
+          "includeThumb": false
+        },
+        "centerShiftThumb": "right",
+        "chainInterpretation": {
+          "breakOnOppositeHandSimultaneous": false,
+          "breakOnSameFinger": true,
+          "breakOnThumbOnly": true,
+          "breakOnTriggerOnly": false
+        },
+        "fingerAssignmentId": "default",
+        "geometryShapeId": "row-staggered",
+        "romajiRuleId": null,
+        "sfbHomeCost": true,
+        "spaceThumb": "right",
+        "triggerRealizationPolicy": {
+          "useHold": false
+        },
+        "windowSize": 3
+      },
+      "id": "en:tk-onchoku-v2:default",
+      "language": "en",
+      "layoutId": "tk-onchoku-v2",
+      "metrics": {
+        "actions": 1003,
+        "adjacent": [
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.010490120324865506,
+            "pair": [
+              "LP",
+              "LR"
+            ],
+            "stdDev": 0.0561203829625632
+          },
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.04066578932365449,
+            "pair": [
+              "LR",
+              "LM"
+            ],
+            "stdDev": 0.15065744614168686
+          },
+          {
+            "maxExcess": 1.0155644370746373,
+            "meanExcess": 0.034428576837340734,
+            "pair": [
+              "LM",
+              "LI"
+            ],
+            "stdDev": 0.15285547941692268
+          },
+          {
+            "maxExcess": 1.462214450449026,
+            "meanExcess": 0.10322735686155067,
+            "pair": [
+              "RI",
+              "RM"
+            ],
+            "stdDev": 0.29194583428954074
+          },
+          {
+            "maxExcess": 0.6007810593582121,
+            "meanExcess": 0.048958325182867364,
+            "pair": [
+              "RM",
+              "RR"
+            ],
+            "stdDev": 0.1466576487192488
+          },
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.0511522116385628,
+            "pair": [
+              "RR",
+              "RP"
+            ],
+            "stdDev": 0.17690499968773188
+          }
+        ],
+        "comboPresses": 0,
+        "combos": {
+          "definitions": 0,
+          "hits": 0,
+          "matched": 0
+        },
+        "fingerAssignmentId": "default",
+        "fingerAssignmentName": "既定（列固定）",
+        "geometryId": "row-staggered",
+        "geometryName": "ロウスタッガード（ANSI）",
+        "inputChars": 1003,
+        "layers": [
+          {
+            "id": "single",
+            "label": "単打",
+            "presses": 1003
+          },
+          {
+            "id": "layer:Shift",
+            "label": "Shift",
+            "presses": 0
+          }
+        ],
+        "meanPerStroke": 0.37796990223402155,
+        "perCharPresses": 1,
+        "perCharSteps": 1,
+        "perCharUnits": 0.37796990223402155,
+        "perFinger": {
+          "LI": 21.04837387624884,
+          "LM": 45.668268957617784,
+          "LP": 3.266844383904205,
+          "LR": 42.349090244926465,
+          "LT": 0,
+          "RI": 100.06922864292744,
+          "RM": 79.05338212724067,
+          "RP": 35.07902698123277,
+          "RR": 52.56959672662512,
+          "RT": 0
+        },
+        "perFingerPresses": {
+          "LI": 78,
+          "LM": 94,
+          "LP": 108,
+          "LR": 101,
+          "LT": 0,
+          "RI": 171,
+          "RM": 134,
+          "RP": 34,
+          "RR": 100,
+          "RT": 183
+        },
+        "presses": 1003,
+        "sameFinger": 31,
+        "singleKeyRate": 100,
+        "singleTapLayerRate": 100,
+        "singleTapRate": 100,
+        "skipped": 0,
+        "strokes": 1003,
+        "totalMm": 7221.927617470786,
+        "totalUnits": 379.10381194072363
+      },
+      "sampleId": "default",
+      "textLength": 1003,
+      "textSha256": "a2b941518b5a8114218229e15a734f3c15ca7a1b159e0383cad9c74b5f310189"
+    },
+    {
+      "analysis": {
+        "arpeggio": {
+          "coverage": {
             "rate": 0.3180458624127617,
             "strokes": 319
           },
@@ -15805,6 +16007,208 @@
         },
         "directionalTransitions": {
           "empty": 0,
+          "inward": 59,
+          "mixed": 18,
+          "outward": 29,
+          "same": 28,
+          "total": 134
+        },
+        "redirect": {
+          "events": 10,
+          "pivots": {
+            "rate": 0.004304778303917348,
+            "strokes": 10
+          }
+        },
+        "roll": {
+          "anyRoll": {
+            "rate": 0.04993542832544124,
+            "strokes": 116
+          },
+          "longRoll": {
+            "rate": 0,
+            "strokes": 0
+          },
+          "twoRoll": {
+            "rate": 0.04993542832544124,
+            "strokes": 116
+          }
+        },
+        "sfb": {
+          "events": 38,
+          "involvedStrokes": {
+            "rate": 0.032285837279380114,
+            "strokes": 75
+          }
+        },
+        "strokeCount": 2323
+      },
+      "conditions": {
+        "actionRealizationPolicy": {
+          "triggerActivation": "disabled",
+          "triggerActivationClassOverrides": {},
+          "triggerActivationOverrides": []
+        },
+        "arpeggioInterpretation": {
+          "bridgeSameFinger": false,
+          "includeSingleRedirectTail": false,
+          "includeThumb": false
+        },
+        "centerShiftThumb": "right",
+        "chainInterpretation": {
+          "breakOnOppositeHandSimultaneous": false,
+          "breakOnSameFinger": true,
+          "breakOnThumbOnly": true,
+          "breakOnTriggerOnly": false
+        },
+        "fingerAssignmentId": "default",
+        "geometryShapeId": "row-staggered",
+        "romajiRuleId": "kunrei",
+        "sfbHomeCost": true,
+        "spaceThumb": "right",
+        "triggerRealizationPolicy": {
+          "useHold": false
+        },
+        "windowSize": 3
+      },
+      "id": "ja:tk-onchoku-v2:kana",
+      "language": "ja",
+      "layoutId": "tk-onchoku-v2",
+      "metrics": {
+        "actions": 2323,
+        "adjacent": [
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.005145800474961579,
+            "pair": [
+              "LP",
+              "LR"
+            ],
+            "stdDev": 0.05327662225494646
+          },
+          {
+            "maxExcess": 1.0155644370746373,
+            "meanExcess": 0.028700440208040436,
+            "pair": [
+              "LR",
+              "LM"
+            ],
+            "stdDev": 0.1077981089669164
+          },
+          {
+            "maxExcess": 1.6575364531836625,
+            "meanExcess": 0.09892896631267634,
+            "pair": [
+              "LM",
+              "LI"
+            ],
+            "stdDev": 0.24915134477616996
+          },
+          {
+            "maxExcess": 1.6925824035672523,
+            "meanExcess": 0.12192422679210727,
+            "pair": [
+              "RI",
+              "RM"
+            ],
+            "stdDev": 0.26888022620448954
+          },
+          {
+            "maxExcess": 1.0155644370746373,
+            "meanExcess": 0.07323248072712475,
+            "pair": [
+              "RM",
+              "RR"
+            ],
+            "stdDev": 0.18359735077374997
+          },
+          {
+            "maxExcess": 0.8027756377319948,
+            "meanExcess": 0.04289040929563524,
+            "pair": [
+              "RR",
+              "RP"
+            ],
+            "stdDev": 0.15769854867252728
+          }
+        ],
+        "comboPresses": 756,
+        "combos": {
+          "definitions": 76,
+          "hits": 349,
+          "matched": 55
+        },
+        "fingerAssignmentId": "default",
+        "fingerAssignmentName": "既定（列固定）",
+        "geometryId": "row-staggered",
+        "geometryName": "ロウスタッガード（ANSI）",
+        "inputChars": 1676,
+        "layers": [
+          {
+            "id": "single",
+            "label": "単打",
+            "presses": 1974
+          },
+          {
+            "id": "layer:Shift",
+            "label": "Shift",
+            "presses": 0
+          }
+        ],
+        "meanPerStroke": 0.4216365844759844,
+        "perCharPresses": 1.6288782816229117,
+        "perCharSteps": 1.386038186157518,
+        "perCharUnits": 0.5844044067647445,
+        "perFinger": {
+          "LI": 213.0254054453682,
+          "LM": 123.28951002028502,
+          "LP": 23.478713763747784,
+          "LR": 22.43162277560203,
+          "LT": 0,
+          "RI": 181.1526353138735,
+          "RM": 254.85217578164887,
+          "RP": 68.08018656791535,
+          "RR": 93.15153606926191,
+          "RT": 0
+        },
+        "perFingerPresses": {
+          "LI": 493,
+          "LM": 538,
+          "LP": 236,
+          "LR": 249,
+          "LT": 0,
+          "RI": 357,
+          "RM": 399,
+          "RP": 203,
+          "RR": 255,
+          "RT": 0
+        },
+        "presses": 2730,
+        "sameFinger": 55,
+        "singleKeyRate": 84.97632371932845,
+        "singleTapLayerRate": 0,
+        "singleTapRate": 0,
+        "skipped": 0,
+        "strokes": 2323,
+        "totalMm": 18658.74701830341,
+        "totalUnits": 979.4617857377118
+      },
+      "sampleId": "kana",
+      "textLength": 1676,
+      "textSha256": "2a61be92b6bfc223fa4b1282f374426e5a058d84c2d04b289c39431b62bf7fc0"
+    },
+    {
+      "analysis": {
+        "arpeggio": {
+          "coverage": {
+            "rate": 0.04993542832544124,
+            "strokes": 116
+          },
+          "meanSpanLength": 2,
+          "spans": 58
+        },
+        "directionalTransitions": {
+          "empty": 0,
           "inward": 53,
           "mixed": 18,
           "outward": 26,
@@ -18919,6 +19323,6 @@
     }
   ],
   "modelVersion": 24,
-  "sourceCommit": "596679b7e11e1942110678ca2c60c69b71be4205",
+  "sourceCommit": "9ae44cf26815140e4967ef4c8e74a20ad85c8503",
   "version": 1
 }
