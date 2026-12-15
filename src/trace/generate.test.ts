@@ -400,6 +400,8 @@ test('シフト系キーを押し続ける時、押しているシフトのキ�
   assert.deepEqual(heldKeys('めます', naginata), ['k+w', 'f', 'i']);
   // 押していない時は、今までどおり同じ指を避ける
   assert.deepEqual(heldKeys('ます', naginata), ['d+f', 'i']);
+  // 濁音のシフトも押し続ける。だ の既定は f+u だが、で の j を押したまま u を押す
+  assert.deepEqual(heldKeys('でだ', naginata), ['e+j', 'u']);
 });
 
 test('押しているシフトのキーを使い続ける選び方は、押し続けない時と、配列が宣言しない時は掛からない', () => {
