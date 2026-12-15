@@ -242,7 +242,7 @@ const ALPHA: Layout[] = [
   ),
   tkOnchoku('tk-onchoku', 'TK音直入力法', ['1234567890', 'qlu,.fwryp', 'eiao-ktnsh', 'xjcv/gdmzb']),
   // 右手を組み替えた試作。拗音をYで打たないのでYを内側へ寄せ、清濁の対（K-G・T-D・S-Z・H-B）は隣に残す。左手とコンボはv1と同じ
-  tkOnchoku('tk-onchoku-v2', 'TK音直入力法 v2', ['1234567890', 'qlu,.fwrhb', 'eiao-ytnsk', 'xjcv/pdmzg']),
+  tkOnchoku('tk-onchoku-v2', 'TK音直入力法v2', ['1234567890', 'qlu,.fwrhb', 'eiao-ytnsk', 'xjcv/pdmzg']),
 ];
 
 const ALPHA_BY_ID = new Map(ALPHA.map((l) => [l.id, l]));
