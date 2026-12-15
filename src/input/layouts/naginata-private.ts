@@ -341,6 +341,8 @@ export const NAGINATA_PRIVATE: Layout = withAliases(
     // 中指シフトは、反対の手のキーが前後のかなと同じ指になる時に同じ手のキーで押す。
     // 濁音・半濁音のシフトは前後によらず反対の手で押す
     sameFingerAvoidingShiftKeys: ['d', 'k'],
+    // 続けて打つ間は、押しているシフトのキーを使い続ける。同じ指を避けるより優先する
+    keepsHeldShift: true,
     layerViewPresentation: {
       compact: {
         keepLayerIds: [SINGLE_LAYER_ID, 'layer:中指シフト'],
