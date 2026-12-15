@@ -66,6 +66,7 @@ test('辞書の読み込みは解析器を作る1回だけで、解析は作っ�
       calls.push(`load:${files.length}`);
       return { dictionary: true };
     },
+    Mode: { normal: () => 'normal' },
     TokenizerBuilder: class {
       setDictionaryInstance() {
         calls.push('instance');

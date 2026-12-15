@@ -70,9 +70,10 @@ export function toReadingToken(raw: RawToken): ReadingToken {
 /** `lindera-wasm` のうち使う部分。Nodeのテストで差し替えられるように狭くしてある。 */
 export interface LinderaModule {
   loadDictionaryFromBytes(...files: Uint8Array[]): unknown;
+  Mode: { normal(): unknown };
   TokenizerBuilder: new () => {
     setDictionaryInstance(dictionary: never): unknown;
-    setMode(mode: string): unknown;
+    setMode(mode: never): unknown;
     build(): { tokenize(text: string): RawToken[] };
   };
 }
@@ -89,7 +90,7 @@ export interface ReadingAnalyzer {
 export function createReadingAnalyzer(lindera: LinderaModule, files: DictionaryFiles): ReadingAnalyzer {
   const builder = new lindera.TokenizerBuilder();
   builder.setDictionaryInstance(lindera.loadDictionaryFromBytes(...files) as never);
-  builder.setMode('normal');
+  builder.setMode(lindera.Mode.normal() as never);
   const tokenizer = builder.build();
   return { tokenize: (text) => tokenizer.tokenize(text).map(toReadingToken) };
 }
