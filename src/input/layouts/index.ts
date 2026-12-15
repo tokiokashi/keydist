@@ -238,9 +238,20 @@ const ALPHA: Layout[] = [
     ),
     ['てぃーけーおんちょくにゅうりょくほう', 'てぃーけー', 'tk'],
   ),
+  // 右手を組み替えた試作。拗音をYで打たないのでYを内側へ寄せ、清濁の対（K-G・T-D・S-Z・H-B）は隣に残す。左手とコンボはv1と同じ
+  withAliases(
+    withCombos(
+      'tk-onchoku-v2',
+      'TK音直入力法 v2',
+      withShiftedOutputs(fromRows('tk-onchoku-v2', 'TK音直入力法 v2', ['1234567890', 'qlu,.fwrhb', 'eiao-ytnsk', 'xjcv/pdmzg'])),
+      CUSTOM_COMBOS,
+    ),
+    ['てぃーけーおんちょくにゅうりょくほう', 'てぃーけー', 'tk'],
+  ),
 ];
 
 const ALPHA_BY_ID = new Map(ALPHA.map((l) => [l.id, l]));
+const TK_ONCHOKU_IDS = new Set(['tk-onchoku', 'tk-onchoku-v2']);
 
 /**
  * 英文をそのまま打つ配列。ローマ字でしか使わないコンボは外した形で並べ、
@@ -256,13 +267,14 @@ export const LAYOUTS: Layout[] = ALPHA.map(withoutRomajiOnlyInputs);
 export const LAYOUTS_JA: Layout[] = [
   // とみすけ配列は作者が勧める綴り（シャ行sh）で打つ。ほかの配列は訓令式。
   // 大西配列とTK音直入力法は綴りの理由を添えて下で個別に足す
-  ...ALPHA.filter((l) => l.id !== 'oonishi' && l.id !== 'tk-onchoku').map((l) =>
+  ...ALPHA.filter((l) => l.id !== 'oonishi' && !TK_ONCHOKU_IDS.has(l.id)).map((l) =>
     withRomaji(l, l.id === 'tomisuke' ? ROMAJI_TOMISUKE : l.id === 'seoto' ? ROMAJI_SEOTO : ROMAJI),
   ),
   // 大西配列は公式が前提とする綴り（シャ行sh / じji / じゃ行j）で打つ
   withRomaji(ALPHA_BY_ID.get('oonishi')!, ROMAJI_OONISHI),
   // TK音直入力法のコンボは訓令式（sya / zya）の綴りを前提に組まれている
   withRomaji(ALPHA_BY_ID.get('tk-onchoku')!, ROMAJI),
+  withRomaji(ALPHA_BY_ID.get('tk-onchoku-v2')!, ROMAJI),
   NAGINATA_V18,
   NAGINATA_PRIVATE,
   TOKIOKASHIKI,
