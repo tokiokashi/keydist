@@ -266,7 +266,7 @@ function buildColumnText(language: TextLanguage, script: KanaScript): Readonly<R
     comboDefinitions: {
       label: 'コンボ数',
       description:
-        '配列が持つコンボの数。コンボ定義と、コンボに数える面の出力を、見出しごとに1件と数えます。同じ見出しの出力は重ねて数えません。テキストに依らず、配列と綴りの設定で決まります。',
+        '配列が持つコンボの数。コンボ定義の数に、コンボに数える面の出力の数を足した値です。定義と同じ出力の面の出力と、面の出力どうしで同じ出力のものは、重ねて数えません。テキストに依らず、配列と綴りの設定で決まります。',
     },
     comboMatched: {
       label: '命中コンボ数',
