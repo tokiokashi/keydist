@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGeometry, ALL_FINGERS } from '#input/shapes/geometry.ts';
-import { generateTrace, type TracePolicy } from '#trace/generate.ts';
-import { computeMetrics, DEFAULT_METRIC_CONDITIONS, homeSpacing, meanStdDevMax, textCharMetrics } from './metrics.ts';
+import { buildGeometry, ALL_FINGERS, type Finger } from '#input/shapes/geometry.ts';
+import { generateTrace, type Stroke, type TracePolicy } from '#trace/generate.ts';
+import { computeMetrics, DEFAULT_METRIC_CONDITIONS, homeSpacing, meanStdDevMax, rightHandPressShare, textCharMetrics } from './metrics.ts';
 import { faceFromEntries, fromFaces, fromKana } from '#input/layouts/index.ts';
 import { LOADED_LAYOUTS_JA, LOADED_LAYOUT_BY_ID } from '../../test/kanji-direct-tables.ts';
 import { dist } from '#input/shapes/geometry.ts';
@@ -622,4 +622,21 @@ test('文字数に関わる5つの比: 分母が0なら値を持たず、0を当
   assert.equal(empty.actionsPerUnit, null);
   assert.equal(empty.textCharsPerUnit, null);
   assert.equal(empty.unitsPerTextChar, null);
+});
+
+test('右手キー率: 親指以外のキーと同時に押した親指は数えず、親指だけの押下は数える', () => {
+  const press = (finger: Finger, keys = 1) => ({ finger, keys: Array.from({ length: keys }, () => ({})) });
+  const stroke = (...presses: ReturnType<typeof press>[]) => ({ presses }) as unknown as Pick<Stroke, 'presses'>;
+  const share = rightHandPressShare({
+    strokes: [
+      stroke(press('LI'), press('RT')), // 右親指のシフトと左手の文字キー: 左1
+      stroke(press('RT')), // 親指だけ: 右1
+      stroke(press('LT')), // 親指だけ: 左1
+      stroke(press('RI'), press('RM')), // 右手の同時押し: 右2
+      stroke(press('LP', 2)), // 1本の指で2キー: 左2
+      stroke(), // 押下なし
+    ],
+  });
+  near(share, (3 / 7) * 100);
+  assert.equal(rightHandPressShare({ strokes: [] }), 0);
 });

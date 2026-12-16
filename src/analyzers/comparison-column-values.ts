@@ -1,6 +1,14 @@
 import { countBigramCombinations } from '#interpretation/bigram-combinations.ts';
 import { analyzeHandRhythm, type HandRhythmAggregate } from '#interpretation/structure/hand-rhythm.ts';
-import { adjacentMeanStdDev, computeTraceScalars, rightHandShare, sameFingerRate, type Metrics, type MetricConditions } from '#interpretation/metrics.ts';
+import {
+  adjacentMeanStdDev,
+  computeTraceScalars,
+  rightHandPressShare,
+  rightHandShare,
+  sameFingerRate,
+  type Metrics,
+  type MetricConditions,
+} from '#interpretation/metrics.ts';
 import type { Trace } from '#trace/generate.ts';
 import type { ComparisonColumnId } from './comparison-column-text.ts';
 
@@ -25,7 +33,7 @@ function rightHandActionShare(handRhythm: HandRhythmAggregate): number {
   return left + right === 0 ? 0 : (right / (left + right)) * 100;
 }
 
-/** `Metrics`と`Trace`から全列を読み出す純関数。Bigramの組の種類数の2列とHand Rhythmの10列だけ`Trace`から数え、他の列は`Metrics`を写す。 */
+/** `Metrics`と`Trace`から全列を読み出す純関数。Bigramの組の種類数の2列と右手キー率とHand Rhythmの10列だけ`Trace`から数え、他の列は`Metrics`を写す。 */
 export function computeComparisonRowValues(metrics: Metrics, trace: Trace): ComparisonRowValues {
   const bigrams = countBigramCombinations(trace);
   // Hand Rhythmの値は`Trace`だけで決まる。集計が持つ条件のスナップショットには、`Trace`を生成したTrigger realizationとAction realizationのPolicyを渡す。
@@ -48,7 +56,7 @@ export function computeComparisonRowValues(metrics: Metrics, trace: Trace): Comp
     adjacentMean,
     adjacentStdDev,
     rightHandDistanceShare: rightHandShare(metrics.perFinger),
-    rightHandPressShare: rightHandShare(metrics.perFingerPresses),
+    rightHandPressShare: rightHandPressShare(trace),
     rightHandActionShare: rightHandActionShare(handRhythm),
     movedPressShare: metrics.movedPressShare,
     perMovedPressUnits: metrics.perMovedPressUnits,

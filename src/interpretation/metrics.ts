@@ -1,4 +1,4 @@
-import { ADJACENT_PAIRS, ALL_FINGERS, dist, hasMultiFingerKeys, type Finger, type Geometry } from '#input/shapes/geometry.ts';
+import { ADJACENT_PAIRS, ALL_FINGERS, dist, hasMultiFingerKeys, isThumb, type Finger, type Geometry } from '#input/shapes/geometry.ts';
 import type { CenterShiftThumb, SpaceThumb, Stroke, Trace } from '#trace/generate.ts';
 import { countStates, type StateCounts } from './excess-distribution.ts';
 import { DEFAULT_CHAIN_INTERPRETATION, type ChainInterpretation } from './structure/chain.ts';
@@ -507,6 +507,25 @@ export function rightHandShare(byFinger: Readonly<Record<Finger, number>>): numb
 }
 
 /**
+ * 右手キー率 [%]（仕様 §11.2）。押したキーの数のうち右手の割合。
+ * 親指以外の押下があるアクションは親指の押下を数えず、親指の押下だけのアクションは親指の押下を数える（Hand Rhythm §10.7と同じ親指の規則）。
+ * 文字キーと同時に押すシフトの親指はどちらの手かが設定で決まるので、その押下で値が動かないようにする。分母が0なら0。
+ */
+export function rightHandPressShare(trace: { readonly strokes: readonly Pick<Stroke, 'presses'>[] }): number {
+  let left = 0;
+  let right = 0;
+  for (const stroke of trace.strokes) {
+    const hasNonThumbPress = stroke.presses.some((press) => !isThumb(press.finger));
+    for (const press of stroke.presses) {
+      if (hasNonThumbPress && isThumb(press.finger)) continue;
+      if (press.finger.startsWith('R')) right += press.keys.length;
+      else left += press.keys.length;
+    }
+  }
+  return left + right === 0 ? 0 : (right / (left + right)) * 100;
+}
+
+/**
  * 移動ありキーの割合 [%] と、移動ありキー1つあたりの距離 [u/移動ありキー]（仕様 §11.5）。
  * 移動ありキーは移動距離が0より大きいキーで、数えるのは押したキーの数。分母が0の時はどちらも0。
  */
@@ -603,7 +622,7 @@ export function computeTraceScalars(trace: Trace, tally: PressTally = tallyPress
     sameFinger: tally.sameFinger,
     sameFingerRate: sameFingerRate(tally.sameFinger, strokes),
     rightHandDistanceShare: rightHandShare(tally.perFinger),
-    rightHandPressShare: rightHandShare(tally.perFingerPresses),
+    rightHandPressShare: rightHandPressShare(trace),
   };
 }
 

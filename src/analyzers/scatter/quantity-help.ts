@@ -108,10 +108,10 @@ function centerLineNotes(axes: ScatterAxes, language: TextLanguage): string[] {
     const x = HAND_SHARE_SUBJECTS[xColumn].short;
     const y = HAND_SHARE_SUBJECTS[yColumn].short;
     const counts = [xColumn, yColumn].map((column) => `${axisName(column, language)}は${HAND_SHARE_SUBJECTS[column].counts}`).join('、');
-    // 右手キー率と右手距離率は同じキーの押下から作る。右手アクション率はアクションを数えるので、同時押しの多い配列で他の2列とずれる。
+    // 右手アクション率はアクションを数えるので、同時押しの多い配列で他の2列とずれる。右手キー率は同時押しの親指を数えないので、親指シフトの配列で右手距離率とずれる。
     const basis = [xColumn, yColumn].includes('rightHandActionShare')
       ? `です。${axisName('rightHandActionShare', language)}はアクションを左右に分けて数えるので、1アクションで押すキーの数が手によって違う配列では、キーの数や距離の割合と値がずれます。`
-      : 'で、どちらも同じキーを右手と左手に分けて数えた値から作っています。';
+      : `です。${axisName('rightHandPressShare', language)}は文字キーと同時に押した親指のキーを数えず、${axisName('rightHandDistanceShare', language)}は全部のキーの移動を数えるので、親指シフトの配列では親指の分だけ2つの割合がずれます。`;
     notes.push(
       `50%の線で図が4つの区画に分かれます。右上は${x}も${y}も右手寄り、左下はどちらも左手寄り、左上は${x}は左手が多いのに${y}は右手が多く、右下は${x}は右手が多いのに${y}は左手が多い区画です。`,
       `${counts}${basis}`,
