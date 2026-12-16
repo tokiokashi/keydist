@@ -35,3 +35,25 @@ test('ヒートマップの図', async ({ page }) => {
   await openAnalyzer(page, '/analyzer/heatmap', 'heatmap', 'qwerty');
   await expect(page.locator('[data-react-feature="heatmap"]')).toHaveScreenshot('heatmap.png', { animations: 'disabled' });
 });
+
+test('テキスト別の比較の図', async ({ page }) => {
+  await fixScreenshotEnvironment(page);
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'keydist:multi-target-selection',
+      JSON.stringify({
+        version: 1,
+        targets: [
+          { kind: 'layout', layoutId: 'qwerty' },
+          { kind: 'layout', layoutId: 'jis-kana' },
+        ],
+      }),
+    );
+  });
+  await page.goto('/analyzer/text-comparison');
+  const figure = page.locator('[data-react-feature="text-comparison"]');
+  // 本文の取得と読みの直しを待ってから計算するので、待ちの上限を長く取る
+  await expect(figure.locator('[data-text-comparison-series]')).toHaveCount(2, { timeout: 120_000 });
+  await waitForFixedFont(page);
+  await expect(figure.locator('.text-comparison-svg')).toHaveScreenshot('text-comparison.png');
+});
