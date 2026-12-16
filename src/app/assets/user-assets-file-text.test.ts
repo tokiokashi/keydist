@@ -8,7 +8,7 @@ const NO_SETUPS = { setups: [], overrides: emptyCascadeOverrides() };
 const NO_EXTRAS = { userShapes: [], presetLibrary: { presets: [] }, workspaces: [], personalSpeed: EMPTY_PERSONAL_SPEED, standaloneAnalyzerOptions: {} };
 
 test('ファイル名は日付を入れる', () => {
-  assert.equal(userAssetsFileName(new Date(2026, 0, 5)), 'keydist-自作の資産-2026-01-05.json');
+  assert.equal(userAssetsFileName(new Date(2026, 0, 5)), 'keydist-自作のデータ-2026-01-05.json');
 });
 
 test('書き出しの文は、0件の種類を出さない', () => {

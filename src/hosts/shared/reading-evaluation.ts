@@ -116,7 +116,7 @@ export function comboSetProvenanceOfTargets(
 }
 
 /**
- * 文節の区切りを作る材料。分割器は原文に当てて、区切りを語の境目へ寄せ、利用者の読みの直しを当てた読みのテキストの位置へ写す
+ * 文節の区切りを作る材料。分割器は原文に当てて、区切りを語の境目へ寄せ、利用者の読みの修正を当てた読みのテキストの位置へ写す
  * （`input/text/segmentation.ts`）。語の列が無い（漢字を含まない・辞書を読み込めなかった）時の `tokens` は空。
  */
 export interface SegmentationBasis {
@@ -232,7 +232,7 @@ export function readingProvenance(reading: ReadingConditions | null | undefined)
   ];
   const words = reading.wordCorrections?.length ?? 0;
   if (reading.corrections.length > 0 || words > 0)
-    items.push({ label: '読みの直し', value: `${correctionCountText(reading.corrections.length, words)}の読みを直して測定` });
+    items.push({ label: '読みの修正', value: `${correctionCountText(reading.corrections.length, words)}の読みを直して測定` });
   return items;
 }
 

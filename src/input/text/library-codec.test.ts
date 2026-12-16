@@ -148,7 +148,7 @@ test('decode: 直しとして読めない項目だけを診断付きで捨て、
 
 const WORD_FIX = { surface: '今日', order: 1, before: '日は晴。', after: 'は雨。今', reading: 'こんにち' };
 
-test('encode/decode: 語ごとの読みの直しを往復できる（自作と組み込み）', () => {
+test('encode/decode: 語ごとの読みの修正を往復できる（自作と組み込み）', () => {
   const library = {
     texts: [{ id: 'a', name: 'A', text: '今日', wordReadingCorrections: [WORD_FIX] }],
     builtinWordReadingCorrections: { 'builtin:ja.legacy': [{ surface: '吾輩', order: 0, before: '', after: 'は猫で', reading: 'わがはい' }] },

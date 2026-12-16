@@ -163,7 +163,7 @@ test('注記: 同梱が無く手元にも無い資産を指す値だけが注記
   const without = mergePresetImport(empty, plain.presets, plain.userAssets, 'stamp');
   assert.deepEqual(
     missingReferences(without.presets, referencesAfter(without)).map((missing) => missing.noun),
-    ['指の割当', 'ローマ字規則'],
+    ['指の割り当て', 'ローマ字規則'],
   );
   const bundled = parsePresetFile(fileOf([OWN]));
   assert.ok(bundled.ok);

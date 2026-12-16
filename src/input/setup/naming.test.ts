@@ -10,9 +10,9 @@ test('nameTargets: 単一の対象は配列名だけを出す', () => {
 });
 
 test('nameTargets: 単一の対象では非既定条件を併記しない', () => {
-  const named = nameTargets([{ key: 'setup:s1', kind: 'setup', layoutName: 'QWERTY', shapeName: '物理配列A', overrideSummary: '指の割当: JIS' }]);
+  const named = nameTargets([{ key: 'setup:s1', kind: 'setup', layoutName: 'QWERTY', shapeName: '物理配列A', overrideSummary: '指の割り当て: JIS' }]);
   assert.equal(named[0].displayName, 'QWERTY');
-  assert.equal(named[0].fullName, 'QWERTY/物理配列A · 指の割当: JIS');
+  assert.equal(named[0].fullName, 'QWERTY/物理配列A · 指の割り当て: JIS');
 });
 
 test('nameTargets: 配列2つ + 指割当違いのSetupの例で差分だけ残す', () => {
@@ -49,10 +49,10 @@ test('nameTargets: ラベルがあれば常にそのまま表示名になる（�
 
 test('nameTargets: フルの名前は常にすべてを含む', () => {
   const named = nameTargets([
-    { key: 'setup:s1', kind: 'setup', layoutName: 'QWERTY', shapeName: '物理配列A', overrideSummary: '指の割当: JIS' },
+    { key: 'setup:s1', kind: 'setup', layoutName: 'QWERTY', shapeName: '物理配列A', overrideSummary: '指の割り当て: JIS' },
     { key: 'setup:s2', kind: 'setup', layoutName: 'QWERTY', shapeName: '物理配列A' },
   ]);
-  assert.equal(named.find((n) => n.key === 'setup:s1')!.fullName, 'QWERTY/物理配列A · 指の割当: JIS');
+  assert.equal(named.find((n) => n.key === 'setup:s1')!.fullName, 'QWERTY/物理配列A · 指の割り当て: JIS');
   assert.equal(named.find((n) => n.key === 'setup:s2')!.fullName, 'QWERTY/物理配列A');
 });
 

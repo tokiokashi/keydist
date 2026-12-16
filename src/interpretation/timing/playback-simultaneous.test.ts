@@ -283,7 +283,7 @@ test('打鍵の上乗せが0・倍率1で、指の移動で延びず下限に当
     for (let index = 1; index < 6; index++) {
       assert.ok(Math.abs(playbackStepDurationMs(analysis, index, 1, true, measured, 1) - (middle ?? 0)) < 1e-9, `${kind} ${index}`);
     }
-    // 全指の移動時間で律速する再生でも、同じ位置を押す同時押しは移動で延びないので、一致する。
+    // 全指の移動時間を考慮する再生でも、同じ位置を押す同時押しは移動で延びないので、一致する。
     const schedule = playbackTimingSchedule(analysis, 1, true, measured, 1, { allFingerMovementDelay: true, geometry });
     for (let index = 1; index < 6; index++) {
       assert.ok(Math.abs(schedule[index].endMs - schedule[index].startMs - (middle ?? 0)) < 1e-9, `${kind} schedule ${index}`);

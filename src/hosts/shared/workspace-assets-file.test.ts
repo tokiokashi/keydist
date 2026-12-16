@@ -136,7 +136,7 @@ function importInto(local: KeydistAssets, text: string) {
 
 const idsOf = (items: readonly { readonly id: string }[]) => items.map((item) => item.id);
 
-test('同梱: 参照をたどって届く自作の資産だけを入れる', () => {
+test('同梱: 参照をたどって届く自作のデータだけを入れる', () => {
   const bundle = workspaceAssetsOf([makeWorkspace()], EXPORTER);
   assert.deepEqual(idsOf(bundle.layouts), ['user-a', 'user-b']);
   assert.deepEqual(idsOf(bundle.romajiRules), ['rule-a', 'rule-b', 'rule-c']);
@@ -213,7 +213,7 @@ test('読み込み: 同じidで中身の違う資産が手元にあっても、W
   assert.deepEqual(after.userRomajiRules.find((item) => item.id === conditions.romajiRuleId)?.overrides, { し: 'shi' });
   assert.notEqual(conditions.romajiRuleId, 'rule-a');
   assert.equal(after.fingerAssignments.find((item) => item.id === conditions.fingerAssignmentId)?.name, 'finger-a (2)');
-  // 手元の資産は残り、同梱の資産が参照先として揃うので注記は出ない
+  // 手元の資産は残り、同梱のデータが参照先として揃うので注記は出ない
   assert.deepEqual(ownLayout('user-a')?.rows, OTHER_ROWS);
   assert.deepEqual(plan.entries()?.[0]?.missing, []);
   // 色の番号は付け替えた対象のkeyで持つ
@@ -247,7 +247,7 @@ test('読み込み: 手元に何も無い保存先へは、同梱した資産を
   assert.deepEqual(plan.entries()?.[0]?.missing, []);
   assert.equal(
     workspaceImportResultText(plan.entries() ?? [], [], plan.assetEntries()).summary,
-    '1件のWorkspaceを読み込みました。同梱の資産8件を足しました',
+    '1件のWorkspaceを読み込みました。同梱のデータ8件を追加しました',
   );
 });
 
@@ -280,7 +280,7 @@ test('読み込み: 同梱の無いファイルは、参照をそのままにし
   assert.equal(plan.assetEntries()?.length, 0);
 });
 
-test('読み取り: 同梱の資産が種類ごとの上限を超えるファイルは断る', () => {
+test('読み取り: 同梱のデータが種類ごとの上限を超えるファイルは断る', () => {
   const layouts = Array.from({ length: 101 }, (_, index) => layout(`user-${index}`));
   const text = JSON.stringify({
     format: PRESET_FILE_FORMAT,
@@ -291,7 +291,7 @@ test('読み取り: 同梱の資産が種類ごとの上限を超えるファイ
   assert.equal(parsed.ok, false);
 });
 
-test('読み取り: 同梱の資産の壊れた項目は捨てて、残りを読み、件数を伝える', () => {
+test('読み取り: 同梱のデータの壊れた項目は捨てて、残りを読み、件数を伝える', () => {
   const text = JSON.stringify({
     format: PRESET_FILE_FORMAT,
     ...presetFileBody({ workspaces: [makeWorkspace()] }),
@@ -385,7 +385,7 @@ test('面で定義する配列: 同じidで中身の違う配列が手元にあ�
   assert.deepEqual(imported.composition, FACE_LAYOUT.composition);
 });
 
-/** どのペインも従っていない組だけが自作の資産を指すWorkspace。組は2つ（読み込みで入りうる形）。 */
+/** どのペインも従っていない組だけが自作のデータを指すWorkspace。組は2つ（読み込みで入りうる形）。 */
 function unfollowedWorkspace(): Workspace {
   const base = createWorkspace(initialWorkspaceLibrary(), () => 'w1', '見えない組').created;
   const first = withWorkspaceTarget([base], 'w1', INITIAL_LINK_GROUP_ID, { kind: 'single', target: { kind: 'layout', layoutId: 'user-a' } })[0]!;

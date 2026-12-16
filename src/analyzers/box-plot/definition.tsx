@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { InfoButton } from '#ui/primitives/info-button.tsx';
-import type { AnalyzerSettingsProps, FigureImageSource, SetAnalyzerPaneParts, SetBodyProps } from '../pane-parts.tsx';
+import type { FigureImageSource, SetAnalyzerPaneParts, SetBodyProps } from '../pane-parts.tsx';
 import { CopyImageControl } from '../copy-image-control.tsx';
 import { FigureTable, FigureTableSwitch } from '../figure-table-view.tsx';
 import { useSharedScale } from '../shared-scale.tsx';
@@ -100,7 +100,7 @@ export function BoxPlotBody({ extracted, order, rowContext, segmentation, copyFi
       ) : null}
       {segmentation === 'failed' ? (
         <p className="box-plot-notice" data-box-plot-unavailable="failed">
-          文節の分割器を読み込めなかったので、値を出しません。
+          文節の区切りに使うデータを読み込めなかったので、値を出しません。
         </p>
       ) : null}
 
@@ -150,7 +150,7 @@ export function BoxPlotBody({ extracted, order, rowContext, segmentation, copyFi
             <>
               <div className="box-plot-heading" data-box-plot-focus="">
                 <button type="button" className="box-plot-clear" onClick={clearPicked}>
-                  選んだ配列を外す
+                  選んだ配列を解除
                 </button>
                 {copyFigureImage === undefined ? null : <CopyImageControl copyFigureImage={copyFigureImage} source={imageSourceOf(focusFigureRef)} />}
               </div>
@@ -224,17 +224,11 @@ export function BoxPlotBody({ extracted, order, rowContext, segmentation, copyFi
   );
 }
 
-/** 設定できる項目は無い。 */
-export function BoxPlotSettings(_props: AnalyzerSettingsProps<BoxPlotOptions>) {
-  return <p className="box-plot-notice">このAnalyzerに解析設定はありません。</p>;
-}
-
 /** ペインに渡すもの（`analyzers/pane-parts.tsx`）。 */
 export const boxPlotAnalyzer = {
   definition: boxPlotDefinition,
   ...BOX_PLOT_PANE_META,
   Body: BoxPlotBody,
-  Settings: BoxPlotSettings,
   defaultOptions: DEFAULT_BOX_PLOT_OPTIONS,
   urlOptions: boxPlotOptions,
   rowContext: ({ targetKey, label, fullName }) => ({ targetKey, label, fullName }),

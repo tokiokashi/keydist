@@ -4,7 +4,7 @@ import type { MetricConditions } from '../metrics.ts';
 import type { SentenceTap } from '../timing/sentence-measurement.ts';
 
 /**
- * 打鍵の記録（`spec/keystroke-record.md`）。評価に渡したテキストの範囲を打った時の、ストロークごとの時刻と、
+ * 打鍵の記録（`spec/keystroke-record.md`）。計算に使ったテキストの範囲を打った時の、ストロークごとの時刻と、
  * 再現の条件を持つ。記録は打った綴りと条件から同じ打鍵の列を作り直せる形で、記録を読む側（打鍵の間隔を図に出す画面）が
  * 今の条件で作った打鍵の列との食い違いを判定する材料も持つ。
  */

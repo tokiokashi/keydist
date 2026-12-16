@@ -104,7 +104,7 @@ test('conditionHeaderInfoFromResolvedInput: ResolvedInputのgeometryから名前
   assert.equal(info.fingerAssignmentName, result.input.geometry.assignment.name);
 });
 
-test('複数の指が担当するキーを持つ指の割当で測った時は、条件の要約と見出しにそのことが出る', () => {
+test('複数の指が担当するキーを持つ指の割り当てで測った時は、条件の要約と見出しにそのことが出る', () => {
   const written = setSettingsOverride(EMPTY_SETTINGS_OVERRIDES, { kind: 'global' }, 'fingerAssignmentId', 'qwerty-optimized');
   assert.ok(written.ok);
   if (!written.ok) return;
@@ -120,7 +120,7 @@ test('複数の指が担当するキーを持つ指の割当で測った時は�
   assert.ok(result.ok);
   if (!result.ok) return;
 
-  // 見出し: 実際に使った指の割当の名前に添える
+  // 見出し: 実際に使った指の割り当ての名前に添える
   const info = conditionHeaderInfoFromResolvedInput(result.input.layout, result.input.geometry);
   assert.equal(info.fingerAssignmentName, 'QWERTY最適化（複数の指が担当するキーあり）');
   // 要約の行
@@ -147,8 +147,8 @@ test('複数の指が担当するキーを持つ指の割当で測った時は�
     const cascade = resolveSettings(customWritten.overrides, resolution.context);
     return traceConditionSummary(cascade, names).find((candidate) => candidate.id === 'fingerAssignmentId')?.displayValue;
   };
-  assert.equal(customRow(custom.id), '自作の指の割当（複数の指が担当するキーあり）');
-  assert.equal(customRow(plain.id), '自作の指の割当');
+  assert.equal(customRow(custom.id), '自作の指の割り当て（複数の指が担当するキーあり）');
+  assert.equal(customRow(plain.id), '自作の指の割り当て');
   assert.equal(
     conditionHeaderInfo(LAYOUT_BY_ID.get('qwerty')!, PHYSICAL_SHAPES['row-staggered'], DEFAULT_FINGER_ASSIGNMENT).fingerAssignmentName,
     DEFAULT_FINGER_ASSIGNMENT.name,
@@ -637,7 +637,7 @@ function diffValue(summary: ReturnType<typeof multiTargetConditionSummary>, id: 
   });
 }
 
-test('multiTargetConditionSummary: ANSIとJISのQWERTYは、共通の指の割当は列固定で、JISだけが差に出る', () => {
+test('multiTargetConditionSummary: ANSIとJISのQWERTYは、共通の指の割り当ては列固定で、JISだけが差に出る', () => {
   const summary = summarize(
     setupTargets(
       [
@@ -684,7 +684,7 @@ test('multiTargetConditionSummary: 物理配列のレベルの上書きが片方
   assert.deepEqual(diffValue(summary, 'fingerAssignmentId'), [['t2', 'JIS既定（列固定）']]);
 });
 
-test('multiTargetConditionSummary: 全体で指の割当を変え、全対象がSetupで別の値に上書きしても、共通の行は全体の値で、差は全対象', () => {
+test('multiTargetConditionSummary: 全体で指の割り当てを変え、全対象がSetupで別の値に上書きしても、共通の行は全体の値で、差は全対象', () => {
   let overrides = EMPTY_SETTINGS_OVERRIDES;
   const write = (level: Parameters<typeof setSettingsOverride>[1], value: string) => {
     const written = setSettingsOverride(overrides, level, 'fingerAssignmentId', value);

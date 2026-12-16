@@ -660,7 +660,7 @@ export interface BigramFlowBodyProps {
   readonly extracted: BigramFlowExtracted;
   readonly options: BigramFlowOptions;
   /**
-   * 図のそばで開く表示の調整（紐の太さ等）の書き込み先。省略すると調整のボタンを出さない。
+   * 図のそばで開く表示の調整（線の太さ等）の書き込み先。省略すると調整のボタンを出さない。
    * 値の持ち主は解析設定と同じ1つの`AnalyzerOptions`で、ここは開く場所が増えるだけ。
    */
   readonly onOptionsChange?: (next: BigramFlowOptions) => void;
@@ -902,7 +902,7 @@ function KeyboardFlowFigureSettings({ options, onOptionsChange }: FigureSettings
   return (
     <>
       <SelectOptionField
-        label="紐の太さ"
+        label="線の太さ"
         binding={bind('lineScale')}
         choices={[
           { value: 'linear', label: '線形' },

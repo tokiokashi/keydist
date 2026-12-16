@@ -20,7 +20,7 @@ import type { WorkspaceLibrary } from './workspace.ts';
  * payloadは`{ presets?, workspaces? }`で、どちらか一方だけのファイルも読める（無い側は空）。
  * 書く時は空の側を出さないので、プリセットだけ・Workspaceだけのファイルになる。
  *
- * `userAssets`は、Workspaceとプリセットが参照する自作の資産（配列・ローマ字規則・指の割り当て・Setup。形は資産のファイルと同じ）を
+ * `userAssets`は、Workspaceとプリセットが参照する自作のデータ（配列・ローマ字規則・指の割り当て・Setup。形は資産のファイルと同じ）を
  * 同梱する場所。プリセットが同梱するのは、値が指すローマ字規則と指の割り当てだけ。無ければ（資産を参照しないファイル）空になる。
  * `userTexts`は、Workspaceが選んでいる自作のテキスト（名前・本文・言語の手動指定・直した読み）を同梱する場所。無ければ空になる。
  * `userAssets`と同じく、項目を足しただけで、無いファイルは同じ形で読めるので版は上げない。
@@ -31,7 +31,7 @@ import type { WorkspaceLibrary } from './workspace.ts';
 export interface PresetFileContents {
   readonly presets: readonly Preset<SettingsValueMap>[];
   readonly workspaces: WorkspaceLibrary;
-  /** Workspaceとプリセットに同梱した自作の資産。 */
+  /** Workspaceとプリセットに同梱した自作のデータ。 */
   readonly userAssets: UserAssetsBundle;
   /** Workspaceが選んでいる自作のテキスト。 */
   readonly userTexts: readonly UserText[];

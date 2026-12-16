@@ -179,7 +179,7 @@ function resolveItem(
   if (!applicable) {
     diagnostics.push({
       kind: 'not-applicable',
-      message: `項目「${itemId}」はこの配列・Setupでは効きません`,
+      message: `項目「${itemId}」はこの配列・Setupでは数値が変わりません`,
     });
   }
 

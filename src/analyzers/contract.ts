@@ -84,7 +84,7 @@ export interface TraceRequester {
 export interface ExtractionAssets {
   /** 個人速度の画面の保存値。保存値が無ければ`undefined` */
   readonly personalSpeed: PlaybackCalibration | undefined;
-  /** 評価に渡したテキストの言語。テキストを同じに保ったまま言語の指定だけが変わる場合があるので、Traceのキーとは別に持つ */
+  /** 計算に使ったテキストの言語。テキストを同じに保ったまま言語の指定だけが変わる場合があるので、Traceのキーとは別に持つ */
   readonly textLanguage: TextLanguage;
   /** 文節の区切り（評価に渡すテキストの文字位置）。区切りを使うペインだけが器から受け取る。無ければ`undefined` */
   readonly segmentation: SegmentationAssets | undefined;

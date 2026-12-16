@@ -8,7 +8,7 @@ import { HAND_RHYTHM_PANE_META } from './pane-meta.ts';
 import { handRhythmDistributionTableModel } from './table-model.ts';
 import { alternationRowsOf, pairRowsOf, type ValueRow } from './value-rows.ts';
 import { ALTERNATION_MIN_STROKES } from '#interpretation/structure/hand-rhythm.ts';
-import type { AnalyzerSettingsProps, SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
+import type { SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
 import './hand-rhythm-view.css';
 
 /**
@@ -79,9 +79,7 @@ function Distribution({
   return (
     <figure className="hand-rhythm-distribution" data-hand-rhythm-distribution={id}>
       <figcaption>{title}</figcaption>
-      {rows.length === 0 ? (
-        <p className="hand-rhythm-empty">該当する連続はありません。</p>
-      ) : (
+      {rows.length === 0 ? null : (
         <div className="hand-rhythm-distribution-rows">
           {rows.map((row) => (
             <div key={row.key} className="hand-rhythm-distribution-row" data-run-length={row.key} title={`${row.label}アクション: ${row.count}件`}>
@@ -131,17 +129,11 @@ export function HandRhythmBody({ extracted }: SingleBodyProps<HandRhythmExtracte
   );
 }
 
-/** 設定できる項目は無い。 */
-export function HandRhythmSettings(_props: AnalyzerSettingsProps<HandRhythmOptions>) {
-  return <p className="hand-rhythm-empty">このAnalyzerに解析設定はありません。</p>;
-}
-
 /** ペインに渡すもの（`analyzers/pane-parts.tsx`）。 */
 export const handRhythmAnalyzer = {
   definition: handRhythmDefinition,
   ...HAND_RHYTHM_PANE_META,
   Body: HandRhythmBody,
-  Settings: HandRhythmSettings,
   defaultOptions: DEFAULT_HAND_RHYTHM_OPTIONS,
   urlOptions: handRhythmOptions,
 } satisfies SingleAnalyzerPaneParts<HandRhythmOptions, HandRhythmExtracted>;

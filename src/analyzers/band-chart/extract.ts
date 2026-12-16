@@ -24,7 +24,7 @@ export interface SkippedChar {
 }
 
 /**
- * 打てない文字（`Trace.skippedPositions` の位置にある、評価に渡したテキストの文字）を、文字ごとに数える。
+ * 打てない文字（`Trace.skippedPositions` の位置にある、計算に使ったテキストの文字）を、文字ごとに数える。
  * 回数はその文字の位置の数で、`Trace.skipped`（展開後の英字の数）とは一致しないことがある。回数の多い順に、同数なら渡された位置の順に並べる（`Trace.skippedPositions` は昇順なので、テキストで先に出た順になる）。
  */
 export function skippedCharCounts(text: string, skippedPositions: readonly number[]): readonly SkippedChar[] {
@@ -50,7 +50,7 @@ export interface BandChartOkRow {
   readonly total: number;
   /** 打てない文字（数えていない）。文字ごとの回数 */
   readonly skippedChars: readonly SkippedChar[];
-  /** 評価に渡したテキストが、最初の対象のテキストと同じか。違う時も値は自分のテキストで求めるが、画面で知らせる */
+  /** 計算に使ったテキストが、最初の対象のテキストと同じか。違う時も値は自分のテキストで求めるが、画面で知らせる */
   readonly sameText: boolean;
 }
 
@@ -75,7 +75,7 @@ export interface BandChartExtracted {
   readonly quantity: BandQuantityId;
   /** 集合の各枠（配列かSetup）ぶんの行。並び順に表示上の意味は無い（ホストが持つ集合の並び順へ `targetKey` で引き直す）。 */
   readonly rows: readonly BandChartRow[];
-  /** 評価に渡したテキストを比べる基準にした、最初の対象。メンバーが無ければ `undefined` */
+  /** 計算に使ったテキストを比べる基準にした、最初の対象。メンバーが無ければ `undefined` */
   readonly referenceTargetKey: string | undefined;
 }
 

@@ -171,7 +171,7 @@ export function ChipSelectOptionField<T extends string>({
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
   }, [open]);
 
-  // フォーカスがどこにも無い時（押した「すべて外す」が操作できない状態になった直後など）のEscape。中や欄にフォーカスがある時は、下の処理が先に受けている。
+  // フォーカスがどこにも無い時（押した「すべて解除」が操作できない状態になった直後など）のEscape。中や欄にフォーカスがある時は、下の処理が先に受けている。
   const closeFromDocument = useEffectEvent(() => close(true));
   useEffect(() => {
     if (!open) return undefined;
@@ -309,9 +309,7 @@ export function ChipSelectOptionField<T extends string>({
                 />
               </div>
               <div className="chip-select-list">
-                {visible.length === 0 ? (
-                  <p className="chip-select-none">当てはまる項目はありません。</p>
-                ) : (
+                {visible.length === 0 ? null : (
                   <>
                     {groups.plain.map(renderChoice)}
                     {groups.grouped.map(([group, members]) => (
@@ -325,10 +323,10 @@ export function ChipSelectOptionField<T extends string>({
               </div>
               <div className="chip-select-foot">
                 <button type="button" onClick={selectVisible} disabled={!hasUnselectedVisible}>
-                  すべて選ぶ
+                  すべて選択
                 </button>
                 <button type="button" onClick={clearVisible} disabled={!hasSelectedVisible}>
-                  すべて外す
+                  すべて解除
                 </button>
               </div>
             </div>,
