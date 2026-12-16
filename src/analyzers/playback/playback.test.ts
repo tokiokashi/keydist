@@ -798,6 +798,24 @@ test('時間の経過: 800msのステップ1つぶんでカーソルが1つ進�
   assert.equal(state.elapsedMs, 0);
 });
 
+test('並べた配列の再生: 時間表が違う2つの配列も、同じ経過時間では、それぞれの時間表の同じ時刻の位置にいる', () => {
+  const slow = prepare('qwerty', 'fjdk');
+  const input = resolve('dvorak', 'fjdk', 'en');
+  const fast = createEngineCache().getExtraction(input, playbackDefinition, { ...DEFAULT_PLAYBACK_OPTIONS, speedMultiplier: 2 }).extracted;
+  let slowState = startPlayback(initialPlaybackState(slow.extracted.timing), 4);
+  let fastState = startPlayback(initialPlaybackState(fast.timing), 4);
+  // 100msのフレームを7回。経過時間は両方で同じ700ms
+  for (let frame = 0; frame < 7; frame++) {
+    slowState = tickPlayback(slowState, 100, slow.extracted.analysis, slow.extracted.schedule);
+    fastState = tickPlayback(fastState, 100, fast.analysis, fast.schedule);
+  }
+  const finishedBy = (schedule: readonly { readonly endMs: number }[], ms: number) => schedule.filter((step) => step.endMs <= ms).length;
+  assert.equal(slowState.cursor, finishedBy(slow.extracted.schedule, 700));
+  assert.equal(fastState.cursor, finishedBy(fast.schedule, 700));
+  // 2つの配列で、700msまでに終えたステップの数が違う（同じ位置の番号は同じ時刻を指さない）
+  assert.notEqual(slowState.cursor, fastState.cursor);
+});
+
 // ---------------------------------------------------------------------------
 // 配列図に出す値
 // ---------------------------------------------------------------------------
