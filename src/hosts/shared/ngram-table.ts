@@ -1,7 +1,4 @@
 import { useEffect, useState } from 'react';
-import { DEFAULT_BUILTIN_TEXT_ID } from '#input/text/builtin.ts';
-import { NO_READING_CORRECTIONS } from '#input/text/reading.ts';
-import { NO_WORD_READING_CORRECTIONS } from '#input/text/word-reading.ts';
 import type { EngineComputer } from '#engine/computer.ts';
 import type { SegmentationInput } from '#input/text/segmentation.ts';
 import type { NgramTableFile, NgramTableSet } from '#interpretation/ngram-table-asset.ts';
@@ -48,22 +45,6 @@ export function useNgramTable(source: NgramTableSource | undefined, enabled: boo
   if (!active) return { status: 'idle' };
   return stored !== undefined && stored.source === source ? stored.state : { status: 'loading' };
 }
-
-/**
- * 表を入力にする解析が、対象（配列・Setup）を解決する時に使うテキスト。
- * 表の項目を打つ解析は評価に渡すテキストを読まないので、対象の解決（打ち方の選択・条件の要約）に要る最小の日本語のテキストを使う。
- * 利用者が選んだテキストの長さや言語で、解決が失敗したり、使わないTraceの計算が重くなったりしない。
- */
-export const NGRAM_TABLE_PANE_TEXT: PaneText = {
-  ref: { kind: 'builtin', id: DEFAULT_BUILTIN_TEXT_ID },
-  name: '表による解析',
-  text: 'あ',
-  language: 'ja',
-  languageOverride: undefined,
-  isBuiltin: true,
-  readingCorrections: NO_READING_CORRECTIONS,
-  wordReadingCorrections: NO_WORD_READING_CORRECTIONS,
-};
 
 /**
  * 選んだテキストから表を作る入力。テキストは、利用者の読みの修正を当てた読みのテキストで、

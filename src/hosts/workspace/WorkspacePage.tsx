@@ -198,6 +198,7 @@ export function WorkspacePage({
   const resolvedText = useStableResolvedText(resolved);
   // 漢字を含む日本語のテキストは、評価の前に読みに直す。ペインへ渡すのは直した後のテキストと、その状態
   const evaluation = useHeldEvaluation(useReadingEvaluation(resolvedText, reading), textBody);
+  const textSet = useMemo(() => ({ reading, library: assets.textLibrary }), [reading, assets.textLibrary]);
   // 見出しのⓘの説明の呼び名を、Workspaceのテキストの言語に合わせる（テキストが無い間は日本語）
   const language = resolvedText?.language ?? 'ja';
 
@@ -225,6 +226,7 @@ export function WorkspacePage({
             reading: evaluation.state,
             ...(bunsetsu === undefined ? {} : { bunsetsu }),
             ...(ngramTables === undefined ? {} : { ngramTables }),
+            textSet,
             cache,
             dispatch,
             presetLibrary: assets.presetLibrary,
@@ -248,6 +250,7 @@ export function WorkspacePage({
       playbackSeek,
       bunsetsu,
       ngramTables,
+      textSet,
     ],
   );
 
