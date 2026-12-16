@@ -13,6 +13,7 @@ import {
   type ElementRow,
   type TransitionSegment,
 } from './view-model.ts';
+import { ROLL_ACTION_SHARE_NAME } from '../structure-quantity-names.ts';
 import { formatActionCount } from '../unit-words.ts';
 import type { SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
 import './structure-view.css';
@@ -135,7 +136,7 @@ export function StructureBody({ extracted }: SingleBodyProps<StructureExtracted,
         <Values
           rows={[
             { id: 'strokes', label: 'アクション', text: formatActionCount(aggregate.strokeCount) },
-            { id: 'any-roll', label: 'Rollのアクションの割合', text: formatRate(aggregate.roll.anyRoll.rate) },
+            { id: 'any-roll', label: ROLL_ACTION_SHARE_NAME, text: formatRate(aggregate.roll.anyRoll.rate) },
             ...(aggregate.arpeggio.spans === 0
               ? []
               : [{ id: 'arpeggio-mean', label: 'Arpeggioの平均の長さ', text: `${aggregate.arpeggio.meanSpanLength.toFixed(2)}アクション` }]),
