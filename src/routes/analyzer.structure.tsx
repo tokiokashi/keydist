@@ -15,7 +15,7 @@ export const Route = createFileRoute('/analyzer/structure')({
       { title: `${STRUCTURE_PANE_META.name} | keydist` },
       {
         name: 'description',
-        content: '配列やSetupを1つ選んで、Roll・Arpeggio・Redirectの数と覆うアクションの割合、Chainの中の遷移の向きの内訳を見ます。',
+        content: '配列やSetupを1つ選んで、Roll・Arpeggio・Redirectの件数とアクションの割合、Chainの中の遷移の向きの内訳を見ます。',
       },
     ],
   }),

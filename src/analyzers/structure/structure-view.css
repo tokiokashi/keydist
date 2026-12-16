@@ -17,7 +17,6 @@
   font-weight: 600;
 }
 
-
 .structure-values {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -96,6 +95,7 @@
 .structure-transition-bar {
   display: flex;
   height: 0.9rem;
+  background: var(--surface-muted);
   overflow: hidden;
   border-radius: 2px;
 }
