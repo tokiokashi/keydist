@@ -46,7 +46,7 @@ export function GoogleImeTableSection({ draft, check, onDownload }: GoogleImeTab
       {result?.ok === false ? (
         <>
           <p className="face-layout-error" role="alert" data-google-ime-result="error">
-            この形式で表せない打ち方があるため、書き出せません。
+            ローマ字テーブルで表せない面か文字の並びがあります。
           </p>
           <ProblemList problems={result.problems} severity="error" />
         </>
@@ -54,18 +54,10 @@ export function GoogleImeTableSection({ draft, check, onDownload }: GoogleImeTab
       {result?.ok === false ? null : (
         <div className="kana-layout-table-field">
           <div className="face-layout-label-row">
-            書き出すテーブル
+            テーブル
             <InfoButton name="句読点と記号のキー" description={PUNCTUATION_RULE} />
           </div>
-          <textarea
-            rows={8}
-            readOnly
-            spellCheck={false}
-            aria-label="書き出すテーブル"
-            value={text ?? ''}
-            placeholder="誤りが無くなると、ここにテーブルが出ます"
-            data-google-ime-text
-          />
+          <textarea rows={8} readOnly spellCheck={false} aria-label="テーブル" value={text ?? ''} data-google-ime-text />
         </div>
       )}
       <div className="face-layout-actions">

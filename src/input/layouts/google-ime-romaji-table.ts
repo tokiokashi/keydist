@@ -127,7 +127,7 @@ function swallowedRuleProblems(rules: readonly GoogleImeRomajiRule[]): FaceLayou
       .filter((text) => !inputs.has(text) && text.startsWith(rule.input) && [...text].length === [...rule.input].length + 1)
       .map((text) => ({
         path: 'faces',
-        message: `${displayInput(rule.input)}で打つ「${rule.output}」は、続けて${displayInput(text.slice(rule.input.length))}を打つと出ません。この形式では表せない打ち方です`,
+        message: `${displayInput(rule.input)}の「${rule.output}」は、後に${displayInput(text.slice(rule.input.length))}が続くと出力されません。この形式では表せない並びです`,
       })),
   );
 }
