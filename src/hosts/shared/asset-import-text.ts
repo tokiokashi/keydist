@@ -11,6 +11,7 @@ export const TEXT_ASSET_NOUNS = { text: 'テキスト', 'builtin-text-reading': 
 const ASSET_NOUNS: Readonly<Record<UserAssetKind, string>> = {
   layout: '配列',
   'romaji-rule': 'ローマ字規則',
+  'physical-shape': '物理配列',
   'finger-assignment': '指の割当',
   'combo-set': 'コンボの組',
   setup: 'Setup',

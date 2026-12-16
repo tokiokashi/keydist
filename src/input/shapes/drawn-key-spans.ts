@@ -10,13 +10,34 @@ export const THUMB_DRAW_WIDTH = 1.9;
 export const DRAWN_SPLIT_GAP = 1;
 
 /**
- * 物理配列の座標のxを、図に描くxに直す。分割する物理配列の右手側は、左右の手の間を `DRAWN_SPLIT_GAP` に詰めた分だけ左へ寄せる。
- * 右手側かは、分割の間隔の中央より右にあるかで決める。キーの左端のxでも、キーの中心のxでも同じ結果になる。
+ * キーが右手側か。距離の計算が使う左右の判定（`geometry.ts`の`fingerCandidates`）と同じく、キーの列で決める。
+ * `buildGeometry`が左右の手の間の間隔をxへ足すのもこの判定なので、図でその間隔を詰める側と、足された側が必ず一致する。
+ * 段ごとのずれが左右の手の間隔の半分より大きい物理配列でも、左手のキーを右手側に描かない。
+ */
+export function isRightSideKey(key: Pick<Key, 'col'>, split: GeometrySplit | undefined): boolean {
+  return split !== undefined && key.col >= split.at;
+}
+
+/** 右手側のキーを左へ寄せる量 [u]。 */
+const splitShift = (split: GeometrySplit): number => Math.max(0, split.gap - DRAWN_SPLIT_GAP);
+
+/**
+ * キーの座標のxを、図に描くxに直す。分割する物理配列の右手側は、左右の手の間を `DRAWN_SPLIT_GAP` に詰めた分だけ左へ寄せる。
  * 距離の計算に使う座標は変えず、描く位置だけを変える。
  */
-export function drawnSplitX(x: number, split: GeometrySplit | undefined): number {
+export function drawnKeyX(key: Pick<Key, 'x' | 'col'>, split: GeometrySplit | undefined): number {
+  if (split === undefined || !isRightSideKey(key, split)) return key.x;
+  return key.x - splitShift(split);
+}
+
+/**
+ * どのキーの位置か分からない点（指の位置など）のxを、図に描くxに直す。
+ * 右手側かを列で決められないので、分割の間隔の中央より右にあるかで決める。
+ * キーの位置は`drawnKeyX`で直す。
+ */
+export function drawnPointX(x: number, split: GeometrySplit | undefined): number {
   if (split === undefined || x < split.at + split.gap / 2) return x;
-  return x - Math.max(0, split.gap - DRAWN_SPLIT_GAP);
+  return x - splitShift(split);
 }
 
 /** キーを図に描く横の範囲。単位は文字キー1個分の幅（u）。 */
@@ -50,7 +71,7 @@ export interface DrawnKeySpanOptions {
  * 図に描くキーの横の範囲を返す。
  * `key.x` は文字キー1個分を基準にした左端で、幅の広いキーは中心を保って左右へ広がる。
  * 段の端にある幅の広いキー（Shift・Tab・Backspaceなど）は、図を狭くするため、段の中で隣のキーの外側に詰めて1uで描く。
- * 分割する物理配列は、`split` を渡すと左右の手の間を詰めて描く（`drawnSplitX`）。
+ * 分割する物理配列は、`split` を渡すと左右の手の間を詰めて描く（`drawnKeyX`）。
  * 距離の計算に使う座標は変えず、描く範囲だけを変える。
  * 親指のキー、段の端でない位置の幅の広いキー、幅が1u以下のキーは実寸のまま描く。
  * 段に描くキーが1個しか無ければ、詰める隣のキーが無いので実寸のまま描く。
@@ -59,7 +80,7 @@ export function drawnKeySpans(keys: readonly Key[], options: DrawnKeySpanOptions
   const actual = new Map<string, DrawnKeySpan>();
   for (const key of keys) {
     const width = actualWidth(key);
-    actual.set(key.id, { left: drawnSplitX(key.x, options.split) + 0.5 - width / 2, width });
+    actual.set(key.id, { left: drawnKeyX(key, options.split) + 0.5 - width / 2, width });
   }
   const spans = new Map(actual);
 
@@ -73,7 +94,8 @@ export function drawnKeySpans(keys: readonly Key[], options: DrawnKeySpanOptions
 
   for (const row of rows.values()) {
     if (row.length < 2) continue;
-    const sorted = [...row].sort((a, b) => a.x - b.x);
+    // 並べるのは描く位置の順。分割する物理配列では、段ずれを足した座標の順と描く順が食い違いうる
+    const sorted = [...row].sort((a, b) => actual.get(a.id)!.left - actual.get(b.id)!.left);
     const first = sorted[0]!;
     const second = sorted[1]!;
     const last = sorted[sorted.length - 1]!;

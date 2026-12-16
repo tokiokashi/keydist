@@ -19,19 +19,23 @@ function currentKanjiDirectLayouts(): [string, Layout][] {
 /**
  * ペイン（個別画面・Workspace）が`resolveEngineInput`へ渡すカタログの組み立て。
  *
- * 配列とローマ字規則は、組み込みに資産の自作を足す。自作の指の割り当てとコンボの組は、渡された時だけ解決と条件の選択肢に使う。物理配列は組み込みだけ
- * （自作の物理配列は扱わない）。個人速度の保存値も持つ（再生の時間を決める抽出の入力になる）。
+ * 配列・ローマ字規則・物理配列は、組み込みに資産の自作を足す。自作の指の割り当てとコンボの組は、渡された時だけ解決と条件の選択肢に使う。
+ * 個人速度の保存値も持つ（再生の時間を決める抽出の入力になる）。
  * 手持ちが変わった時だけ作り直せるよう、呼び出し側は読む資産を依存にして`useMemo`で包む。
  */
 export function paneCatalog(
   assets: Pick<KeydistAssets, 'userLayouts' | 'userRomajiRules'> &
-    Partial<Pick<KeydistAssets, 'personalSpeed' | 'fingerAssignments' | 'comboSets' | 'keystrokeRecords'>>,
+    Partial<Pick<KeydistAssets, 'personalSpeed' | 'userShapes' | 'fingerAssignments' | 'comboSets' | 'keystrokeRecords'>>,
 ): PaneCatalog {
   const user = buildUserCatalog(assets.userLayouts, assets.userRomajiRules);
   return {
     setupCatalog: {
       layouts: new Map([...LAYOUT_BY_ID, ...currentKanjiDirectLayouts(), ...user.layouts]),
-      shapes: BUILTIN_SHAPES,
+      // 自作の物理配列は組み込みの後ろに並べる（選択欄の「自作」の見出しの順と同じ。`shape-groups.ts`）
+      shapes:
+        assets.userShapes === undefined || assets.userShapes.length === 0
+          ? BUILTIN_SHAPES
+          : new Map([...BUILTIN_SHAPES, ...assets.userShapes.map((shape) => [shape.id, shape] as const)]),
       romajiRules: new Map(user.romajiRules.map((rule) => [rule.id, rule] as const)),
       ...(assets.fingerAssignments === undefined
         ? {}
