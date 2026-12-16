@@ -7,6 +7,7 @@ import { textComparisonDefinition } from '#analyzers/text-comparison/extract.ts'
 import { comparisonDefinition } from '#analyzers/comparison/extract.ts';
 import { fingerDistanceDefinition } from '#analyzers/finger-distance/extract.ts';
 import { handRhythmDefinition } from '#analyzers/hand-rhythm/extract.ts';
+import { structureDefinition } from '#analyzers/structure/extract.ts';
 import { fingerMatrixDefinition } from '#analyzers/finger-matrix/extract.ts';
 import { heatmapDefinition } from '#analyzers/heatmap/extract.ts';
 import { heatmapLayersDefinition } from '#analyzers/heatmap-layers/extract.ts';
@@ -30,6 +31,7 @@ const DEFINITIONS = [
   fingerDistanceDefinition,
   fingerMatrixDefinition,
   handRhythmDefinition,
+  structureDefinition,
   heatmapDefinition,
   heatmapLayersDefinition,
   keymapDefinition,

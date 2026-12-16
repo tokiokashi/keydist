@@ -52,8 +52,16 @@ test('テキスト別の比較の図', async ({ page }) => {
   });
   await page.goto('/analyzer/text-comparison');
   const figure = page.locator('[data-react-feature="text-comparison"]');
-  // 本文の取得と読みの直しを待ってから計算するので、待ちの上限を長く取る
+  // 本文の取得と読みへの変換を待ってから計算するので、待ちの上限を長く取る
   await expect(figure.locator('[data-text-comparison-series]')).toHaveCount(2, { timeout: 120_000 });
   await waitForFixedFont(page);
   await expect(figure.locator('.text-comparison-svg')).toHaveScreenshot('text-comparison.png');
+});
+
+test('打鍵の構造の図', async ({ page }) => {
+  // 混在の内訳が0にならず、遷移の向きの5色のうち4色が出る配列で撮る
+  await openAnalyzer(page, '/analyzer/structure', 'structure', 'naginata-v18');
+  const feature = page.locator('[data-react-feature="structure"]');
+  await expect(feature.locator('[data-structure-figure="elements"]')).toHaveScreenshot('structure-elements.png');
+  await expect(feature.locator('[data-structure-figure="transitions"]')).toHaveScreenshot('structure-transitions.png');
 });
