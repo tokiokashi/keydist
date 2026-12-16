@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { googleImeRomajiTable } from '#input/layouts/google-ime-romaji-table.ts';
 import type { PhysicalKeyboardStandard } from '#input/shapes/geometry.ts';
 import { InfoButton } from '#ui/primitives/info-button.tsx';
-import type { FaceLayoutKindFieldsContext } from '../face-layout/FaceLayoutForm.tsx';
+import { DEFAULT_FILE_NAME, type FaceLayoutKindFieldsContext } from '../face-layout/FaceLayoutForm.tsx';
 import { ProblemList } from '../face-layout/FacePanel.tsx';
 
 /** 句読点と記号のキーの規則を、Google日本語入力が設定の文字に置き換える規則の説明。 */
 const PUNCTUATION_RULE =
-  'Google日本語入力は、「,」「.」「/」「[」「]」のキーの規則のうち、出力が順に「、」「。」「・」「「」「」」のものを、句読点と記号の設定の文字を出す規則に置き換えます。設定が「、。」と「「」・」でない時は、書き出した文字と違う文字が出ます。';
+  'Google日本語入力は、「,」「.」「/」「[」「]」の文字を送るキーについて、テーブルに規則が無い時と、規則の出力が順に「、」「。」「・」「「」「」」の時に、句読点と記号の設定の文字を出します。設定が「、。」と「「」・」でない時は、書き出した文字と違う文字が出ます。';
 
 export interface GoogleImeTableSectionProps extends FaceLayoutKindFieldsContext {
   readonly onDownload: (filename: string, text: string) => void;
@@ -16,18 +16,20 @@ export interface GoogleImeTableSectionProps extends FaceLayoutKindFieldsContext 
 /** かなの種類の配列を、Google日本語入力のローマ字テーブルとして書き出す欄。 */
 export function GoogleImeTableSection({ draft, check, onDownload }: GoogleImeTableSectionProps) {
   const [standard, setStandard] = useState<PhysicalKeyboardStandard>('ansi');
-  const [copyResult, setCopyResult] = useState<'copied' | 'failed' | undefined>(undefined);
+  // コピーの結果は、コピーした時のテーブルと今のテーブルが同じ間だけ出す
+  const [copied, setCopied] = useState<{ readonly text: string; readonly ok: boolean } | undefined>(undefined);
   const content = check.content;
   const result = useMemo(() => (content?.kind === 'kana' ? googleImeRomajiTable(content, standard) : undefined), [content, standard]);
   const text = result?.ok === true ? result.text : undefined;
+  const copyResult = copied !== undefined && copied.text === text ? (copied.ok ? 'copied' : 'failed') : undefined;
 
   const copy = async () => {
     if (text === undefined) return;
     try {
       await navigator.clipboard.writeText(text);
-      setCopyResult('copied');
+      setCopied({ text, ok: true });
     } catch {
-      setCopyResult('failed');
+      setCopied({ text, ok: false });
     }
   };
 
@@ -36,14 +38,7 @@ export function GoogleImeTableSection({ draft, check, onDownload }: GoogleImeTab
       <summary>Google日本語入力のローマ字テーブルの書き出し</summary>
       <label className="face-layout-inline kana-layout-table-standard">
         キーボードの規格
-        <select
-          value={standard}
-          data-google-ime-standard
-          onChange={(event) => {
-            setStandard(event.currentTarget.value as PhysicalKeyboardStandard);
-            setCopyResult(undefined);
-          }}
-        >
+        <select value={standard} data-google-ime-standard onChange={(event) => setStandard(event.currentTarget.value as PhysicalKeyboardStandard)}>
           <option value="ansi">ANSI（US）</option>
           <option value="jis">JIS</option>
         </select>
@@ -81,7 +76,7 @@ export function GoogleImeTableSection({ draft, check, onDownload }: GoogleImeTab
           type="button"
           data-google-ime-download
           disabled={text === undefined}
-          onClick={() => text !== undefined && onDownload(`${draft.name.trim() || 'かな配列'}.txt`, text)}
+          onClick={() => text !== undefined && onDownload(`${draft.name.trim() || DEFAULT_FILE_NAME.kana}.txt`, text)}
         >
           ファイルに保存する
         </button>

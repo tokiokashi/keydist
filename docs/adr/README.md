@@ -79,3 +79,4 @@
 | [0037](0037-keep-held-shift-without-breaks.md) | 薙刀式私家版は、シフトを押し続ける時、押しているシフトのキーで打てる入力をそのキーで打つ。打鍵の区切りは持たない | 採用 |
 | [0038](0038-right-hand-action-share-counts-each-hand.md) | 右手アクション率は、両手のアクションを左右に1回ずつ数え、手の集合はHand Rhythmのものを使う | 採用 |
 | [0039](0039-right-key-share-skips-chorded-thumbs.md) | 右手キー率は、親指以外のキーと同時に押した親指の押下を数えない | 採用 |
+| [0042](0042-google-ime-table-uses-key-sequences.md) | Google日本語入力のローマ字テーブルへの書き出しは、キーが送る文字の並びを規則の入力にする | 採用 |

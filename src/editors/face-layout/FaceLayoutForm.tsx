@@ -33,7 +33,7 @@ export interface FaceLayoutFormProps {
 }
 
 /** 書き出すファイルの名前が空の時の既定。 */
-const DEFAULT_FILE_NAME = { kana: 'かな配列', alpha: 'ローマ字配列' } as const;
+export const DEFAULT_FILE_NAME = { kana: 'かな配列', alpha: 'ローマ字配列' } as const;
 
 /**
  * 面で定義する配列の編集欄。名前・面・ホームキー・JSONの貼り付けと書き出しは、かなの種類と英字の種類で共通で、

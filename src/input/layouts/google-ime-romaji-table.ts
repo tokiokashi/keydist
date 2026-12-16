@@ -1,5 +1,5 @@
 import type { PhysicalKeyboardStandard } from '../shapes/geometry.ts';
-import { physicalKeyDisplayLabel } from '../shapes/key-labels.ts';
+import { physicalKeyDisplayLabel, physicalKeyEngraving } from '../shapes/key-labels.ts';
 import { DAKUTEN, DAKUTEN_MARK, HANDAKUTEN, HANDAKUTEN_MARK } from './kana-composition.ts';
 import { faceLabel, type FaceLayoutProblem, type KanaFaceBody, type UserFace } from './face-layout.ts';
 
@@ -15,6 +15,7 @@ import { faceLabel, type FaceLayoutProblem, type KanaFaceBody, type UserFace } f
  *
  * 濁点・半濁点の合成は、元のかなの打鍵の並びに濁点・半濁点の打鍵の並びを続けた規則にする。
  * 書き出せない面が1つでもある配列は書き出さず、その面を誤りとして返す。
+ * 同じ文字の並びに2つの出力が付く配列と、続けて打つと前の規則の出力が消える並びを持つ配列も書き出さない。
  */
 
 /** 書き出した規則1つ。`input` はキーが送る文字の並び。 */
@@ -27,24 +28,23 @@ export type GoogleImeRomajiTableResult =
   | { readonly ok: true; readonly rules: readonly GoogleImeRomajiRule[]; readonly text: string }
   | { readonly ok: false; readonly problems: readonly FaceLayoutProblem[] };
 
-/** キーの規格ごとに、QWERTY刻印の位置のキーが送る文字のうち、刻印と違うもの。 */
-const JIS_CHARACTER_OF: Readonly<Record<string, string>> = {
-  '=': '^',
-  '[': '@',
-  ']': '[',
-  "'": ':',
-  // JISのホーム段の右端（ANSIに無い位置）
-  r2c11: ']',
-};
+/**
+ * JISのキーのうち、刻印はASCIIの1文字でも、Google日本語入力がテーブルで受け取る文字を確かめていないキー。
+ * 「ろ」のキーの刻印は「\\」で、このキーで受け取る文字はMozcのソースからは決まらない。
+ */
+const UNVERIFIED_JIS_KEYS: ReadonlySet<string> = new Set(['r3c10']);
 
-const ANSI_EXTRA_CHARACTER_OF: Readonly<Record<string, string>> = { backquote: '`' };
+/** ASCIIの印字できる1文字か。 */
+const isPrintableAscii = (text: string): boolean => /^[!-~]$/.test(text);
 
-const QWERTY_CHARACTERS = new Set("1234567890-=qwertyuiop[]asdfghjkl;'zxcvbnm,./");
-
-/** キーが送る文字。文字を送らないキーと、規格に無いキーは `undefined`。 */
-export function googleImeKeyCharacter(key: string, standard: PhysicalKeyboardStandard): string | undefined {
-  if (standard === 'jis') return JIS_CHARACTER_OF[key] ?? (QWERTY_CHARACTERS.has(key) ? key : undefined);
-  return ANSI_EXTRA_CHARACTER_OF[key] ?? (QWERTY_CHARACTERS.has(key) ? key : undefined);
+/**
+ * キーが送る文字。刻印がASCIIの1文字のキーは刻印の文字を送る。
+ * 文字を送らないキー（親指・Shift・Tab・Caps Lock・JISの半角/全角）と、送る文字を確かめていないキーは `undefined`。
+ */
+function keyCharacter(key: string, standard: PhysicalKeyboardStandard): string | undefined {
+  if (standard === 'jis' && UNVERIFIED_JIS_KEYS.has(key)) return undefined;
+  const engraving = physicalKeyEngraving(key, standard);
+  return isPrintableAscii(engraving) ? engraving : undefined;
 }
 
 const keyNames = (keys: readonly string[], standard: PhysicalKeyboardStandard): string =>
@@ -69,7 +69,7 @@ function strokesOfFace(face: UserFace, index: number, standard: PhysicalKeyboard
     } else if (face.triggerPersistence !== 'single') {
       problems.push({ path, message: `${label}は切り替えのキーを押し続けて使う面です。押し続けていることはこの形式で表せません` });
     } else {
-      const character = googleImeKeyCharacter(face.trigger[0], standard);
+      const character = keyCharacter(face.trigger[0], standard);
       if (character === undefined) {
         problems.push({
           path,
@@ -80,14 +80,18 @@ function strokesOfFace(face: UserFace, index: number, standard: PhysicalKeyboard
       }
     }
   }
-  const silentKeys = Object.keys(face.outputs).filter((key) => googleImeKeyCharacter(key, standard) === undefined);
+  const silentKeys = Object.keys(face.outputs).filter((key) => keyCharacter(key, standard) === undefined);
   if (silentKeys.length > 0) {
     problems.push({ path, message: `${label}の${keyNames(silentKeys, standard)}のキーは、文字を送らないキーです。この形式で表せません` });
+  }
+  const brokenOutputs = Object.values(face.outputs).filter((output) => /[\t\r\n]/.test(output));
+  if (brokenOutputs.length > 0) {
+    problems.push({ path, message: `${label}に、タブか改行を含む出力があります。この形式の出力には書けません` });
   }
   if (problems.length > before) return undefined;
 
   return Object.entries(face.outputs).map(([key, output]) => {
-    const character = googleImeKeyCharacter(key, standard) as string;
+    const character = keyCharacter(key, standard) as string;
     if (face.trigger.length === 0) return { input: character, output };
     return { input: face.mode === 'prefix' ? triggerCharacter + character : character + triggerCharacter, output };
   });
@@ -103,6 +107,30 @@ function composedStrokes(strokes: readonly Stroke[], table: Readonly<Record<stri
 }
 
 const displayInput = (input: string): string => `「${input}」`;
+
+/**
+ * 続けて打つと前の規則の出力が消える並びの誤り。
+ * Mozcは、規則の入力の先頭とだけ一致して規則を持たない並びまで読み進めると、それより短い規則へ戻らない。
+ * そのため、規則Rの後に1文字cを打ってR+cがその並びになると、Rの出力が出ずに打った文字が残る。
+ * 3打以上の規則（切り替えのキーの面にある濁点・半濁点の合成など）で起きる。
+ */
+function swallowedRuleProblems(rules: readonly GoogleImeRomajiRule[]): FaceLayoutProblem[] {
+  const inputs = new Set(rules.map((rule) => rule.input));
+  const continuations = new Set(
+    rules.flatMap((rule) => {
+      const characters = [...rule.input];
+      return characters.slice(2).map((_, end) => characters.slice(0, end + 2).join(''));
+    }),
+  );
+  return rules.flatMap((rule) =>
+    [...continuations]
+      .filter((text) => !inputs.has(text) && text.startsWith(rule.input) && [...text].length === [...rule.input].length + 1)
+      .map((text) => ({
+        path: 'faces',
+        message: `${displayInput(rule.input)}で打つ「${rule.output}」は、続けて${displayInput(text.slice(rule.input.length))}を打つと出ません。この形式では表せない打ち方です`,
+      })),
+  );
+}
 
 /**
  * かなの種類の面の形の配列を、Google日本語入力のローマ字テーブルにする。
@@ -133,6 +161,7 @@ export function googleImeRomajiTable(body: KanaFaceBody, standard: PhysicalKeybo
       });
     }
   }
+  problems.push(...swallowedRuleProblems(rules));
   if (problems.length > 0) return { ok: false, problems };
   return { ok: true, rules, text: rules.map((rule) => `${rule.input}\t${rule.output}\n`).join('') };
 }

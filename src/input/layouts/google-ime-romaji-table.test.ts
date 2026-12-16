@@ -162,23 +162,26 @@ describe('Google日本語入力のローマ字テーブルの書き出し', () =
     };
     const result = googleImeRomajiTable(body, 'jis');
     assert.ok(result.ok);
-    assert.deepEqual(result.rules, [
-      { input: '^', output: 'あ' },
-      { input: '@', output: 'い' },
-      { input: '[', output: 'う' },
-      { input: ':', output: 'え' },
-      { input: ']', output: 'お' },
-      { input: 'q', output: 'か' },
-      { input: '@q', output: 'き' },
-    ]);
+    assert.deepEqual(
+      new Map(result.rules.map((rule) => [rule.input, rule.output])),
+      new Map([
+        ['^', 'あ'],
+        ['@', 'い'],
+        ['[', 'う'],
+        [':', 'え'],
+        [']', 'お'],
+        ['q', 'か'],
+        ['@q', 'き'],
+      ]),
+    );
   });
 
   it('濁点・半濁点の合成は、元のかなの打鍵の後に記号の打鍵を続けた並びで打てる', () => {
     const body: KanaFaceBody = {
       kind: 'kana',
       faces: [
-        { trigger: [], inputRole: 'layer', outputs: { q: 'か', w: 'は', e: '゛' } },
-        { trigger: ['d'], mode: 'prefix', triggerPersistence: 'single', inputRole: 'layer', outputs: { e: '゜' } },
+        { trigger: [], inputRole: 'layer', outputs: { q: 'か', w: 'は', e: '゛', r: '゜' } },
+        { trigger: ['d'], mode: 'prefix', triggerPersistence: 'single', inputRole: 'layer', outputs: { q: 'ふ' } },
       ],
       composition: { dakuten: true, handakuten: true },
     };
@@ -187,8 +190,23 @@ describe('Google日本語入力のローマ字テーブルの書き出し', () =
     const typist = new Typist(parseTable(result.text));
     assert.equal(typist.type('qe'), 'が');
     assert.equal(typist.type('we'), 'ば');
-    assert.equal(typist.type('wde'), 'ぱ');
+    assert.equal(typist.type('wr'), 'ぱ');
+    assert.equal(typist.type('dqr'), 'ぷ');
     assert.equal(typist.type('qw'), 'かは');
+  });
+
+  it('続けて打つと前のかなが消える配列は書き出さない', () => {
+    // 半濁点が前置の面にあると、「は」の後に切り替えのキーを打った時点で「は」が出なくなる
+    const body: KanaFaceBody = {
+      kind: 'kana',
+      faces: [
+        { trigger: [], inputRole: 'layer', outputs: { q: 'か', w: 'は' } },
+        { trigger: ['d'], mode: 'prefix', triggerPersistence: 'single', inputRole: 'layer', outputs: { e: '゜' } },
+      ],
+      composition: { dakuten: false, handakuten: true },
+    };
+    const result = googleImeRomajiTable(body, 'ansi');
+    assert.equal(result.ok, false);
   });
 
   it('この形式で表せない面を持つ配列は書き出さない', () => {
