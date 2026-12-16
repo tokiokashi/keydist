@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { distanceRows, faceRows, keyName, keyPatternGroups, originRows, rankedCounts, roleSetLabel, shareText } from '#analyzers/key-detail-view.ts';
+import { distanceRows, faceRows, keyName, keyPatternGroups, originRows, rankedCounts, roleSetLabel, sameFingerPairRows, shareText } from '#analyzers/key-detail-view.ts';
 import type { Layout } from '#input/layouts/types.ts';
 import type { Geometry } from '#input/shapes/geometry.ts';
 import { keyboardStandardForGeometryId } from '#input/shapes/key-labels.ts';
@@ -80,7 +80,7 @@ function CountTable({
 function DetailTables({ detail, standard }: { readonly detail: KeyDetail; readonly standard: ReturnType<typeof keyboardStandardForGeometryId> }) {
   const { presses } = detail;
   const previous = rankedCounts(detail.previousChars);
-  const partners = rankedCounts(detail.sameFingerPartners);
+  const pairs = sameFingerPairRows(detail.sameFingerPairs);
   return (
     <>
       <Section title="押し方">
@@ -103,13 +103,13 @@ function DetailTables({ detail, standard }: { readonly detail: KeyDetail; readon
           ]}
         />
       </Section>
-      <Section title="同指連続の相手">
-        {partners.length === 0 ? (
+      <Section title="同指連続の連接">
+        {pairs.length === 0 ? (
           <p className="key-detail-empty">同指連続はありません。</p>
         ) : (
           <CountTable
-            head={['相手の文字', '打数', '割合']}
-            rows={partners.map(([char, count]) => ({ key: char, cells: [char, count, shareText(count, presses)] }))}
+            head={['連接', '打数', '割合']}
+            rows={pairs.map((row) => ({ key: row.id, cells: [row.label, row.count, shareText(row.count, presses)] }))}
           />
         )}
       </Section>
