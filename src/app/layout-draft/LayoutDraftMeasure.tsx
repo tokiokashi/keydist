@@ -146,7 +146,7 @@ export function LayoutDraftMeasure({ env, request }: LayoutDraftMeasureProps) {
       ))}
       {evaluation.state.kind === 'bodyFailed' ? (
         <p className="face-layout-error" role="alert" data-layout-draft-measure-reading="bodyFailed">
-          テキストの本文を読み込めなかったため、数値を表示していません
+          テキストの本文を読み込めませんでした。テキストを開いて、もう一度読み込んでください
         </p>
       ) : !active ? (
         <p className="layout-draft-measure-busy" aria-busy="true" data-layout-draft-measure-reading="loading">
