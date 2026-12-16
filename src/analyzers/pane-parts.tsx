@@ -5,6 +5,7 @@ import type { Layout } from '#input/layouts/types.ts';
 import type { KeyDetails } from '#interpretation/key-detail.ts';
 import type { TraceSummary } from '#trace/generate.ts';
 import type { NgramTableAsset } from '#interpretation/ngram-table-asset.ts';
+import type { BuiltinText } from '#input/text/builtin.ts';
 import type { PaneHelp } from './pane-help.tsx';
 import type { TargetMark } from '#ui/theme/target-marks.ts';
 import type { SetAnalyzerDefinition, SingleAnalyzerDefinition } from './contract.ts';
@@ -371,6 +372,12 @@ export interface SetAnalyzerPaneParts<Options, Extracted, RowContext>
    * 解析設定が選ぶ次数の表を入力へ載せる。選べる次数は`useNgramTableChoices`で入力部品へ渡す。
    */
   readonly ngramTable?: NgramTableDeclaration<Options>;
+  /**
+   * 評価に渡すテキストの代わりに測る、組み込みのテキストの組（並びは図と表の列の並び）。持つAnalyzerだけが宣言する。
+   * 宣言すると、ホストが本文を取得して読みに直し（利用者の読みの直しを当てる）、`ExtractionAssets.textSet`に載せる。
+   * 対象は日本語の最小のテキストで解決し、文脈バーのテキストは読まない。組の用意が済むまで依頼を出さない。
+   */
+  readonly textSet?: readonly BuiltinText[];
   /**
    * 解析設定が選んでいる打鍵の記録の`id`（選んでいなければ空）。持つAnalyzerだけが宣言する。
    * 宣言すると、ホストが手元の記録から選んだ記録を引いて入力へ載せ、選べる記録の一覧を本体へ`keystrokeRecords`で渡す。

@@ -29,7 +29,7 @@ import { PaneFrame } from '../PaneFrame.tsx';
 import { copyFigureImage } from '../figure-image.ts';
 import { resolvePaneHelp } from '#analyzers/pane-help.tsx';
 import { TextLanguageProvider } from '#analyzers/text-language-context.tsx';
-import { resolvePaneInput } from '../resolve-pane-input.ts';
+import { MINIMAL_PANE_TEXT, resolvePaneInput } from '../resolve-pane-input.ts';
 import { setPaneConditionScope } from '../changed-condition.ts';
 import { targetNameSource } from '../target-name-source.ts';
 import { setupNumbersOf } from '../target-choices.ts';
@@ -41,7 +41,8 @@ import { useSetTargetSelection } from '../use-set-target-selection.ts';
 import { comboSetProvenanceOfTargets, isWaitingForReading, readingProvenance, segmentationBasisOf } from '../reading-evaluation.ts';
 import { useSegmentation } from '../segmentation.ts';
 import type { PaneChrome, PaneEnvironment } from './pane-environment.ts';
-import { NGRAM_TABLE_PANE_TEXT, useNgramTable, useUserNgramTable, userTableRequestOf } from '../ngram-table.ts';
+import { useNgramTable, useUserNgramTable, userTableRequestOf } from '../ngram-table.ts';
+import { useTextSet } from '../text-set.ts';
 import { NgramTableChoicesProvider } from '#analyzers/ngram-table-context.tsx';
 import type { CurrentAnalysisExtracted, CurrentAnalysisState } from '#analyzers/current-analysis.ts';
 import type { ExtractionRequestState } from '#engine/engine-requests.ts';
@@ -83,12 +84,26 @@ export function SetAnalyzerPane<Options, Extracted, RowContext>({
   linkNotices,
 }: SetAnalyzerPaneProps<Options, Extracted, RowContext>) {
   const { setups, overrides, catalog, cache, dispatch, assetsReady } = env;
+  // 画面に入るまで計算を始めないペイン（Workspaceで、Analyzerが求めた時）。入った後に出た依頼は止めない
+  const waitsForScreen = chrome.computeOnlyWhenOnScreen === true;
+  const { ref: frameRef, onScreen } = usePaneOnScreen<HTMLElement>(waitsForScreen);
+  const shown = onScreen && chrome.coveredByMaximizedPane !== true;
+  // 一度画面に入ったら、出た後も用意を続けて結果を残す
+  const [everShown, setEverShown] = useState(shown);
+  if (shown && !everShown) setEverShown(true);
   // 表を入力にする解析は、対象の解決に評価に渡すテキストを使わない。最小のテキストで解決し、漢字の読みも待たない。
   // 表の元が選んだテキストの時だけ、そのテキストを表を作る入力にする（対象の解決は変えない）
   const usesTable = analyzer.ngramTable !== undefined;
   const fromText = usesTable && analyzer.ngramTable?.usesText(options) === true;
-  const resolvedText = usesTable ? NGRAM_TABLE_PANE_TEXT : env.resolvedText;
-  const readingState = usesTable ? (fromText ? env.reading : undefined) : env.reading;
+  // テキストの組を測る解析も、評価に渡すテキストを読まない。組は器が本文を取得して読みに直し、用意が済むまで依頼を出さない
+  const usesTextSet = analyzer.textSet !== undefined;
+  const textSetState = useTextSet(everShown ? analyzer.textSet : undefined, env.textSet);
+  const textSetEntries = textSetState.status === 'ready' ? textSetState.entries : undefined;
+  const textSetLoading = usesTextSet && textSetEntries === undefined;
+  const textSetPreparing =
+    textSetState.status === 'loading' ? (textSetState.stage === 'body' ? 'テキストの本文を読み込み中…' : 'テキストを読みに直しています…') : undefined;
+  const resolvedText = usesTable || usesTextSet ? MINIMAL_PANE_TEXT : env.resolvedText;
+  const readingState = usesTable ? (fromText ? env.reading : undefined) : usesTextSet ? undefined : env.reading;
   // 辞書を読み込めなかったテキストは、読みに直せなかった漢字で走りを切って表を作る。読めなかった旨は条件の要約に出す。
   // ペインの知らせ（漢字を打てない文字に数える）は、この解析の数え方と違うので出さない
   const paneReadingState = fromText && readingState?.kind === 'failed' ? ({ kind: 'none' } as const) : readingState;
@@ -157,8 +172,9 @@ export function SetAnalyzerPane<Options, Extracted, RowContext>({
     () => [
       ...readingProvenance(fromText ? env.resolvedText.reading : resolvedText.reading),
       ...(analyzer.ngramTable?.provenance(tableAsset, options) ?? []),
+      ...(textSetState.status === 'ready' ? textSetState.provenance : []),
     ],
-    [fromText, env.resolvedText.reading, resolvedText.reading, analyzer, tableAsset, options],
+    [fromText, env.resolvedText.reading, resolvedText.reading, analyzer, tableAsset, options, textSetState],
   );
   const setupsById = useMemo(() => new Map(setups.map((setup) => [setup.id, setup] as const)), [setups]);
   const { choiceGroups, targets, colorByKey, markByKey } = useSetTargetSelection(selection, colorSlots, setups, catalog);
@@ -180,10 +196,20 @@ export function SetAnalyzerPane<Options, Extracted, RowContext>({
       targets.map(
         (target): EngineSetMemberInput => ({
           target,
-          resolution: resolvePaneInput(target, setupsById, catalog, overrides, resolvedText, segmentationInput, selectedRecord, tableAsset),
+          resolution: resolvePaneInput(
+            target,
+            setupsById,
+            catalog,
+            overrides,
+            resolvedText,
+            segmentationInput,
+            selectedRecord,
+            tableAsset,
+            textSetEntries,
+          ),
         }),
       ),
-    [targets, setupsById, catalog, overrides, resolvedText, segmentationInput, selectedRecord, tableAsset],
+    [targets, setupsById, catalog, overrides, resolvedText, segmentationInput, selectedRecord, tableAsset, textSetEntries],
   );
   const membersByTarget = useMemo(() => new Map(members.map((m) => [m.target, m] as const)), [members]);
 
@@ -305,11 +331,13 @@ export function SetAnalyzerPane<Options, Extracted, RowContext>({
     return choices.sort((a, b) => (a.recordedAt < b.recordedAt ? 1 : a.recordedAt > b.recordedAt ? -1 : 0));
   }, [analyzer, members, catalog.keystrokeRecords, namedByKey]);
 
-  // 画面に入るまで計算を始めないペイン（Workspaceで、Analyzerが求めた時）。入った後に出た依頼は止めない
-  const waitsForScreen = chrome.computeOnlyWhenOnScreen === true;
-  const { ref: frameRef, onScreen } = usePaneOnScreen<HTMLElement>(waitsForScreen);
-  const shown = onScreen && chrome.coveredByMaximizedPane !== true;
-  const pane = useAnalyzerSetPane(cache, analyzer.definition, options, members, !readingLoading && !segmentationLoading && !tableLoading && shown);
+  const pane = useAnalyzerSetPane(
+    cache,
+    analyzer.definition,
+    options,
+    members,
+    !readingLoading && !segmentationLoading && !tableLoading && !textSetLoading && shown,
+  );
   // 表の元が選んだテキストの時は、同じテキストを今の解析で測って並べる。対象は評価に渡すテキストで解決し直す（表による解析の対象の解決は変えない）。
   // 辞書の読み込み中は、表による解析と同じく依頼を出さない
   // 表が使える間（値を出せる表がある間）だけ依頼する。表による解析の行が無い表に、今の解析の行だけを出さない
@@ -427,6 +455,7 @@ export function SetAnalyzerPane<Options, Extracted, RowContext>({
           conditionTargetDiffs={conditionSummary.diffs}
           conditionProvenance={provenanceItems}
           reading={paneReadingState}
+          preparing={textSetPreparing}
           engineState={extraction}
           frameRef={frameRef}
           waitingForScreen={waitsForScreen && !shown && extraction.status === 'idle'}

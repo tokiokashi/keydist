@@ -106,6 +106,11 @@ export interface PaneFrameProps {
    * `failed` の間は本体を出したまま、漢字を読みに直していないことを伝える。
    */
   readonly reading?: PaneReadingState | undefined;
+  /**
+   * 計算の入力を器が用意している間の文（テキストの組の本文を取得中、など）。ある間は本体を出さず、この文だけを出す。
+   * 用意が済むまで計算を依頼しないので、途中の値は出ない。
+   */
+  readonly preparing?: string | undefined;
   /** 複数の対象を持つペインの、対象ごとの差（`conditionRows`は共通の条件）。 */
   readonly conditionTargetDiffs?: readonly ConditionTargetDiff[] | undefined;
   /** 抽出の依頼の現在の状態。値そのもの（`value`）は本体側で使うので、ここでは見ない。 */
@@ -194,6 +199,7 @@ export function PaneFrame({
   conditionTargetDiffs,
   conditionProvenance,
   reading,
+  preparing,
   engineState,
   frameRef,
   waitingForScreen = false,
@@ -218,7 +224,7 @@ export function PaneFrame({
       ? describeEngineRequestError(engineState.error)
       : undefined;
   const statusLabel =
-    emptyContent === undefined && assetsReady && !bodyShowsBusy && !readingLoading && layoutLoadingMessage === undefined
+    emptyContent === undefined && assetsReady && !bodyShowsBusy && !readingLoading && preparing === undefined && layoutLoadingMessage === undefined
       ? paneStatusLabel(engineState.status)
       : '';
   const errorMessage =
@@ -420,6 +426,10 @@ export function PaneFrame({
       ) : readingLoading ? (
         <p className="pane-busy" aria-busy="true" data-pane-busy="true" data-pane-reading="loading">
           読みの辞書を読み込み中…
+        </p>
+      ) : preparing !== undefined ? (
+        <p className="pane-busy" aria-busy="true" data-pane-busy="true" data-pane-preparing="true">
+          {preparing}
         </p>
       ) : children === undefined && waitingForScreen ? (
         <p className="pane-busy" data-pane-waiting="true">
