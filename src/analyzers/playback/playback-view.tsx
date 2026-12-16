@@ -451,7 +451,7 @@ function PlaybackBodyInner({
 
 /**
  * 打鍵再生の本体。個別画面で配列を並べている間は、並べた配列のセルへ再生・一時停止・停止を伝える所をここで置く
- * （Workspaceは器が置いた所を使う）。並べる配列が無い間は何も置かず、今までどおり自分だけを動かす。
+ * （Workspaceは器が置いた所を使う）。並べる配列が無い間は何も置かず、自分だけを動かす。
  */
 export function PlaybackBody(props: SingleBodyProps<PlaybackExtracted, PlaybackOptions>) {
   const outer = usePlaybackBroadcastStore();
