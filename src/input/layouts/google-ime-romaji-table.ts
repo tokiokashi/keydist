@@ -73,7 +73,7 @@ function strokesOfFace(face: UserFace, index: number, standard: PhysicalKeyboard
       if (character === undefined) {
         problems.push({
           path,
-          message: `${label}の切り替えのキー${keyNames(face.trigger, standard)}は、文字を送らないキーです。この形式で表せません`,
+          message: `${label}の切り替えのキー${keyNames(face.trigger, standard)}は、テーブルに書く文字が決まらないキーです。この形式で表せません`,
         });
       } else {
         triggerCharacter = character;
@@ -82,7 +82,7 @@ function strokesOfFace(face: UserFace, index: number, standard: PhysicalKeyboard
   }
   const silentKeys = Object.keys(face.outputs).filter((key) => keyCharacter(key, standard) === undefined);
   if (silentKeys.length > 0) {
-    problems.push({ path, message: `${label}の${keyNames(silentKeys, standard)}のキーは、文字を送らないキーです。この形式で表せません` });
+    problems.push({ path, message: `${label}の${keyNames(silentKeys, standard)}のキーは、テーブルに書く文字が決まらないキーです。この形式で表せません` });
   }
   const brokenOutputs = Object.values(face.outputs).filter((output) => /[\t\r\n]/.test(output));
   if (brokenOutputs.length > 0) {

@@ -7,7 +7,7 @@ import { ProblemList } from '../face-layout/FacePanel.tsx';
 
 /** 句読点と記号のキーの規則を、Google日本語入力が設定の文字に置き換える規則の説明。 */
 const PUNCTUATION_RULE =
-  'Google日本語入力は、「,」「.」「/」「[」「]」の文字を送るキーについて、テーブルに規則が無い時と、規則の出力が順に「、」「。」「・」「「」「」」の時に、句読点と記号の設定の文字を出します。設定が「、。」と「「」・」でない時は、書き出した文字と違う文字が出ます。';
+  'Google日本語入力は、「,」「.」「/」「[」「]」の文字を送るキーについて、テーブルに規則が無い時と、規則の出力が順に読点・句点・中黒・開き鉤括弧・閉じ鉤括弧の時に、句読点と記号の設定の文字を出します。句読点の設定が読点と句点の組でない時と、記号の設定が鉤括弧と中黒の組でない時は、書き出した文字と違う文字が出ます。';
 
 export interface GoogleImeTableSectionProps extends FaceLayoutKindFieldsContext {
   readonly onDownload: (filename: string, text: string) => void;
@@ -46,7 +46,7 @@ export function GoogleImeTableSection({ draft, check, onDownload }: GoogleImeTab
       {result?.ok === false ? (
         <>
           <p className="face-layout-error" role="alert" data-google-ime-result="error">
-            この形式で表せない面があるため、書き出せません。
+            この形式で表せない打ち方があるため、書き出せません。
           </p>
           <ProblemList problems={result.problems} severity="error" />
         </>
