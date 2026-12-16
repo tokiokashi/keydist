@@ -131,7 +131,7 @@ export function LayoutDraftMeasure({ env, request }: LayoutDraftMeasureProps) {
         <span>テキスト: {text.name}</span>
         {shapeName === undefined ? null : <span>物理配列: {shapeName}</span>}
         {conditions === undefined ? null : <span>条件: {conditions}</span>}
-        <Link to="/analyzer/comparison">比較表を開く</Link>
+        <Link to="/analyzer/comparison">比較表</Link>
       </p>
       {evaluation.state.kind === 'failed' ? (
         <p className="face-layout-warning" role="status" data-layout-draft-measure-reading="failed">
@@ -140,7 +140,7 @@ export function LayoutDraftMeasure({ env, request }: LayoutDraftMeasureProps) {
       ) : null}
       {draft === undefined ? (
         <p className="face-layout-warning" role="status" data-layout-draft-measure-blocked>
-          保存できない入力があるため、編集中の数値を出していません
+          保存できない入力があるため、編集中の数値を表示していません
         </p>
       ) : null}
       {failures.map((message) => (
@@ -150,7 +150,7 @@ export function LayoutDraftMeasure({ env, request }: LayoutDraftMeasureProps) {
       ))}
       {evaluation.state.kind === 'bodyFailed' ? (
         <p className="face-layout-error" role="alert" data-layout-draft-measure-reading="bodyFailed">
-          テキストの本文を読み込めなかったため、数値を出していません
+          テキストの本文を読み込めなかったため、数値を表示していません
         </p>
       ) : !active ? (
         <p className="layout-draft-measure-busy" aria-busy="true" data-layout-draft-measure-reading="loading">
