@@ -40,6 +40,7 @@ function emptyAssets(): KeydistAssets {
   return {
     setupLibrary,
     fingerAssignments: [],
+    userShapes: [],
     comboSets: [],
     textLibrary: emptyTextLibrary(),
     standaloneTextSelection: initialTextSelection(),

@@ -52,7 +52,10 @@ export interface WorkspaceImportMerge {
 }
 
 /** 参照先の有無を調べる手持ち。 */
-export type WorkspaceReferenceHoldings = Pick<KeydistAssets, 'setupLibrary' | 'userLayouts' | 'fingerAssignments' | 'userRomajiRules' | 'textLibrary'>;
+export type WorkspaceReferenceHoldings = Pick<
+  KeydistAssets,
+  'setupLibrary' | 'userLayouts' | 'userShapes' | 'fingerAssignments' | 'userRomajiRules' | 'textLibrary'
+>;
 
 /**
  * 「中身が同じ」の判定に使う値。idと名前は比べない（idは突き合わせの鍵で、名前は数値に関わらない）。
@@ -96,7 +99,12 @@ export function missingWorkspaceReferences(workspace: Workspace, holdings: Works
   if (absent(conditions.romajiRuleId, (id) => Object.hasOwn(ROMAJI_RULES, id) || holdings.userRomajiRules.some((rule) => rule.id === id))) {
     missing.add('romaji-rule');
   }
-  if (absent(conditions.defaultShapeId, (id) => Object.values(PHYSICAL_SHAPES).some((shape) => shape.id === id))) {
+  if (
+    absent(
+      conditions.defaultShapeId,
+      (id) => Object.values(PHYSICAL_SHAPES).some((shape) => shape.id === id) || holdings.userShapes.some((shape) => shape.id === id),
+    )
+  ) {
     missing.add('shape');
   }
   const ref = workspace.text.ref;

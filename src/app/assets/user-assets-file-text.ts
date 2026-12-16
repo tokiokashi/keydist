@@ -18,6 +18,7 @@ export function userAssetsFileName(date: Date): string {
 const KIND_LABELS: Readonly<Record<UserAssetKind, string>> = {
   layout: '配列',
   'romaji-rule': 'ローマ字規則',
+  'physical-shape': '物理配列',
   'finger-assignment': '指の割り当て',
   'combo-set': 'コンボの組',
   setup: 'Setup',
@@ -39,6 +40,7 @@ export function exportedText(assets: UserAssetsFileHoldings): string {
   const counts = [
     ['layout', assets.userLayouts.length],
     ['romaji-rule', assets.userRomajiRules.length],
+    ['physical-shape', assets.userShapes.length],
     ['finger-assignment', assets.fingerAssignments.length],
     ['combo-set', assets.comboSets.length],
     ['setup', assets.setupLibrary.setups.length],

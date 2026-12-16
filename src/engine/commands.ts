@@ -1,6 +1,6 @@
 import type { Command } from '#input/commands/index.ts';
 import { readOverride, type CascadeLevel } from '#input/settings/index.ts';
-import { DEFAULT_FINGER_ASSIGNMENT, type FingerAssignment } from '#input/shapes/geometry.ts';
+import { DEFAULT_FINGER_ASSIGNMENT, type FingerAssignment, type PhysicalShape } from '#input/shapes/geometry.ts';
 import {
   createUserFingerAssignment,
   deleteUserFingerAssignment,
@@ -8,6 +8,7 @@ import {
   renameUserFingerAssignment,
   updateUserFingerAssignment,
 } from '#input/shapes/user-finger-assignments.ts';
+import { deleteUserShape, duplicateUserShape, renameUserShape, updateUserShape, type PhysicalShapeContent } from '#input/shapes/user-geometries.ts';
 import { createUserFaceLayout, updateUserFaceLayout } from '#input/layouts/face-layout-edit.ts';
 import type { FaceLayoutContent } from '#input/layouts/face-layout-file.ts';
 import { createUserLayout, updateUserLayout, type UserLayoutContent, type UserLayoutEditResult } from '#input/layouts/layout-edit.ts';
@@ -111,6 +112,13 @@ import {
 export interface KeydistAssets {
   readonly setupLibrary: SetupLibrary<SettingsValueMap>;
   readonly fingerAssignments: readonly FingerAssignment[];
+  /**
+   * 自作の物理配列の手持ち。`fingerAssignments`と同じ理由で独立したキーにする: カスケードの
+   * `defaultShapeId`はどのレベルにも置けるただの文字列値で、この手持ちを指しているとは限らず
+   * （組み込みのidのこともある）、物理配列を削除しても道連れで書き換える必要が無い
+   * （`resolveShapeForLayout`が解決のたびに検査し、無ければ診断付きで既定へ戻す）。
+   */
+  readonly userShapes: readonly PhysicalShape[];
   /**
    * ユーザーが自作したテキストの手持ち。`Setup`（配列 ×
    * 物理配列）と同じく、器（単体ページ / 将来のWorkspace）をまたいで共有する資産にする。
@@ -460,6 +468,45 @@ export function setFingerAssignmentContentCommand(
     ok: true,
     assignments: updateUserFingerAssignment(assignments, id, content),
   }));
+}
+
+type UserShapesComputation = { readonly ok: true; readonly shapes: readonly PhysicalShape[] } | { readonly ok: false; readonly reason: unknown };
+
+/** `userShapes`だけに触れるコマンドの共通の骨組み。`fingerAssignmentsCommand`と同じ形。 */
+function userShapesCommand(label: string, compute: (shapes: readonly PhysicalShape[]) => UserShapesComputation): Command<KeydistAssets> {
+  return (current) => {
+    const result = compute(current.userShapes);
+    if (!result.ok) return { kind: 'rejected', reason: result.reason };
+    if (result.shapes === current.userShapes) return { kind: 'no-op' };
+    return { kind: 'applied', label, changes: { userShapes: result.shapes } };
+  };
+}
+
+/**
+ * 自作の物理配列を、組み込みか自作の物理配列から複製して作る。複製元を渡さなければ何もしない。
+ * 自作の物理配列は複製でだけ作る（キーの数とキーのidを複製元から写すため。`input/shapes/user-geometries.ts`）。
+ */
+export function duplicateShapeCommand(source: PhysicalShape | undefined, generateId: () => string, name?: string): Command<KeydistAssets> {
+  return userShapesCommand('物理配列を複製する', (shapes) => ({ ok: true, shapes: duplicateUserShape(shapes, source, generateId, name) }));
+}
+
+/**
+ * 自作の物理配列を削除する。存在しないidの削除は何もしない。
+ * これを指すカスケードの`defaultShapeId`の上書きはここでは触らない
+ * （理由は`input/shapes/user-geometries.ts`の`deleteUserShape`コメント）。
+ */
+export function deleteShapeCommand(id: string): Command<KeydistAssets> {
+  return userShapesCommand('物理配列を削除する', (shapes) => ({ ok: true, shapes: deleteUserShape(shapes, id) }));
+}
+
+/** 自作の物理配列の名前を変更する。対象が存在しない、または既に同じ名前なら何もしない。 */
+export function renameShapeCommand(id: string, name: string): Command<KeydistAssets> {
+  return userShapesCommand('物理配列の名前を変更する', (shapes) => ({ ok: true, shapes: renameUserShape(shapes, id, name) }));
+}
+
+/** 自作の物理配列の中身（段ごとのずれ・列ごとのずれ・分割・親指のキーの位置）を書き換える。対象が無い、または中身が同じなら何もしない。 */
+export function setShapeContentCommand(id: string, content: PhysicalShapeContent): Command<KeydistAssets> {
+  return userShapesCommand('物理配列を編集する', (shapes) => ({ ok: true, shapes: updateUserShape(shapes, id, content) }));
 }
 
 /**

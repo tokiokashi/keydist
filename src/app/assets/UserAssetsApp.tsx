@@ -3,6 +3,7 @@ import {
   deleteComboSetCommand,
   deleteFingerAssignmentCommand,
   deleteSetupCommand,
+  deleteShapeCommand,
   resetCascadeItemCommand,
   deleteUserLayoutCommand,
   deleteUserRomajiRuleCommand,
@@ -60,6 +61,7 @@ export function UserAssetsApp() {
       onRedo={redo}
       onDeleteLayout={(id) => dispatch(deleteUserLayoutCommand(id))}
       onDeleteRomajiRule={(id) => dispatch(deleteUserRomajiRuleCommand(id))}
+      onDeleteShape={(id) => dispatch(deleteShapeCommand(id))}
       onDeleteFingerAssignment={(id) => dispatch(deleteFingerAssignmentCommand(id))}
       onDeleteComboSet={(id) => dispatch(deleteComboSetCommand(id))}
       onDeleteSetup={(id) => dispatch(deleteSetupCommand(id))}
@@ -80,7 +82,7 @@ export function UserAssetsApp() {
       overrideGroups={overrideGroups}
       onResetOverride={(group, itemId) => dispatch(resetCascadeItemCommand(group.level, itemId, group.workspaceId))}
       onImport={(file, stamp, policies) => {
-        const plan = importUserAssetsCommand(file.bundle, stamp, { userTexts: file.userTexts, extras: file.extras, policies });
+        const plan = importUserAssetsCommand(file, stamp, policies);
         dispatch(plan.command);
         return plan.entries();
       }}
