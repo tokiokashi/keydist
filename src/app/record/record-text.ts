@@ -40,7 +40,6 @@ export const DISCARD_LABEL = '破棄する';
 export const EXPORT_LABEL = '書き出す';
 export const IMPORT_LABEL = '読み込む';
 export const SAVED_NOTICE = '記録を保存しました';
-export const EMPTY_LIST_TEXT = '保存した記録はありません';
 export const IMPORT_TOO_LARGE_TEXT = 'ファイルが大きすぎて読み込めません';
 export const IMPORT_UNREADABLE_TEXT = 'ファイルを読めませんでした';
 export const COMPUTE_FAILED_TEXT = '記録の準備中にエラーが発生しました。条件を変えて試してください';

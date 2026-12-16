@@ -1,7 +1,7 @@
 import type { ControlTextKind } from '#interpretation/control-texts.ts';
 import { COMPARISON_COLUMN_FORMAT, comparisonColumnText } from '../comparison-column-text.ts';
 import { CONTROL_COLUMN_IDS, type ControlColumnId } from '../comparison-column-values.ts';
-import type { AnalyzerSettingsProps, SetAnalyzerPaneParts, SetBodyProps } from '../pane-parts.tsx';
+import type { SetAnalyzerPaneParts, SetBodyProps } from '../pane-parts.tsx';
 import { useTextLanguage } from '../text-language-context.tsx';
 import { CONTROL_KINDS, controlTextsDefinition, type ControlTextsExtracted, type ControlTextsOkRow } from './extract.ts';
 import { DEFAULT_CONTROL_TEXTS_OPTIONS, controlTextsOptions, type ControlTextsOptions } from './options.ts';
@@ -179,17 +179,11 @@ export function ControlTextsBody({ extracted, order, rowContext }: ControlTextsB
   );
 }
 
-/** 解析設定は無い。 */
-export function ControlTextsSettings(_props: AnalyzerSettingsProps<ControlTextsOptions>) {
-  return <p className="control-texts-notice">このAnalyzerに解析設定はありません。</p>;
-}
-
 /** ペインに渡すもの（`analyzers/pane-parts.tsx`）。 */
 export const controlTextsAnalyzer = {
   definition: controlTextsDefinition,
   ...CONTROL_TEXTS_PANE_META,
   Body: ControlTextsBody,
-  Settings: ControlTextsSettings,
   defaultOptions: DEFAULT_CONTROL_TEXTS_OPTIONS,
   urlOptions: controlTextsOptions,
   rowContext: ({ targetKey, label, fullName }) => ({ targetKey, label, fullName }),

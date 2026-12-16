@@ -228,9 +228,7 @@ export function SetupPage({
 
           <section className="setup-section" aria-labelledby="setup-list-title">
             <h2 id="setup-list-title">Setup（{items.length}）</h2>
-            {items.length === 0 ? (
-              <p className="setup-note">Setupはありません。</p>
-            ) : (
+            {items.length === 0 ? null : (
               <ul className="setup-list">
                 {items.map(({ setup, displayName, fullName }) => (
                   <li key={setup.id} className="setup-row" data-setup-row={setup.id} data-selected={setup.id === selected?.id || undefined}>

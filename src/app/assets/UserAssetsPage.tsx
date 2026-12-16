@@ -111,19 +111,16 @@ type UserAssetKind = 'layout' | 'romaji-rule' | 'physical-shape' | 'finger-assig
 interface AssetSectionProps {
   readonly title: string;
   readonly kind: UserAssetKind;
-  readonly emptyText: string;
   readonly rows: readonly UserAssetRow[];
   readonly onDelete: (row: UserAssetRow, button: HTMLElement) => void;
 }
 
 /** 種類ごとの一覧。行の操作は削除だけで、他の操作を足す時もこの行に並べる。 */
-function AssetSection({ title, kind, emptyText, rows, onDelete }: AssetSectionProps) {
+function AssetSection({ title, kind, rows, onDelete }: AssetSectionProps) {
   return (
     <section className="user-assets-section" data-user-assets-section={kind}>
       <h2>{title}</h2>
-      {rows.length === 0 ? (
-        <p className="user-assets-empty">{emptyText}</p>
-      ) : (
+      {rows.length === 0 ? null : (
         <ul className="user-assets-list">
           {rows.map((row) => (
             <li key={row.id} className="user-assets-row" data-user-asset-row={row.id}>
@@ -277,9 +274,7 @@ function OverrideSection({
         保存してある変更をそのまま並べています。継承する値と同じ値や、今の条件では使われない値も含みます。
         書き出しのファイルには、全体・物理配列・打ち方・配列・Setupの変更が入ります。Workspaceの変更は、各Workspaceのデータに含まれます。
       </p>
-      {groups.length === 0 ? (
-        <p className="user-assets-empty">変更した条件はありません。</p>
-      ) : (
+      {groups.length === 0 ? null : (
         <ul className="user-assets-list">
           {groups.map((group) => (
             <li key={group.key} className="user-assets-override-group" data-user-assets-override-group={group.key}>
@@ -538,7 +533,6 @@ export function UserAssetsPage({
           <AssetSection
             title="配列"
             kind="layout"
-            emptyText="自作の配列はありません。"
             rows={layouts}
             onDelete={(row, button) => {
               opener.current = button;
@@ -548,7 +542,6 @@ export function UserAssetsPage({
           <AssetSection
             title="ローマ字規則"
             kind="romaji-rule"
-            emptyText="自作のローマ字規則はありません。"
             rows={rules}
             onDelete={(row, button) => {
               opener.current = button;
@@ -558,7 +551,6 @@ export function UserAssetsPage({
           <AssetSection
             title="物理配列"
             kind="physical-shape"
-            emptyText="自作の物理配列はありません。"
             rows={shapes}
             onDelete={(row, button) => {
               opener.current = button;
@@ -568,7 +560,6 @@ export function UserAssetsPage({
           <AssetSection
             title="指の割り当て"
             kind="finger-assignment"
-            emptyText="自作の指の割り当てはありません。"
             rows={fingerAssignments}
             onDelete={(row, button) => {
               opener.current = button;
@@ -578,7 +569,6 @@ export function UserAssetsPage({
           <AssetSection
             title="コンボの組"
             kind="combo-set"
-            emptyText="コンボの組はありません。"
             rows={comboSets}
             onDelete={(row, button) => {
               opener.current = button;
@@ -588,7 +578,6 @@ export function UserAssetsPage({
           <AssetSection
             title="Setup"
             kind="setup"
-            emptyText="Setupはありません。"
             rows={setups}
             onDelete={(row, button) => {
               opener.current = button;

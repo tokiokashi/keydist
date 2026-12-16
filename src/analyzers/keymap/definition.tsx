@@ -12,7 +12,7 @@ import { KEYMAP_PANE_META } from './pane-meta.ts';
 import { triggerGuide, type TriggerTone } from './trigger-guide.ts';
 import type { Geometry } from '#input/shapes/geometry.ts';
 import type { Layout } from '#input/layouts/types.ts';
-import type { AnalyzerSettingsProps, SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
+import type { SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
 import './keymap-view.css';
 
 /**
@@ -108,9 +108,7 @@ function ComboSection({ layout, geometry }: { readonly layout: Layout; readonly 
   return (
     <section className="keymap-section" aria-labelledby="keymap-combo-heading">
       <h3 id="keymap-combo-heading">コンボ（{rows.length}）</h3>
-      {rows.length === 0 ? (
-        <p className="keymap-empty">この打ち方で使えるコンボはありません。</p>
-      ) : (
+      {rows.length === 0 ? null : (
         <>
           {current === undefined ? null : (
             <div className="keymap-diagram" data-keymap-diagram>
@@ -271,17 +269,11 @@ export function KeymapBody({ layout, geometry, options, onOptionsChange }: Singl
   );
 }
 
-/** ここで設定できる項目は無い。レイヤーのまとめ方は、図の見出し行のボタンから変える。 */
-export function KeymapSettings(_props: AnalyzerSettingsProps<KeymapOptions>) {
-  return <p className="keymap-empty">ここで設定できる項目はありません。</p>;
-}
-
 /** ペインに渡すもの（`analyzers/pane-parts.tsx`）。 */
 export const keymapAnalyzer = {
   definition: keymapDefinition,
   ...KEYMAP_PANE_META,
   Body: KeymapBody,
-  Settings: KeymapSettings,
   defaultOptions: DEFAULT_KEYMAP_OPTIONS,
   urlOptions: keymapOptions,
 } satisfies SingleAnalyzerPaneParts<KeymapOptions, KeymapExtracted>;

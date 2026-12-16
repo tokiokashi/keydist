@@ -394,55 +394,53 @@ export function TargetSelection({
               pointerRef.current = true;
             }}
           >
-            {visibleGroups.length === 0 ? (
-              <p className="target-selection-empty">当てはまる配列・Setupはありません。</p>
-            ) : (
-              visibleGroups.map((group) => (
-                <fieldset key={group.id} className="target-selection-group" data-target-group={group.id}>
-                  <legend>{group.label}</legend>
-                  {group.choices.map((choice) => {
-                    const checked = selectedKeys.has(choice.key);
-                    const swatch = swatchByKey.get(choice.key);
-                    return (
-                      <label key={choice.key} className="target-selection-choice" title={choice.fullName ?? choice.name}>
-                        <input
-                          type={mode === 'single' ? 'radio' : 'checkbox'}
-                          name={mode === 'single' ? `${panelId}-target` : undefined}
-                          value={choice.key}
-                          checked={checked}
-                          onChange={(event) => toggle(choice.target, choice.key, event.currentTarget.checked)}
-                          // 選ばれているラジオを押してもchangeは起きない。ホストが既定の対象を表示しているだけの時も
-                          // 「選んだ」として書き込み、押したら閉じる動きも揃える（描画時点で選ばれていたものだけ。
-                          // 矢印キーで別のラジオへ移る時のclickは、移り先がまだ選ばれていないので対象にならない）。
-                          onClick={mode === 'single' && checked ? () => confirmChecked(choice.target, choice.key) : undefined}
-                          // Chromeでは選ばれているラジオでSpaceを押してもclickが起きないので、キーボードでも同じ確定を通す。
-                          // 矢印キーはここでは扱わず、これまでどおりchangeで書いて閉じない。
-                          onKeyDown={
-                            mode === 'single' && checked
-                              ? (event) => {
-                                  if (event.key !== ' ' && event.key !== 'Enter') return;
-                                  // Enterのフォーム送信・Spaceのスクロールやclick（ブラウザによっては二重に走る）を止める。
-                                  event.preventDefault();
-                                  confirmChecked(choice.target, choice.key);
-                                }
-                              : undefined
-                          }
-                        />
-                        {mode === 'multiple' ? (
-                          <TargetSwatch color={checked ? swatch?.color : undefined} mark={checked ? swatch?.mark : undefined} />
-                        ) : null}
-                        <span className="target-selection-choice-text">
-                          <span className="target-selection-choice-name">{choice.name}</span>
-                          {/* ラベル付きのSetupは、何の配列・物理配列かを2行目に出す（hoverの無いタッチでも見えるように）。 */}
-                          {choice.fullName !== undefined ? <span className="target-selection-choice-detail">{choice.fullName}</span> : null}
-                        </span>
-                        {choice.tag !== undefined ? <span className="target-selection-choice-tag">{choice.tag}</span> : null}
-                      </label>
-                    );
-                  })}
-                </fieldset>
-              ))
-            )}
+            {visibleGroups.length === 0
+              ? null
+              : visibleGroups.map((group) => (
+                  <fieldset key={group.id} className="target-selection-group" data-target-group={group.id}>
+                    <legend>{group.label}</legend>
+                    {group.choices.map((choice) => {
+                      const checked = selectedKeys.has(choice.key);
+                      const swatch = swatchByKey.get(choice.key);
+                      return (
+                        <label key={choice.key} className="target-selection-choice" title={choice.fullName ?? choice.name}>
+                          <input
+                            type={mode === 'single' ? 'radio' : 'checkbox'}
+                            name={mode === 'single' ? `${panelId}-target` : undefined}
+                            value={choice.key}
+                            checked={checked}
+                            onChange={(event) => toggle(choice.target, choice.key, event.currentTarget.checked)}
+                            // 選ばれているラジオを押してもchangeは起きない。ホストが既定の対象を表示しているだけの時も
+                            // 「選んだ」として書き込み、押したら閉じる動きも揃える（描画時点で選ばれていたものだけ。
+                            // 矢印キーで別のラジオへ移る時のclickは、移り先がまだ選ばれていないので対象にならない）。
+                            onClick={mode === 'single' && checked ? () => confirmChecked(choice.target, choice.key) : undefined}
+                            // Chromeでは選ばれているラジオでSpaceを押してもclickが起きないので、キーボードでも同じ確定を通す。
+                            // 矢印キーはここでは扱わず、これまでどおりchangeで書いて閉じない。
+                            onKeyDown={
+                              mode === 'single' && checked
+                                ? (event) => {
+                                    if (event.key !== ' ' && event.key !== 'Enter') return;
+                                    // Enterのフォーム送信・Spaceのスクロールやclick（ブラウザによっては二重に走る）を止める。
+                                    event.preventDefault();
+                                    confirmChecked(choice.target, choice.key);
+                                  }
+                                : undefined
+                            }
+                          />
+                          {mode === 'multiple' ? (
+                            <TargetSwatch color={checked ? swatch?.color : undefined} mark={checked ? swatch?.mark : undefined} />
+                          ) : null}
+                          <span className="target-selection-choice-text">
+                            <span className="target-selection-choice-name">{choice.name}</span>
+                            {/* ラベル付きのSetupは、何の配列・物理配列かを2行目に出す（hoverの無いタッチでも見えるように）。 */}
+                            {choice.fullName !== undefined ? <span className="target-selection-choice-detail">{choice.fullName}</span> : null}
+                          </span>
+                          {choice.tag !== undefined ? <span className="target-selection-choice-tag">{choice.tag}</span> : null}
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                ))}
           </div>
           {extraItem !== undefined ? <div className="target-selection-extra">{extraItem}</div> : null}
           <div className="target-selection-foot">

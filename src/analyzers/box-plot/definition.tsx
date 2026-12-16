@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { InfoButton } from '#ui/primitives/info-button.tsx';
-import type { AnalyzerSettingsProps, FigureImageSource, SetAnalyzerPaneParts, SetBodyProps } from '../pane-parts.tsx';
+import type { FigureImageSource, SetAnalyzerPaneParts, SetBodyProps } from '../pane-parts.tsx';
 import { CopyImageControl } from '../copy-image-control.tsx';
 import { FigureTable, FigureTableSwitch } from '../figure-table-view.tsx';
 import { useSharedScale } from '../shared-scale.tsx';
@@ -224,17 +224,11 @@ export function BoxPlotBody({ extracted, order, rowContext, segmentation, copyFi
   );
 }
 
-/** 設定できる項目は無い。 */
-export function BoxPlotSettings(_props: AnalyzerSettingsProps<BoxPlotOptions>) {
-  return <p className="box-plot-notice">このAnalyzerに解析設定はありません。</p>;
-}
-
 /** ペインに渡すもの（`analyzers/pane-parts.tsx`）。 */
 export const boxPlotAnalyzer = {
   definition: boxPlotDefinition,
   ...BOX_PLOT_PANE_META,
   Body: BoxPlotBody,
-  Settings: BoxPlotSettings,
   defaultOptions: DEFAULT_BOX_PLOT_OPTIONS,
   urlOptions: boxPlotOptions,
   rowContext: ({ targetKey, label, fullName }) => ({ targetKey, label, fullName }),

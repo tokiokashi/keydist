@@ -219,9 +219,7 @@ export function PresetSection({ editor }: { readonly editor: ConditionEditorCont
     <details ref={root} className="condition-presets" data-condition-presets="true">
       <summary>プリセット（{rows.length}）</summary>
       <div className="condition-presets-body">
-        {rows.length === 0 ? (
-          <p className="condition-presets-empty">保存したプリセットはありません</p>
-        ) : (
+        {rows.length === 0 ? null : (
           <ul className="condition-preset-list">
             {rows.map((row) => (
               <li key={row.id} className="condition-preset-row" data-preset-id={row.id} data-same={row.sameAsCurrent || undefined}>

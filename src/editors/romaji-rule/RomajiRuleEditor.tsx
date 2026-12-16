@@ -215,9 +215,7 @@ export function RomajiRuleEditor({ rules, ready, canUndo, canRedo, onUndo, onRed
                 複製
               </button>
             </div>
-            {rule === undefined ? (
-              <p className="romaji-rule-note">自作の綴りはありません。</p>
-            ) : (
+            {rule === undefined ? null : (
               <>
                 <label className="romaji-rule-name">
                   名前

@@ -225,7 +225,6 @@ function ReadingEditor({ evaluation, source, targets, setups, catalog, overrides
               さらに表示
             </button>
           ) : null}
-          {visible.length === 0 ? <p className="reading-editor-note">該当する語がありません。</p> : null}
         </>
       )}
     </div>
@@ -482,9 +481,7 @@ function UnfoundCorrectionRow({ entry, places, onCorrectWord }: UnfoundCorrectio
               </option>
             ))}
           </select>
-        ) : (
-          <span className="reading-editor-note">同じ表記の語がありません。</span>
-        )}
+        ) : null}
         <button type="button" onClick={() => onCorrectWord([entry], undefined)}>
           削除
         </button>

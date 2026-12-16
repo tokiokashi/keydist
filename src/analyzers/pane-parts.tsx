@@ -55,7 +55,8 @@ export interface AnalyzerPaneParts<Definition, Options, BodyProps, TargetItemVal
   /** 本体の推奨幅 [rem]。省略すると既定（`recommended-width.ts`）。 */
   readonly recommendedWidthRem?: number;
   readonly Body: ComponentType<BodyProps>;
-  readonly Settings: ComponentType<AnalyzerSettingsProps<Options>>;
+  /** 解析設定の項目が無いAnalyzerは省く。省くと、ペインに解析設定のボタンが出ない。 */
+  readonly Settings?: ComponentType<AnalyzerSettingsProps<Options>>;
   /** 解析設定の各項目の「既定値へ戻す」と、解析設定のヘッダーの「すべて初期化」（Workspaceは⋯の「解析設定を初期化」）の戻す先。 */
   readonly defaultOptions: Options;
   /** 対象の集合に属する、このAnalyzerだけの項目（比較表の基準）。 */

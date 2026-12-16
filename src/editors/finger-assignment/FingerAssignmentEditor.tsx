@@ -404,7 +404,6 @@ export function FingerAssignmentEditor({
                 組み込みの割り当てのため、編集できません。
               </p>
             )}
-            {assignments.length === 0 ? <p className="finger-assignment-note">自作の指の割り当てはありません。</p> : null}
           </section>
 
           {assignment === undefined || shape === undefined || board === undefined || keyViews === undefined ? null : (

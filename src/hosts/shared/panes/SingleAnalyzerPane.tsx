@@ -295,11 +295,15 @@ export function SingleAnalyzerPane<Options, Extracted>({
             }}
           />
         }
-        settings={
-          <PersonalSpeedSavedContext.Provider value={catalog.personalSpeed !== undefined}>
-            <Settings options={options} onOptionsChange={onOptionsChange} />
-          </PersonalSpeedSavedContext.Provider>
-        }
+        {...(Settings === undefined
+          ? {}
+          : {
+              settings: (
+                <PersonalSpeedSavedContext.Provider value={catalog.personalSpeed !== undefined}>
+                  <Settings options={options} onOptionsChange={onOptionsChange} />
+                </PersonalSpeedSavedContext.Provider>
+              ),
+            })}
         onResetOptions={() => onOptionsChange(analyzer.defaultOptions)}
         header={header}
         conditionRows={conditionRows}

@@ -211,9 +211,7 @@ export function ComboSetEditor({
                 新規作成
               </button>
             </div>
-            {comboSet === undefined || label === undefined ? (
-              <p className="combo-set-note">コンボの組はありません。</p>
-            ) : (
+            {comboSet === undefined || label === undefined ? null : (
               <>
                 <label className="combo-set-name">
                   名前

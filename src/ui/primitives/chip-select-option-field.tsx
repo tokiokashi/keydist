@@ -309,9 +309,7 @@ export function ChipSelectOptionField<T extends string>({
                 />
               </div>
               <div className="chip-select-list">
-                {visible.length === 0 ? (
-                  <p className="chip-select-none">当てはまる項目はありません。</p>
-                ) : (
+                {visible.length === 0 ? null : (
                   <>
                     {groups.plain.map(renderChoice)}
                     {groups.grouped.map(([group, members]) => (
