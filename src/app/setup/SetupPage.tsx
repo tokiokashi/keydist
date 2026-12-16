@@ -160,7 +160,7 @@ export function SetupPage({
   return (
     <article className="setup-page" data-setup-page>
       <h1>{SETUP_LABEL}</h1>
-      <p className="setup-note">配列と物理配列の組に、その組だけの条件を足せます。削除は「データ・設定の管理」の画面で行います。</p>
+      <p className="setup-note">配列と物理配列の組に、その組だけの条件を持たせたSetupの一覧です。</p>
       <div className="setup-toolbar">
         <button type="button" disabled={!canUndo} onClick={onUndo}>
           元に戻す

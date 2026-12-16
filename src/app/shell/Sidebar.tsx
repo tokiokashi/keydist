@@ -317,7 +317,7 @@ export function Sidebar({ pinned, onPinnedChange, onNavigate }: SidebarProps) {
             ＋ 新しいWorkspace
           </button>
           <button type="button" className="sidebar-link sidebar-new-workspace" onClick={() => fileInput.current?.click()}>
-            ファイルから読み込む…
+            ファイルの読み込み…
           </button>
           <input
             ref={fileInput}

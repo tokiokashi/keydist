@@ -268,7 +268,7 @@ export function PresetSection({ editor }: { readonly editor: ConditionEditorCont
                       className="condition-preset-menu"
                       items={[
                         { id: 'rename', label: '名前を変更', onSelect: () => setRenaming({ id: row.id, draft: row.name }) },
-                        ...(fileIo === undefined ? [] : [{ id: 'export', label: '書き出す', onSelect: () => exportPresets([row.id]) }]),
+                        ...(fileIo === undefined ? [] : [{ id: 'export', label: '書き出し', onSelect: () => exportPresets([row.id]) }]),
                         { id: 'delete', label: '削除', onSelect: () => remove(row.id) },
                       ]}
                     />
@@ -290,7 +290,7 @@ export function PresetSection({ editor }: { readonly editor: ConditionEditorCont
               すべて書き出す
             </button>
             <button type="button" onClick={() => fileInput.current?.click()}>
-              読み込む…
+              読み込み…
             </button>
             <input
               ref={fileInput}

@@ -255,7 +255,7 @@ function ImportChoiceDialog({
           キャンセル
         </button>
         <button type="button" onClick={onConfirm}>
-          読み込む
+          読み込み
         </button>
       </div>
     </dialog>
@@ -500,10 +500,10 @@ export function UserAssetsPage({
         {fileIo === undefined ? null : (
           <>
             <button type="button" disabled={!hasAssets} onClick={exportAssets}>
-              書き出す
+              書き出し
             </button>
             <button type="button" disabled={!ready} onClick={() => fileInput.current?.click()}>
-              読み込む…
+              読み込み…
             </button>
             <input
               ref={fileInput}
