@@ -48,9 +48,9 @@ export function textComparisonValueText(quantity: ControlColumnId, value: number
 
 export const TEXT_COMPARISON_PANE_META = {
   name: 'テキスト別の比較',
-  description: '同梱の分野別のテキスト13本で、共通の条件のもとに求めた配列ごとの値の一覧です。テキストの違いによる配列の大小の逆転の確認用の図と表です。',
+  description: '同梱の分野別のテキスト13本での配列ごとの値',
   /**
-   * 見出しのⓘから開く説明。並べるテキストと測り方、線の読み方、量の説明を出す。
+   * 見出しのⓘから開く説明。知らないと値を誤読する事と、量の説明だけを出す。
    * 解析設定に依らない固定の文なので、Workspaceのペインの見出しからも開ける。
    */
   help: (_language: TextLanguage) => {
@@ -58,10 +58,9 @@ export const TEXT_COMPARISON_PANE_META = {
     return {
       notes: [
         COMPARISON_UNIT_NOTE,
-        '対象のテキストは同梱の日本語のテキストのうち青空文庫の4作品とWikipediaの9分野の13本です。混合のテキストと、画面上部のテキストの選択は対象外です。',
-        '各テキストの値はそのテキストを選択した時の比較表の値と一致します。計算の前に、漢字の読みへの変換、利用者による読みの修正の適用、配列の条件による記号と英数字の除外を行います。',
-        '線は配列ごとの値の折れ線です。線の交差はそのテキストでの2つの配列の大小の逆転を示します。テキストの順序と線の傾きに意味はありません。',
-        '本文の取得か読みへの変換に失敗したテキストの値は表示しません。',
+        '混合のテキストと、画面の上部で選んだテキストは使いません。',
+        '漢字は読みに変換してから測ります。',
+        'テキストの並び順と線の傾きに意味はありません。',
       ],
       listLabel: '量の説明',
       items: CONTROL_COLUMN_IDS.map((id) => ({ name: TEXT_COMPARISON_QUANTITY_NAME[id], description: text[id].description })),
