@@ -28,6 +28,8 @@ export interface FaceLayoutFormProps {
   readonly renderAfterFaces?: (context: FaceLayoutKindFieldsContext) => ReactNode;
   /** ホームキーの欄の次に出す、種類ごとの欄 */
   readonly renderAfterHome?: (context: FaceLayoutKindFieldsContext) => ReactNode;
+  /** JSONの貼り付けと書き出しの次に出す、種類ごとの欄 */
+  readonly renderAfterJson?: (context: FaceLayoutKindFieldsContext) => ReactNode;
 }
 
 /** 書き出すファイルの名前が空の時の既定。 */
@@ -37,7 +39,16 @@ const DEFAULT_FILE_NAME = { kana: 'かな配列', alpha: 'ローマ字配列' } 
  * 面で定義する配列の編集欄。名前・面・ホームキー・JSONの貼り付けと書き出しは、かなの種類と英字の種類で共通で、
  * 種類ごとの欄は呼び出し側が渡す。入力中の値はこの中だけで持ち、保存を押した時に親へ渡す。
  */
-export function FaceLayoutForm({ initial, fingerAssignments, isNew, onSubmit, onDownload, renderAfterFaces, renderAfterHome }: FaceLayoutFormProps) {
+export function FaceLayoutForm({
+  initial,
+  fingerAssignments,
+  isNew,
+  onSubmit,
+  onDownload,
+  renderAfterFaces,
+  renderAfterHome,
+  renderAfterJson,
+}: FaceLayoutFormProps) {
   const [draft, setDraft] = useState<FaceLayoutDraft>(initial);
   const [faceIndex, setFaceIndex] = useState(0);
   const [standard, setStandard] = useState<PhysicalKeyboardStandard>(() => initialStandard(initial));
@@ -278,6 +289,8 @@ export function FaceLayoutForm({ initial, fingerAssignments, isNew, onSubmit, on
           {copyResult === 'failed' ? <span className="face-layout-warning">コピーできませんでした。上の欄から選んでコピーしてください</span> : null}
         </div>
       </details>
+
+      {renderAfterJson?.({ draft, setDraft, check })}
 
       <div className="face-layout-actions">
         <button type="submit" data-face-submit disabled={blocked || (!isNew && !dirty)}>
