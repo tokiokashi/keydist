@@ -465,7 +465,7 @@ export function WorkspacePage({
                   {
                     id: 'export',
                     label: '書き出す',
-                    ...(workspace.text.ref.kind === 'user' ? { description: '選んでいる自作のテキストの本文もファイルに入ります' } : {}),
+                    ...(workspace.text.ref.kind === 'user' ? { description: '自作のテキストの本文を含めて書き出します' } : {}),
                     onSelect: () => {
                       flushPending();
                       onExport();
