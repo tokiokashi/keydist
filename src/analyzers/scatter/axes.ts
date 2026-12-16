@@ -29,8 +29,8 @@ const NO_LINE_COLUMNS: ReadonlySet<ComparisonColumnId> = new Set<ComparisonColum
   'actionsPerUnit',
 ]);
 
-/** 左右の手で全体を分ける割合の列。50%が左右の均等の位置になるのはこの2列だけ。 */
-const HAND_SHARE_COLUMNS: readonly ComparisonColumnId[] = ['rightHandPressShare', 'rightHandDistanceShare'];
+/** 左右の手で全体を分ける割合の列。50%が左右の均等の位置になるのはこの3列だけ。 */
+const HAND_SHARE_COLUMNS: readonly ComparisonColumnId[] = ['rightHandPressShare', 'rightHandDistanceShare', 'rightHandActionShare'];
 
 /** 50%が左右の均等の位置になる列か。 */
 export function isHandShareColumn(column: ComparisonColumnId): boolean {

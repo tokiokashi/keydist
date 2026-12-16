@@ -85,14 +85,22 @@ export function scatterCaption(axes: ScatterAxes, language: TextLanguage): strin
   return `${axisName(axes.y, language)} vs. ${axisName(axes.x, language)}`;
 }
 
-/** 左右の手で全体を分ける割合の軸が、どの数を数えた割合か。 */
-function handShareSubject(column: ComparisonColumnId): string {
-  return column === 'rightHandPressShare' ? '押すキーの数' : '距離';
+/** 左右の手で全体を分ける割合の軸が、何を左右に分けて数えた割合か。区画の読み方の文に使う短い言い方と、量の説明の文。 */
+const HAND_SHARE_SUBJECTS: Readonly<Partial<Record<ComparisonColumnId, { readonly short: string; readonly counts: string }>>> = {
+  rightHandPressShare: { short: '押すキーの数', counts: '押したキーの数のうち右手の割合' },
+  rightHandDistanceShare: { short: '距離', counts: '移動距離のうち右手のキーの分の割合' },
+  rightHandActionShare: { short: 'アクション', counts: '左右の手がアクションに加わった延べの回数のうち右手の割合' },
+};
+
+function handShareSubject(column: ComparisonColumnId): { readonly short: string; readonly counts: string } {
+  const subject = HAND_SHARE_SUBJECTS[column];
+  if (subject === undefined) throw new Error(`左右の手の割合の列ではありません: ${column}`);
+  return subject;
 }
 
 /**
- * 50%の線の説明。左右の手で全体を分ける割合の列（右手キー率・右手距離率）を軸に取った時だけ。
- * 両軸がその列の時は、50%の線で分かれる4つの区画の読み方と、2軸が同じキーを左右に分けて数えた値であることも書く。
+ * 50%の線の説明。左右の手で全体を分ける割合の列（`isHandShareColumn`）を軸に取った時だけ。
+ * 両軸がその列の時は、50%の線で分かれる4つの区画の読み方と、2軸がそれぞれ何を左右に分けて数えた値かも書く。
  * 区画の説明は軸の割り当てに従う（左上と右下は、2軸を入れ替えると入れ替わる）。
  */
 function centerLineNotes(axes: ScatterAxes, language: TextLanguage): string[] {
@@ -102,11 +110,16 @@ function centerLineNotes(axes: ScatterAxes, language: TextLanguage): string[] {
   const where = onX && onY ? '横軸と縦軸の50%の位置' : onX ? '横軸の50%の位置' : '縦軸の50%の位置';
   const notes = [`${where}に線を引いています。右手と左手が半分ずつになる、左右が均等の位置です。50%が軸の範囲の外にある時は引きません。`];
   if (onX && onY) {
-    const x = handShareSubject(axes.x);
-    const y = handShareSubject(axes.y);
+    const x = handShareSubject(axes.x).short;
+    const y = handShareSubject(axes.y).short;
+    const counts = [axes.x, axes.y].map((column) => `${axisName(column, language)}は${handShareSubject(column).counts}`).join('、');
+    // 右手キー率と右手距離率は同じキーの押下から作る。右手アクション率はアクションを数えるので、同時押しの多い配列で他の2列とずれる。
+    const basis = [axes.x, axes.y].includes('rightHandActionShare')
+      ? `です。${axisName('rightHandActionShare', language)}はアクションを左右に分けて数えるので、1アクションで押すキーの数が手によって違う配列では、キーの数や距離の割合と値がずれます。`
+      : 'で、どちらも同じキーを右手と左手に分けて数えた値から作っています。';
     notes.push(
       `50%の線で図が4つの区画に分かれます。右上は${x}も${y}も右手寄り、左下はどちらも左手寄り、左上は${x}は左手が多いのに${y}は右手が多く、右下は${x}は右手が多いのに${y}は左手が多い区画です。`,
-      `${axisName('rightHandPressShare', language)}は押したキーの数のうち右手の割合、${axisName('rightHandDistanceShare', language)}は移動距離のうち右手のキーの分の割合で、どちらも同じキーを右手と左手に分けて数えた値から作っています。`,
+      `${counts}${basis}`,
     );
   }
   return notes;

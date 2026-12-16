@@ -99,6 +99,8 @@ export interface HandRhythmAggregate {
     readonly simultaneous: number;
     readonly mixed: number;
   };
+  /** 手ごとの、手の集合にその手が入るStrokeの数。両手のStrokeは左右の両方に数えるので、和はStroke数より大きくなりうる。 */
+  readonly strokesByHand: Readonly<Record<Hand, number>>;
   readonly alternation: {
     readonly runs: number;
     readonly meanLength: number;
@@ -227,6 +229,10 @@ export function analyzeHandRhythm(
     bothHandStrokes: Object.freeze({
       simultaneous: facts.filter((fact) => fact.kind === 'both-output').length,
       mixed: facts.filter((fact) => fact.kind === 'both-mixed').length,
+    }),
+    strokesByHand: Object.freeze({
+      left: facts.filter((fact) => fact.presses.some((press) => press.hand === 'left')).length,
+      right: facts.filter((fact) => fact.presses.some((press) => press.hand === 'right')).length,
     }),
     alternation: Object.freeze({
       runs: alternatingRuns.length,

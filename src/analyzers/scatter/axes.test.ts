@@ -70,6 +70,7 @@ const IDENTITY_COLUMNS: readonly ComparisonColumnId[] = [
   'sameHandContinuationRate',
   'rightHandPressShare',
   'rightHandDistanceShare',
+  'rightHandActionShare',
   'movedPressShare',
   'perMovedPressUnits',
   'textCharsPerAction',
@@ -611,8 +612,8 @@ test('同じ手が続く割合と同指率の組: 軸は横が同じ手が続く
   assert.equal(isHandShareColumn('sameFingerRate'), false);
 });
 
-test('50%の線を引く列: 右手距離率と右手キー率だけ', () => {
-  assert.deepEqual(COMPARISON_COLUMN_IDS.filter(isHandShareColumn), ['rightHandDistanceShare', 'rightHandPressShare']);
+test('50%の線を引く列: 右手距離率と右手キー率と右手アクション率だけ', () => {
+  assert.deepEqual(COMPARISON_COLUMN_IDS.filter(isHandShareColumn), ['rightHandDistanceShare', 'rightHandPressShare', 'rightHandActionShare']);
 });
 
 /** 線の量が、点から決まる軸の範囲の中で0以下の値を取るか。格子の上で値を走査して確かめる。 */
