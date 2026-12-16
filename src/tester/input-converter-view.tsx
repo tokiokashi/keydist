@@ -1,3 +1,4 @@
+import { InfoButton } from '#ui/primitives/info-button.tsx';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PhysicalKeyboard, type PhysicalKeyboardKeyView } from '#ui/keyboard/physical-keyboard.tsx';
 import {
@@ -803,7 +804,7 @@ export function InputConverterView({
           <div>
             <h1>Alternative Keyboard Layout Tester</h1>
           </div>
-          <p>手元のキーボードで、配列の入力を試せます。</p>
+          <p>手元のキーボードで配列の入力を試す画面です。</p>
           {renderShare === undefined ? null : (
             <div className="input-page-share">
               {renderShare({ layoutId: layout.id, builtIn: INPUT_LAYOUTS.some((candidate) => candidate.id === layout.id) })}
@@ -1062,6 +1063,14 @@ export function InputConverterView({
                 renderHeader={() => (
                   <>
                     <strong>Text Input</strong>
+                    <InfoButton
+                      name="Text Input"
+                      description={[
+                        'Backspaceで1文字削除します。',
+                        randomPracticeMode === null ? 'Enterで改行します。' : 'ランダム練習中は、打ち終わった後のEnterで次のお題へ進みます。',
+                        escapeIsLayoutInput ? 'Escは配列入力として扱います。' : 'Escで全削除します。',
+                      ].join('')}
+                    />
                     {randomPracticeMode !== null ? (
                       <span className="input-random-practice-status" data-complete={randomPracticeComplete || undefined} role="status">
                         {randomPracticeComplete
@@ -1112,9 +1121,6 @@ export function InputConverterView({
                 </div>
                 <p className="input-capture-hint" id="input-capture-help">
                   {session.active ? '入力を受け付けています。' : '入力を受け付けていません。'}
-                  Backspaceで1文字削除します。
-                  {randomPracticeMode === null ? 'Enterで改行します。' : 'ランダム練習中は完成後Enterで次のお題へ進みます。'}
-                  {escapeIsLayoutInput ? 'Escは配列入力として扱います。' : 'Escで全削除します。'}
                   {session.composing ? 'IMEで変換中のため、キーを認識していません。' : ''}
                 </p>
               </WorkspacePanel>
@@ -1131,7 +1137,6 @@ export function InputConverterView({
                 renderHeader={() => (
                   <>
                     <strong>Keyboard View</strong>
-                    <span className="input-keyboard-help">実キーの割り当てを変更できます。</span>
                   </>
                 )}
               >
@@ -1332,7 +1337,7 @@ export function InputConverterView({
                         </div>
                         <div className="input-lookup-results" aria-live="polite">
                           {lookupQuery.length === 0 ? (
-                            <span className="input-muted">打ちたい文字を、この配列でどう打つか調べられます。</span>
+                            <span className="input-muted">この配列での打ち方を表示します。</span>
                           ) : activeLookupRoute === undefined || activeLookupStep === undefined || activeLookupAction === undefined ? (
                             <span className="input-muted">
                               {lookupTypableElsewhere ? 'この物理配列には必要なキーが無く、打てません。' : 'この配列では打ち方が見つかりません。'}
