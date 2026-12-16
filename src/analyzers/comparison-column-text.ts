@@ -37,6 +37,9 @@ export const COMPARISON_COLUMN_IDS = [
   'unitsPerTextChar',
   'physicalBigramCombinations',
   'logicalBigramCombinations',
+  'comboDefinitions',
+  'comboMatched',
+  'comboHits',
   'alternationCoverage',
   'sameHandContinuationRate',
   'handSwitches',
@@ -62,9 +65,18 @@ const GROUP = {
   finger: '指',
   hands: '手',
   bigram: 'Bigram',
+  combo: 'コンボ',
 } as const;
 
-export const COMPARISON_COLUMN_GROUPS = [GROUP.distance, GROUP.actionsAndKeys, GROUP.textChars, GROUP.finger, GROUP.hands, GROUP.bigram] as const;
+export const COMPARISON_COLUMN_GROUPS = [
+  GROUP.distance,
+  GROUP.actionsAndKeys,
+  GROUP.textChars,
+  GROUP.finger,
+  GROUP.hands,
+  GROUP.bigram,
+  GROUP.combo,
+] as const;
 
 export type ComparisonColumnGroup = (typeof COMPARISON_COLUMN_GROUPS)[number];
 
@@ -105,6 +117,9 @@ export const COMPARISON_COLUMN_GROUP: Readonly<Record<ComparisonColumnId, Compar
   alternationMaxLength: GROUP.hands,
   physicalBigramCombinations: GROUP.bigram,
   logicalBigramCombinations: GROUP.bigram,
+  comboDefinitions: GROUP.combo,
+  comboMatched: GROUP.combo,
+  comboHits: GROUP.combo,
 };
 
 /** 小窓に並べる順（まとまりの順、まとまりの中は`COMPARISON_COLUMN_GROUP`に書いた順）の列。 */
@@ -248,6 +263,19 @@ function buildColumnText(language: TextLanguage, script: KanaScript): Readonly<R
       description:
         'テキストを打った時に現れた、続けて打つ2回の打鍵の組が何種類あるか。シフトなどのレイヤーを切り替えるキーも含めて区別し、左右のシフトと左右の親指シフトも別と数えます。前置・後置のシフトは、そのシフトで打つ文字と合わせて1回の打鍵と数えます。A→BとB→Aは別の組で、親指のキーも数えます。',
     },
+    comboDefinitions: {
+      label: 'コンボ数',
+      description:
+        '配列が持つコンボの数。コンボ定義と、コンボに数える面の出力を、見出しごとに1件と数えます。同じ見出しの出力は重ねて数えません。テキストに依らず、配列と綴りの設定で決まります。',
+    },
+    comboMatched: {
+      label: '命中コンボ数',
+      description: 'テキストを打つ間に、一度でも命中したコンボの数。コンボ数を超えません。',
+    },
+    comboHits: {
+      label: 'コンボ命中回数',
+      description: 'テキストを打つ間に、コンボが命中した延べの回数。同じコンボが複数回命中した時は、その回数を合わせて数えます。',
+    },
     alternationCoverage: {
       label: '交互打鍵の連続の割合',
       description:
@@ -348,6 +376,9 @@ export const COMPARISON_COLUMN_FORMAT: Readonly<Record<ComparisonColumnId, (valu
   unitsPerTextChar: fixed(3),
   physicalBigramCombinations: count,
   logicalBigramCombinations: count,
+  comboDefinitions: count,
+  comboMatched: count,
+  comboHits: count,
   alternationCoverage: percent,
   sameHandContinuationRate: percent,
   handSwitches: fixed(1),
