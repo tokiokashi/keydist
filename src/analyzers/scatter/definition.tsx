@@ -129,6 +129,48 @@ interface FigureViewProps {
   readonly copyFigureImage: ((source: FigureImageSource) => Promise<boolean>) | undefined;
 }
 
+/** 読み取りの欄の行。留めた点が無い時は1行目だけを置く */
+const READOUT_SLOTS = ['first', 'second'] as const;
+
+interface ReadoutLineProps {
+  readonly parts: ReturnType<typeof readoutParts>;
+  /** 行の頭に印を付けるか。留めた点がある時は、留めた点と重ねた点を印で見分ける */
+  readonly marked: boolean;
+  /** 高さを確保するためだけの見えない行か */
+  readonly sizer?: boolean;
+  readonly role?: 'pinned' | 'hover';
+  readonly targetKey?: string;
+}
+
+/** 点の読み取りの1行。見えない行は、読み取りの欄の高さを確保するためだけに置く。 */
+function ReadoutLine({ parts, marked, sizer = false, role, targetKey }: ReadoutLineProps) {
+  return (
+    <p
+      className={sizer ? 'scatter-readout scatter-readout-sizer' : 'scatter-readout'}
+      aria-hidden={sizer || undefined}
+      data-scatter-readout={role}
+      data-scatter-readout-of={targetKey}
+    >
+      {marked ? <span className="scatter-readout-mark" aria-hidden="true" /> : null}
+      <span className="scatter-readout-text">
+        {parts.name}
+        {'　'}
+        <span className="scatter-readout-nowrap" data-scatter-readout-coordinates={sizer ? undefined : ''}>
+          {parts.coordinates}
+        </span>
+        {parts.contour === undefined ? null : (
+          <>
+            {'　'}
+            <span className="scatter-readout-nowrap" data-scatter-readout-contour={sizer ? undefined : ''}>
+              {parts.contour}
+            </span>
+          </>
+        )}
+      </span>
+    </p>
+  );
+}
+
 /** 組み合わせ1つぶんの図（見出し・知らせ・図・読み取り・描けない対象の一覧）。 */
 function FigureView({ figure, language, pinned, hovered, onHover, onLeave, onTogglePin, asTable, onToggleTable, copyFigureImage }: FigureViewProps) {
   const figureRef = useRef<HTMLElement>(null);
@@ -162,12 +204,22 @@ function FigureView({ figure, language, pinned, hovered, onHover, onLeave, onTog
     { role: 'pinned', point: pinned === undefined ? undefined : model.points.find((point) => point.targetKey === pinned) },
     { role: 'hover', point: hovered === undefined ? undefined : model.points.find((point) => point.targetKey === hovered) },
   ] as const;
+  const partsOf = (point: (typeof model.points)[number]) => {
+    const row = plottedByKey.get(point.targetKey);
+    return row === undefined ? undefined : readoutParts({ ...point, fullName: row.fullName, values: row.values }, axes, contour, language);
+  };
   const shownReadouts = readouts.flatMap(({ role, point }) => {
-    const row = point === undefined ? undefined : plottedByKey.get(point.targetKey);
-    return point === undefined || row === undefined
-      ? []
-      : [{ role, key: point.targetKey, parts: readoutParts({ ...point, fullName: row.fullName, values: row.values }, axes, contour, language) }];
+    const parts = point === undefined ? undefined : partsOf(point);
+    return point === undefined || parts === undefined ? [] : [{ role, key: point.targetKey, parts }];
   });
+  // 読み取りの行の高さは、描いた全ての点の読み取りのうち一番高いものに固定する。行の高さが点ごとに変わると、下の図が上下に動いてポインターが点から外れ、読み取りが消えてまた出る
+  const allParts = model.points.flatMap((point) => {
+    const parts = partsOf(point);
+    return parts === undefined ? [] : [{ key: point.targetKey, parts }];
+  });
+  const marked = pinned !== undefined;
+  // 留めた点がある時は、留めた点と重ねた点の2行ぶんを確保する
+  const slotCount = marked ? 2 : 1;
 
   return (
     <div className="scatter-cell" data-scatter-figure={figure.preset} data-scatter-y={figure.preset === 'free' ? figure.axes.y : undefined}>
@@ -393,26 +445,19 @@ function FigureView({ figure, language, pinned, hovered, onHover, onLeave, onTog
                 data-pinned={pinned !== undefined || undefined}
                 aria-live="off"
               >
-                {shownReadouts.map(({ role, key, parts }) => (
-                  <p key={role} className="scatter-readout" data-scatter-readout={role} data-scatter-readout-of={key}>
-                    {pinned === undefined ? null : <span className="scatter-readout-mark" aria-hidden="true" />}
-                    <span className="scatter-readout-text">
-                      {parts.name}
-                      {'　'}
-                      <span className="scatter-readout-nowrap" data-scatter-readout-coordinates="">
-                        {parts.coordinates}
-                      </span>
-                      {parts.contour === undefined ? null : (
-                        <>
-                          {'　'}
-                          <span className="scatter-readout-nowrap" data-scatter-readout-contour="">
-                            {parts.contour}
-                          </span>
-                        </>
+                {READOUT_SLOTS.slice(0, slotCount).map((slot, index) => {
+                  const shown = shownReadouts[index];
+                  return (
+                    <div key={slot} className="scatter-readout-slot">
+                      {allParts.map(({ key, parts }) => (
+                        <ReadoutLine key={key} parts={parts} marked={marked} sizer />
+                      ))}
+                      {shown === undefined ? null : (
+                        <ReadoutLine key={shown.role} parts={shown.parts} marked={marked} role={shown.role} targetKey={shown.key} />
                       )}
-                    </span>
-                  </p>
-                ))}
+                    </div>
+                  );
+                })}
               </div>
             </>
           )}

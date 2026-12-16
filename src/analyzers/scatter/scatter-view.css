@@ -210,13 +210,17 @@
   }
 }
 
-/* 点の読み取り。留めた点があると2行並ぶので、2行ぶんの高さを確保して図が動かないようにする */
-.scatter-readouts {
-  min-height: 1.4em;
+/* 点の読み取り。1行ぶんの欄には、全ての点の読み取りを見えない行として重ねて置き、一番高い行の高さを確保する。点ごとに折り返しの行数が違っても、下の図が動かない */
+.scatter-readout-slot {
+  display: grid;
 }
 
-.scatter-readouts[data-pinned] {
-  min-height: 2.8em;
+.scatter-readout-slot > .scatter-readout {
+  grid-area: 1 / 1;
+}
+
+.scatter-readout-sizer {
+  visibility: hidden;
 }
 
 .scatter-readout {
