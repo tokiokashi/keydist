@@ -44,7 +44,7 @@ export function faceCellsInAlternativeOrder(face: Face): [string, string][] {
   return result;
 }
 
-/** 物理キーidから、既定の指割り当てに基づく手を引く。 */
+/** 物理キーidから、既定の指の割り当てに基づく手を引く。 */
 export function handOfKey(key: string): Hand | undefined {
   const resolved = resolveKeyId(key);
   if (resolved === THUMB_KEY.LT) return 'left';

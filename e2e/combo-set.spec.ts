@@ -3,7 +3,7 @@ import { waitForHydration } from './hydration-helper.ts';
 
 /**
  * コンボの組の画面のE2E。コンボの展開と計算への反映はunit testが持つので、
- * ここでは画面の配線を見る: 組を作ってコンボを足すと保存先に入り、Setupで選ぶと参照が保存される。
+ * ここでは画面の配線を見る: 組を作ってコンボを追加と保存先に入り、Setupで選ぶと参照が保存される。
  */
 
 interface StoredComboSets {
@@ -33,7 +33,7 @@ test('組を作ってコンボを足し、Setupで選ぶと保存先に入る', 
 
   await page.goto('/setup');
   await waitForHydration(page);
-  await page.getByLabel('作るSetupの物理配列を選ぶ').selectOption({ label: 'ロウスタッガード（ANSI）' });
+  await page.getByLabel('新規作成するSetupの物理配列').selectOption({ label: 'ロウスタッガード（ANSI）' });
   await page.locator('[data-setup-create]').click();
   await expect(page.locator('[data-setup-row]')).toHaveCount(1);
   await page.getByLabel('このSetupのコンボの組を選ぶ').selectOption({ label: '新しいコンボの組' });

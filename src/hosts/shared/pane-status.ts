@@ -69,4 +69,4 @@ export function engineRequestErrorDetail(error: EngineRequestError): string[] {
 }
 
 /** Trace生成の診断（キーidを含む）につける、利用者向けの1文。 */
-export const TRACE_ERRORS_SENTENCE = '配列と物理配列が噛み合わず、一部の文字を計算に含められませんでした';
+export const TRACE_ERRORS_SENTENCE = '配列と物理配列が対応せず、一部の文字を計算に含められませんでした';

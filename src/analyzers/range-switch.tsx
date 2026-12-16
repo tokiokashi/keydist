@@ -2,7 +2,7 @@ import './range-switch.css';
 
 /**
  * 図に出すテキストの範囲を前後に切り替える操作。範囲が1つのテキストでは何も出さない。
- * 範囲の分け方は`input/text/display-ranges.ts`。位置は評価に渡したテキストの文字位置（先頭が0、`end`は含まない）。
+ * 範囲の分け方は`input/text/display-ranges.ts`。位置は計算に使ったテキストの文字位置（先頭が0、`end`は含まない）。
  */
 export interface RangeSwitchProps {
   /** 今の範囲の番号（先頭が0） */

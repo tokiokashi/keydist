@@ -86,7 +86,7 @@ test('配列ごとに帯が出て、行を押して選んだ配列だけの図�
   await row('layout:jis-kana').click();
   await expect(feature(page).locator('[data-band-focus-row]')).toHaveCount(1);
   await expect(feature(page).locator('[data-band-detail]')).toHaveCount(0);
-  await feature(page).getByRole('button', { name: '選んだ配列を外す' }).click();
+  await feature(page).getByRole('button', { name: '選んだ配列を解除' }).click();
   await expect(feature(page).locator('[data-band-focus-row]')).toHaveCount(0);
 
   // 見出しで量を切り替えても、帯と量の選択が出続ける

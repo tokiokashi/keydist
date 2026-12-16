@@ -86,7 +86,7 @@ export function paneMenuItems(
     { id: 'duplicate', label: '複製', description: '解析設定と対象を写して、同じ大きさで隣に並べます', onSelect: () => runtime.duplicatePane(paneId) },
     {
       id: 'reset-options',
-      label: '解析設定を初期値に戻す',
+      label: '解析設定を初期化',
       description: optionsShared ? OPTIONS_SHARED_RESET_TITLE : '対象と条件は変わりません',
       onSelect: resetOptions,
     },

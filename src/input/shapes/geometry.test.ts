@@ -28,7 +28,7 @@ const near = (a: number, b: number, msg?: string) => assert.ok(Math.abs(a - b) <
 const opts = { windowSize: 3, sfbHomeCost: true };
 const qwerty = LAYOUT_BY_ID.get('qwerty')!;
 
-test('既定の指割り当てでは列ごとに同じ指になる（上段・ホーム段・下段）', () => {
+test('既定の指の割り当てでは列ごとに同じ指になる（上段・ホーム段・下段）', () => {
   const geometry = buildGeometry('row-staggered');
   for (const id of ['q', 'a', 'z']) assert.equal(geometry.keys.get(id)!.finger, 'LP');
 });
@@ -49,7 +49,7 @@ test('geometry.assignmentに既定の割り当てが記録される', () => {
   assert.equal(geometry.assignment.id, 'default');
 });
 
-test('metricsの出力に使用した指割り当てが併記される（仕様 §4.2）', () => {
+test('metricsの出力に使用した指の割り当てが併記される（仕様 §4.2）', () => {
   const geometry = buildGeometry('row-staggered');
   const m = computeMetrics(generateTrace('asdf', qwerty, geometry, opts), geometry);
   assert.equal(m.fingerAssignmentId, 'default');
@@ -346,7 +346,7 @@ test('split-ortholinearはortholinearに分割だけを足した座標になり�
   }
 });
 
-test('split-ortholinearの既定の指割り当て（列固定）は分割の位置で左右に分かれ、親指は分割に従って動く', () => {
+test('split-ortholinearの既定の指の割り当て（列固定）は分割の位置で左右に分かれ、親指は分割に従って動く', () => {
   for (const [kind, assignment] of [
     ['split-ortholinear', DEFAULT_FINGER_ASSIGNMENT],
     ['jis-split-ortholinear', JIS_FINGER_ASSIGNMENT],

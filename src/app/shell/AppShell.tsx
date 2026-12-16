@@ -207,7 +207,7 @@ export function AppShell({ children, hasContextBar }: AppShellProps) {
         <Sidebar
           pinned={pinned}
           onPinnedChange={(next) => {
-            // 固定を外すとサイドバーは隠れて操作できなくなるので、フォーカスを開くボタンへ移す。
+            // 固定を解除とサイドバーは隠れて操作できなくなるので、フォーカスを開くボタンへ移す。
             if (!next) focusToggleRef.current = true;
             setSidebarPinned(next);
             setOpenedBy(undefined);

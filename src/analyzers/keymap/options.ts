@@ -4,7 +4,7 @@ import { layerDetailOption } from '#analyzers/layer-detail.ts';
 /**
  * キーマップAnalyzerの解析設定。表示だけが変わる項目（`affects: 'view'`）で、テキストにも依らない。
  *
- * - `layerDetail`: キーを選んで出る文字を調べる図のトリガーの色と凡例の、レイヤーのまとめ方。
+ * - `layerDetail`: 出力される文字を検索する図のトリガーの色と凡例の、レイヤーのまとめ方。
  *   配列が層をまとめる表示を宣言している時だけ画面に出る
  */
 export const keymapOptions = defineOptions({

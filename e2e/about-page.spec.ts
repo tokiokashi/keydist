@@ -7,7 +7,7 @@ test('計算方法のページを開け、仕様書とリポジトリへのリ�
 
   const sidebar = page.locator('#app-sidebar');
   await expect(page.getByRole('heading', { name: '計算方法', level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: '距離モデルが落とした次元' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '数値に入っていないもの' })).toBeVisible();
   await expect(page.getByRole('img', { name: /「ぬいぐるみ」（訓令式のnuigurumi）の最初の3アクション/ })).toBeVisible();
 
   // 外部リンクは別タブで開くので、遷移せずリンク先だけ確かめる

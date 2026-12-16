@@ -24,7 +24,7 @@ export type InputConverterRandomPracticeMode = 'word' | 'phrase';
 export interface InputConverterLayoutPreferencesV2 {
   /** 動的ガイド（打鍵候補のハイライト）の表示 */
   showDynamicGuide: boolean;
-  /** レイヤーカンペ（レイヤー定義一覧パネル）の表示 */
+  /** レイヤーの早見表（レイヤー定義一覧パネル）の表示 */
   showLayerGuide: boolean;
   /** レイヤーキー（トリガーキーの着色）の表示 */
   showLayerKeys: boolean;

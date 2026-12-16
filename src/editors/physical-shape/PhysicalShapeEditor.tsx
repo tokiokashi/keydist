@@ -80,7 +80,7 @@ function plain<T>(value: T, onChange: (next: T) => void): OptionBinding<T> {
 }
 
 const SHAPE_HELP =
-  '物理配列は、組み込みか自作の物理配列を複製して作ります。キーの数と並びは複製元のまま変わらず、変えられるのは段ごとのずれ、列ごとのずれ、分割、親指のキーの位置です。値の単位は文字キー1個分の幅（u）で、段ごとのずれは段を右へ、列ごとのずれは列を下へずらす量です。作った物理配列は、条件の既定の物理配列とSetupの物理配列から選べます。';
+  '組み込みか自作の物理配列の複製です。段ごとのずれ、列ごとのずれ、分割、親指のキーの位置を設定します。キーの数と並びは複製元と同じで、値の単位は文字キー1個分の幅（u）です。段ごとのずれは段の右方向への移動量、列ごとのずれは列の下方向への移動量です。作成した物理配列は条件の既定の物理配列とSetupの物理配列の選択欄に表示されます。';
 
 /**
  * 自作の物理配列を見る・複製する・編集する画面。
@@ -138,7 +138,7 @@ export function PhysicalShapeEditor({
     <article className="physical-shape" data-physical-shape-editor>
       <div className="physical-shape-title">
         <h1>{PHYSICAL_SHAPE_LABEL}</h1>
-        <InfoButton name="物理配列の作り方" description={SHAPE_HELP} />
+        <InfoButton name="物理配列" description={SHAPE_HELP} />
       </div>
       <div className="physical-shape-toolbar">
         <button type="button" disabled={!canUndo} onClick={onUndo}>
@@ -204,7 +204,6 @@ export function PhysicalShapeEditor({
                 組み込みの物理配列のため、編集できません。
               </p>
             )}
-            {shapes.length === 0 ? <p className="physical-shape-note">自作の物理配列はありません。</p> : null}
           </section>
 
           {shape === undefined ? null : (

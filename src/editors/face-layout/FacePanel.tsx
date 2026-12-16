@@ -427,10 +427,10 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange, 
         ) : null}
         {triggered && (face.mode === undefined || face.mode === 'simultaneous') ? (
           <SelectField<TriggerOrder>
-            label="同時押しの順序を縛る"
+            label="同時押しの順序を決める"
             value={face.triggerOrder}
             options={TRIGGER_ORDER_LABEL}
-            unset="縛らない"
+            unset="決めない"
             dataName="trigger-order"
             invalid={pathsOf('triggerOrder')}
             onChange={(triggerOrder) => onChange(patchFace(face, { triggerOrder }))}
