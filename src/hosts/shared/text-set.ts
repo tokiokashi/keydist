@@ -137,7 +137,7 @@ export function useTextSet(texts: readonly BuiltinText[] | undefined, source: Te
     if (!active) return;
     for (const text of texts) {
       const lazy = text.lazyBody;
-      if (lazy !== undefined && corpusBodyStatus(lazy.sampleId) === 'idle') void requestCorpusBody(lazy.sampleId, lazy.fileName, loader);
+      if (lazy !== undefined && corpusBodyStatus(lazy.sampleId) === 'idle') void requestCorpusBody(lazy.sampleId, lazy.fileName, text.language, loader);
     }
   }, [active, texts, loader]);
 
