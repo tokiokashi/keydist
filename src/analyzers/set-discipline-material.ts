@@ -9,6 +9,7 @@ import { builtinDisciplineLayout } from './discipline-material.ts';
 import { LAYOUT_MISSING_REASON, type AnalysisTarget } from '#input/setup/index.ts';
 import { ALL_FINGERS, buildGeometry, type Finger, type Geometry, type Key } from '#input/shapes/geometry.ts';
 import { DEFAULT_METRIC_CONDITIONS, type Metrics } from '#interpretation/metrics.ts';
+import { analyzeStrokeStructure } from '#interpretation/structure/aggregate.ts';
 import { generateTrace, type Press, type Stroke, type StrokeParticipation, type Trace, type TracePolicy } from '#trace/generate.ts';
 import type { Layout } from '#input/layouts/types.ts';
 
@@ -41,14 +42,17 @@ export const UNUSED_REQUEST_TRACE: TraceRequester = {
   },
 };
 
-/** メンバーの`requestTrace`・`analysis`・`remember`の既定を持つ。`trace`と`metrics`は抽出ごとに渡す。 */
+/**
+ * メンバーの`requestTrace`・`analysis`・`remember`の既定を持つ。`trace`と`metrics`は抽出ごとに渡す。
+ * `analysis`の既定は、渡した`trace`の打鍵に既定の解釈で構造解析を当てた結果にする。
+ */
 export function disciplineMember(
   target: AnalysisTarget,
   parts: Pick<AnalyzerSetMember, 'trace' | 'metrics'> & Partial<AnalyzerSetMember>,
 ): AnalyzerSetMember {
   return {
     target,
-    analysis: { chains: [], arpeggios: [] } as unknown as AnalyzerSetMember['analysis'],
+    analysis: analyzeStrokeStructure(parts.trace.strokes),
     requestTrace: UNUSED_REQUEST_TRACE,
     remember: noRemember,
     ...parts,

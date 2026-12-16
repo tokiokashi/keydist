@@ -19,7 +19,7 @@ import { DISCIPLINE_TRACE, disciplineMetrics, disciplinePress, disciplineStroke 
 import { DEFAULT_HAND_RHYTHM_OPTIONS } from '#analyzers/hand-rhythm/options.ts';
 import { ALTERNATE_COMPARISON_OPTIONS, COMPARISON_COLUMNS, DEFAULT_COMPARISON_OPTIONS, comparisonOptions } from './options.ts';
 
-/** テスト用の`Trace`の打鍵に、既定の解釈で構造解析を当てた集計。打鍵の構造の列を見ないテストに渡す。 */
+/** テスト用の`Trace`の打鍵に、既定の解釈で構造解析を当てた集計。打鍵の構造の列を見ないテストと、3列を上書きして使うテストに渡す。 */
 const DISCIPLINE_ANALYSIS = analyzeStrokeStructure(DISCIPLINE_TRACE.strokes);
 
 /**
