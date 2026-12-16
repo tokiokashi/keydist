@@ -10,6 +10,7 @@ import { noRemember } from '#analyzers/contract.ts';
 import { computeFingerDistanceExtraction } from '#analyzers/finger-distance/extract.ts';
 import { computeMetrics } from '#interpretation/metrics.ts';
 import { findOptionsKeyDisciplineViolations, findViewOptionsExtractionViolations } from '#analyzers/options.ts';
+import { analyzeStrokeStructure } from '#interpretation/structure/aggregate.ts';
 import { analyzeHandRhythm } from '#interpretation/structure/hand-rhythm.ts';
 import { handRhythmDefinition } from '#analyzers/hand-rhythm/extract.ts';
 import { pairRowsOf } from '#analyzers/hand-rhythm/value-rows.ts';
@@ -17,6 +18,9 @@ import { computeComparisonExtraction, computeComparisonRowValues } from './extra
 import { DISCIPLINE_TRACE, disciplineMetrics, disciplinePress, disciplineStroke } from '../set-discipline-material.ts';
 import { DEFAULT_HAND_RHYTHM_OPTIONS } from '#analyzers/hand-rhythm/options.ts';
 import { ALTERNATE_COMPARISON_OPTIONS, COMPARISON_COLUMNS, DEFAULT_COMPARISON_OPTIONS, comparisonOptions } from './options.ts';
+
+/** テスト用の`Trace`の打鍵に、既定の解釈で構造解析を当てた集計。打鍵の構造の列を見ないテストと、3列を上書きして使うテストに渡す。 */
+const DISCIPLINE_ANALYSIS = analyzeStrokeStructure(DISCIPLINE_TRACE.strokes);
 
 /**
  * `computeComparisonRowValues`（`extract.ts`）が、`interpretation/metrics.ts`の
@@ -62,12 +66,12 @@ test('computeComparisonRowValues: interpretation/metrics.tsを同条件で直接
     reading: resolution.input.reading,
   });
 
-  const engineMetrics = cache.getInterpretation(resolution.input).metrics;
+  const { metrics: engineMetrics, analysis: engineAnalysis } = cache.getInterpretation(resolution.input);
   // 実行値の確認（AGENTS.md「数値は必ず実行して出す」）: engine経由・直接呼び出しの
   // どちらも同じ入力なので、同じ値になるはず（テスト自身の前提確認）。
   assert.equal(engineMetrics.totalUnits, directMetrics.totalUnits);
 
-  const row = computeComparisonRowValues(engineMetrics, traceResult.trace);
+  const row = computeComparisonRowValues(engineMetrics, traceResult.trace, engineAnalysis);
   const adjacentMean = directMetrics.adjacent.reduce((sum, item) => sum + item.meanExcess, 0) / directMetrics.adjacent.length;
   const adjacentStdDev = directMetrics.adjacent.reduce((sum, item) => sum + item.stdDev, 0) / directMetrics.adjacent.length;
 
@@ -177,7 +181,7 @@ function handRhythmRowOf(layoutId: string, text: string, language: 'en' | 'ja') 
   const cache = createEngineCache();
   const { trace } = cache.getTrace(resolution.input);
   const { metrics, analysis } = cache.getInterpretation(resolution.input);
-  const row = computeComparisonRowValues(metrics, trace);
+  const row = computeComparisonRowValues(metrics, trace, analysis);
   const extracted = cache.getExtraction(resolution.input, handRhythmDefinition, DEFAULT_HAND_RHYTHM_OPTIONS).extracted;
   return { row, extracted, analysis };
 }
@@ -191,6 +195,23 @@ test('打鍵の構造の列: engineが同じTraceに当てた構造解析の集�
     assert.equal(row.redirectPivotShare, redirect.pivots.rate * 100, layoutId);
     assert.ok(row.arpeggioActionShare <= row.rollActionShare, layoutId);
   }
+});
+
+test('打鍵の構造の列: 3つの割合を、集計のそれぞれの値から取り違えずに読む', () => {
+  const { aggregate } = DISCIPLINE_ANALYSIS;
+  const coverage = (rate: number) => ({ strokes: 0, rate });
+  const analysis = {
+    aggregate: {
+      ...aggregate,
+      roll: { ...aggregate.roll, anyRoll: coverage(0.1) },
+      arpeggio: { ...aggregate.arpeggio, coverage: coverage(0.2) },
+      redirect: { ...aggregate.redirect, pivots: coverage(0.3) },
+    },
+  };
+  const row = computeComparisonRowValues(disciplineMetrics(1), DISCIPLINE_TRACE, analysis);
+  assert.equal(row.rollActionShare, 10);
+  assert.equal(row.arpeggioActionShare, 20);
+  assert.equal(row.redirectPivotShare, 30);
 });
 
 test('Hand Rhythmの列: 左右の手の交互のペインの抽出と同じ値で、列どうしを取り違えない', () => {
@@ -238,12 +259,12 @@ test('Hand Rhythmの列: 両手の打鍵を含む組の割合は、押す手が�
   assert.equal(aggregate.switches, 2.5);
   assert.equal(aggregate.continuations, 2.5);
   assert.equal(aggregate.bothHandPairs, 2);
-  const row = computeComparisonRowValues(disciplineMetrics(1), { ...DISCIPLINE_TRACE, strokes });
+  const row = computeComparisonRowValues(disciplineMetrics(1), { ...DISCIPLINE_TRACE, strokes }, analyzeStrokeStructure(strokes));
   assert.equal(row.bothHandPairShare, (2 / 5) * 100);
 });
 
 test('Hand Rhythmの列: 打鍵が無い入力では、割合と件数が0で、平均と最長の長さは値なし', () => {
-  const row = computeComparisonRowValues(disciplineMetrics(0), { ...DISCIPLINE_TRACE, strokes: [] });
+  const row = computeComparisonRowValues(disciplineMetrics(0), { ...DISCIPLINE_TRACE, strokes: [] }, analyzeStrokeStructure([]));
   for (const column of [
     'handSwitches',
     'handContinuations',
@@ -276,7 +297,7 @@ test('右手距離率: 指ごとの距離のAnalyzerの右手の小計と同じ�
     const cache = createEngineCache();
     const { metrics } = cache.getInterpretation(resolution.input);
     const right = computeFingerDistanceExtraction(metrics).hands.right;
-    const row = computeComparisonRowValues(metrics, cache.getTrace(resolution.input).trace);
+    const row = computeComparisonRowValues(metrics, cache.getTrace(resolution.input).trace, cache.getInterpretation(resolution.input).analysis);
     assert.ok(Math.abs(row.rightHandDistanceShare - right.distanceShare * 100) < 1e-9, text);
   }
 });
@@ -297,7 +318,7 @@ test('右手アクション率: 層キーも同時押しも使わない打鍵で
     if (!resolution.ok) return;
     const cache = createEngineCache();
     const { metrics } = cache.getInterpretation(resolution.input);
-    const row = computeComparisonRowValues(metrics, cache.getTrace(resolution.input).trace);
+    const row = computeComparisonRowValues(metrics, cache.getTrace(resolution.input).trace, cache.getInterpretation(resolution.input).analysis);
     assert.ok(Math.abs(row.rightHandActionShare - row.rightHandPressShare) < 1e-9, text);
   }
 });
@@ -321,7 +342,7 @@ test('右手距離率: 右手だけ・左手だけ・0の入力で、親指を�
   const { trace } = cache.getTrace(resolution.input);
   const only = (fingers: readonly Finger[]) => Object.assign({ ...zero }, ...fingers.map((finger) => ({ [finger]: 1 })));
   const row = (perFinger: Record<Finger, number>, perFingerPresses: Record<Finger, number>) =>
-    computeComparisonRowValues({ ...base, perFinger, perFingerPresses }, trace);
+    computeComparisonRowValues({ ...base, perFinger, perFingerPresses }, trace, DISCIPLINE_ANALYSIS);
 
   const none = row(zero, zero);
   assert.equal(none.rightHandDistanceShare, 0);
@@ -397,14 +418,18 @@ test('optionsDiscipline: affectsの宣言どおりの入れ忘れが無い（比
 
 test('文字数に関わる5つの比: 値を持たない（null）時は、列の値がNaNになり0を当てはめない', () => {
   const none = { textCharsPerAction: null, actionsPerTextChar: null, actionsPerUnit: null, textCharsPerUnit: null, unitsPerTextChar: null };
-  const row = computeComparisonRowValues({ ...disciplineMetrics(0), ...none }, DISCIPLINE_TRACE);
+  const row = computeComparisonRowValues({ ...disciplineMetrics(0), ...none }, DISCIPLINE_TRACE, DISCIPLINE_ANALYSIS);
   for (const id of ['textCharsPerAction', 'actionsPerTextChar', 'actionsPerUnit', 'textCharsPerUnit', 'unitsPerTextChar'] as const) {
     assert.ok(Number.isNaN(row[id]), id);
   }
   // アクション/文字を持たない古い形の値でも、表示は値が無い扱いになり壊れない
   const { actionsPerTextChar: _omitted, ...withoutField } = disciplineMetrics(6);
-  assert.ok(Number.isNaN(computeComparisonRowValues(withoutField as ReturnType<typeof disciplineMetrics>, DISCIPLINE_TRACE).actionsPerTextChar));
-  const valued = computeComparisonRowValues(disciplineMetrics(6), DISCIPLINE_TRACE);
+  assert.ok(
+    Number.isNaN(
+      computeComparisonRowValues(withoutField as ReturnType<typeof disciplineMetrics>, DISCIPLINE_TRACE, DISCIPLINE_ANALYSIS).actionsPerTextChar,
+    ),
+  );
+  const valued = computeComparisonRowValues(disciplineMetrics(6), DISCIPLINE_TRACE, DISCIPLINE_ANALYSIS);
   for (const id of ['textCharsPerAction', 'actionsPerTextChar', 'actionsPerUnit', 'textCharsPerUnit', 'unitsPerTextChar'] as const) {
     assert.ok(Number.isFinite(valued[id]), id);
   }
