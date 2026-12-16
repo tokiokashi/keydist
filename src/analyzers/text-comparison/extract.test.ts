@@ -64,7 +64,7 @@ function member(layoutId: string, textSet: readonly TextSetEntry[]): EngineSetMe
 function comparisonValues(layoutId: string, source: SourceText): ControlColumnValues {
   const input = resolve(layoutId, source);
   const cache = createEngineCache();
-  const values = computeComparisonRowValues(cache.getInterpretation(input).metrics, cache.getTrace(input).trace);
+  const values = computeComparisonRowValues(cache.getInterpretation(input).metrics, cache.getTrace(input).trace, cache.getInterpretation(input).analysis);
   return Object.fromEntries(CONTROL_COLUMN_IDS.map((id) => [id, values[id]])) as ControlColumnValues;
 }
 
