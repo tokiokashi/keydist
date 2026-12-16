@@ -79,4 +79,5 @@
 | [0037](0037-keep-held-shift-without-breaks.md) | 薙刀式私家版は、シフトを押し続ける時、押しているシフトのキーで打てる入力をそのキーで打つ。打鍵の区切りは持たない | 採用 |
 | [0038](0038-right-hand-action-share-counts-each-hand.md) | 右手アクション率は、両手のアクションを左右に1回ずつ数え、手の集合はHand Rhythmのものを使う | 採用 |
 | [0039](0039-right-key-share-skips-chorded-thumbs.md) | 右手キー率は、親指以外のキーと同時に押した親指の押下を数えない | 採用 |
-| [0040](0040-user-physical-shapes-by-duplicating-builtins.md) | 自作の物理配列は組み込みの複製として作り、キーの集合を変えずにuだけで編集する | 採用 |
+| [0040](0040-english-corpus-keeps-case-and-punctuation.md) | 英語の同梱のテキストは、大文字と句読点を原文のまま残し、記号だけをASCIIの文字に直す | 採用 |
+| [0041](0041-user-physical-shapes-by-duplicating-builtins.md) | 自作の物理配列は組み込みの複製として作り、キーの集合を変えずにuだけで編集する | 採用 |
