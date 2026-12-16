@@ -139,11 +139,6 @@ export function LayoutDraftMeasure({ env, request }: LayoutDraftMeasureProps) {
           読みの辞書を読み込めませんでした。漢字は読みに直さず、打てない文字として数えています
         </p>
       ) : null}
-      {draft === undefined ? (
-        <p className="face-layout-warning" role="status" data-layout-draft-measure-blocked>
-          保存できない入力があるため、編集中の数値を表示していません
-        </p>
-      ) : null}
       {failures.map((message) => (
         <p key={message} className="face-layout-error" role="alert" data-layout-draft-measure-error>
           {message}
