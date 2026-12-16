@@ -50,6 +50,12 @@ export interface Key extends Point {
   width?: number;
 }
 
+/** 分割する物理配列の分割。`at` 以降の列のxに `gap` [u] を加えている */
+export interface GeometrySplit {
+  readonly at: number;
+  readonly gap: number;
+}
+
 export interface Geometry {
   id: string;
   name: string;
@@ -68,6 +74,8 @@ export interface Geometry {
   fingerCandidates: Map<string, readonly Finger[]>;
   /** この物理配列の構築に使った指割り当て（仕様 §4.2準拠。出力に併記するため保持する） */
   assignment: FingerAssignment;
+  /** 分割する物理配列の分割。分割しない物理配列は持たない */
+  split?: GeometrySplit;
 }
 
 /**
@@ -696,6 +704,7 @@ export function buildGeometry(shape: PhysicalShape | PresetGeometryKind, assignm
     homes,
     fingerCandidates,
     assignment,
+    ...(splits ? { split: { at: splitAt, gap: splitGap } } : {}),
   };
 }
 

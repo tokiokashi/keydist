@@ -1,5 +1,5 @@
 import { useId, type KeyboardEvent } from 'react';
-import type { Key } from '#input/shapes/geometry.ts';
+import type { GeometrySplit, Key } from '#input/shapes/geometry.ts';
 import { bandThicknessRatio } from './band-thickness.ts';
 import { keyAriaLabel } from './key-aria-label.ts';
 import { drawnKeySpans } from '#input/shapes/drawn-key-spans.ts';
@@ -50,6 +50,8 @@ export interface PhysicalKeyboardProps {
   readonly keyViews?: ReadonlyMap<string, PhysicalKeyboardKeyView> | undefined;
   readonly ariaLabel?: string | undefined;
   readonly geometryId?: string | undefined;
+  /** キーを持つ物理配列の分割。渡すと、左右の手の間を詰めて描く */
+  readonly split?: GeometrySplit | undefined;
   readonly unit?: number | undefined;
   readonly showSecondary?: boolean | undefined;
   readonly horizontalAlign?: 'left' | 'center' | undefined;
@@ -72,6 +74,7 @@ export function PhysicalKeyboard({
   keyViews = new Map(),
   ariaLabel = '物理キーボード',
   geometryId,
+  split,
   unit = DEFAULT_UNIT,
   showSecondary = true,
   horizontalAlign = 'center',
@@ -84,7 +87,7 @@ export function PhysicalKeyboard({
   const standard = geometryId === undefined ? undefined : keyboardStandardForGeometryId(geometryId);
   const gap = unit * GAP_RATIO;
   const pad = unit * PAD_RATIO;
-  const spans = drawnKeySpans(keys);
+  const spans = drawnKeySpans(keys, { split });
   const positioned = keys.map((key) => {
     const span = spans.get(key.id)!;
     const width = Math.max(unit * span.width - gap, unit / 4);
