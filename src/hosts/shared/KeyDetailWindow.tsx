@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { distanceRows, faceRows, keyName, keyPatternGroups, originRows, rankedCounts, roleSetLabel, shareText } from '#analyzers/key-detail-view.ts';
+import {
+  distanceRows,
+  faceRows,
+  keyName,
+  keyPatternGroups,
+  originRows,
+  rankedCounts,
+  roleSetLabel,
+  sameFingerPairRows,
+  shareText,
+} from '#analyzers/key-detail-view.ts';
 import type { Layout } from '#input/layouts/types.ts';
 import type { Geometry } from '#input/shapes/geometry.ts';
 import { keyboardStandardForGeometryId } from '#input/shapes/key-labels.ts';
@@ -80,6 +90,7 @@ function CountTable({
 function DetailTables({ detail, standard }: { readonly detail: KeyDetail; readonly standard: ReturnType<typeof keyboardStandardForGeometryId> }) {
   const { presses } = detail;
   const previous = rankedCounts(detail.previousChars);
+  const pairs = sameFingerPairRows(detail.sameFingerPairs);
   return (
     <>
       <Section title="押し方">
@@ -102,6 +113,14 @@ function DetailTables({ detail, standard }: { readonly detail: KeyDetail; readon
           ]}
         />
       </Section>
+      {pairs.length === 0 ? null : (
+        <Section title="同指連続の連接">
+          <CountTable
+            head={['連接', '打数', '割合']}
+            rows={pairs.map((row) => ({ key: row.id, cells: [row.label, row.count, shareText(row.count, presses)] }))}
+          />
+        </Section>
+      )}
       <Section title="移動の起点">
         <CountTable
           head={['起点', '直前の位置から', 'ホームから']}

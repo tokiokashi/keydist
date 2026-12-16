@@ -47,6 +47,10 @@ export const COMPARISON_BAR_SCALE: Readonly<Record<ComparisonColumnId, Compariso
   // Bigramの組の種類数。0は組が現れていない。
   physicalBigramCombinations: 'zero',
   logicalBigramCombinations: 'zero',
+  // コンボの数と命中の回数。0は該当が無い。
+  comboDefinitions: 'zero',
+  comboMatched: 'zero',
+  comboHits: 'zero',
   // 割合（%）。0は該当が無い。
   alternationCoverage: 'zero',
   sameHandContinuationRate: 'zero',

@@ -46,7 +46,7 @@ export interface ComboDiagramItem {
   readonly outputs: ReadonlyMap<string, string>;
 }
 
-function faceTriggerText(layout: Layout, face: Face, standard: PhysicalKeyboardStandard | undefined): string {
+export function faceTriggerText(layout: Layout, face: Face, standard: PhysicalKeyboardStandard | undefined): string {
   return face.presentationTriggerText ?? triggerChordsDisplayText(layout, displayTriggerChords(face), standard);
 }
 

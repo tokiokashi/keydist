@@ -41,7 +41,7 @@ import {
  * builtinWordReadingCorrections, presets, workspaces, personalSpeed, analyzerOptions }`。後ろの4つは`UserAssetsExtras`（`user-assets-extras.ts`）で、
  * 無ければ空として読む。
  * 配列・規則・指の割り当て・コンボの組・Setupの5つは、プリセットとWorkspaceのファイルに同梱する資産（`UserAssetsBundle`）と共通で、
- * 自作の物理配列（`shapes`）とテキストはこのファイルだけが持つ（ほかのファイルは物理配列を参照（id）でしか持たない）。`format` は書く直前に
+ * 自作の物理配列（`shapes`）はこのファイルだけが持つ（ほかのファイルは物理配列を参照（id）でしか持たない）。テキストは、このファイルが全部を持ち（`UserTextsBundle`）、Workspaceのファイルは選んでいる自作のテキストだけを持ち、プリセットのファイルはテキストを持たない。`format` は書く直前に
  * `platform/browser-download.ts` が付け、読む時は `format` を見てからこのcodecへ渡す（プリセットのファイルと同じ封筒）。
  */
 
@@ -107,8 +107,22 @@ function withoutUnseen(text: UserText): UserText {
   return rest;
 }
 
+/** 自作のテキストの並びを読む。`path`は診断のpathの先頭。「新しい」の印は運ばないので外す。 */
+export function decodeUserTextList(value: unknown, path: string, diagnostics: CodecDiagnostic[]): UserText[] {
+  return decodeUserTexts(value, path, diagnostics).map(withoutUnseen);
+}
+
+/** 自作のテキストの並びを書く。 */
+export function encodeUserTextList(texts: readonly UserText[]): Record<string, unknown>[] {
+  return texts.map((text) => ({
+    ...withoutUnseen(text),
+    ...(text.readingCorrections === undefined ? {} : { readingCorrections: { ...text.readingCorrections } }),
+    ...(text.wordReadingCorrections === undefined ? {} : { wordReadingCorrections: text.wordReadingCorrections.map((entry) => ({ ...entry })) }),
+  }));
+}
+
 function decodeUserTextsBundle(payload: Record<string, unknown>, diagnostics: CodecDiagnostic[]): UserTextsBundle {
-  const texts = decodeUserTexts(payload.texts, 'texts', diagnostics).map(withoutUnseen);
+  const texts = decodeUserTextList(payload.texts, 'texts', diagnostics);
   const decoded = decodeBuiltinReadingCorrections(payload.builtinReadingCorrections, 'builtinReadingCorrections', diagnostics) ?? {};
   const builtinReadingCorrections: Record<string, ReadingCorrections> = {};
   for (const [id, corrections] of Object.entries(decoded)) {
@@ -132,11 +146,7 @@ function decodeUserTextsBundle(payload: Record<string, unknown>, diagnostics: Co
 
 function encodeUserTextsBundle(value: UserTextsBundle): Record<string, unknown> {
   return {
-    texts: value.texts.map((text) => ({
-      ...withoutUnseen(text),
-      ...(text.readingCorrections === undefined ? {} : { readingCorrections: { ...text.readingCorrections } }),
-      ...(text.wordReadingCorrections === undefined ? {} : { wordReadingCorrections: text.wordReadingCorrections.map((entry) => ({ ...entry })) }),
-    })),
+    texts: encodeUserTextList(value.texts),
     builtinReadingCorrections: Object.fromEntries(Object.entries(value.builtinReadingCorrections).map(([id, corrections]) => [id, { ...corrections }])),
     builtinWordReadingCorrections: Object.fromEntries(
       Object.entries(value.builtinWordReadingCorrections).map(([id, corrections]) => [id, corrections.map((entry) => ({ ...entry }))]),
