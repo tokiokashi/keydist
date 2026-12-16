@@ -438,12 +438,7 @@ function FigureView({ figure, language, pinned, hovered, onHover, onLeave, onTog
                   {scatterCaption(axes, language)}
                 </figcaption>
               </figure>
-              <div
-                ref={readoutsRef}
-                className="scatter-readouts"
-                data-scatter-readouts=""
-                aria-live="off"
-              >
+              <div ref={readoutsRef} className="scatter-readouts" data-scatter-readouts="" aria-live="off">
                 {READOUT_SLOTS.slice(0, slotCount).map((slot, index) => {
                   const shown = shownReadouts[index];
                   return (
