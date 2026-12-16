@@ -14,7 +14,7 @@ import {
   type TransitionSegment,
 } from './view-model.ts';
 import { formatActionCount } from '../unit-words.ts';
-import type { AnalyzerSettingsProps, SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
+import type { SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
 import './structure-view.css';
 
 /**
@@ -158,17 +158,11 @@ export function StructureBody({ extracted }: SingleBodyProps<StructureExtracted,
   );
 }
 
-/** 設定できる項目は無いので、小窓は空の枠のままにする。 */
-export function StructureSettings(_props: AnalyzerSettingsProps<StructureOptions>) {
-  return null;
-}
-
 /** ペインに渡すもの（`analyzers/pane-parts.tsx`）。 */
 export const structureAnalyzer = {
   definition: structureDefinition,
   ...STRUCTURE_PANE_META,
   Body: StructureBody,
-  Settings: StructureSettings,
   defaultOptions: DEFAULT_STRUCTURE_OPTIONS,
   urlOptions: structureOptions,
 } satisfies SingleAnalyzerPaneParts<StructureOptions, StructureExtracted>;
