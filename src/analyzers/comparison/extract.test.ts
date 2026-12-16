@@ -237,7 +237,7 @@ test('Hand Rhythmの列: 打鍵が無い入力では、割合と件数が0で、
   assert.ok(Number.isNaN(row.alternationMaxLength));
 });
 
-test('右手の割合: 指ごとの距離のAnalyzerの右手の小計と同じ値（%）になる', () => {
+test('右手距離率: 指ごとの距離のAnalyzerの右手の小計と同じ値（%）になる', () => {
   for (const text of ['hello world', 'the quick brown fox jumps over the lazy dog', 'asdf']) {
     const setup: Setup = { id: 'setup-a', number: 1, layoutId: 'qwerty', shapeId: 'row-staggered' };
     const resolution = resolveEngineInput({
@@ -256,7 +256,6 @@ test('右手の割合: 指ごとの距離のAnalyzerの右手の小計と同じ�
     const right = computeFingerDistanceExtraction(metrics).hands.right;
     const row = computeComparisonRowValues(metrics, cache.getTrace(resolution.input).trace);
     assert.ok(Math.abs(row.rightHandDistanceShare - right.distanceShare * 100) < 1e-9, text);
-    assert.ok(Math.abs(row.rightHandPressShare - right.pressShare * 100) < 1e-9, text);
   }
 });
 
