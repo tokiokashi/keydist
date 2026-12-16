@@ -7,8 +7,6 @@ import {
   type SetAnalyzerWarmup,
 } from '#analyzers/contract.ts';
 import { analysisTargetKey } from '#input/setup/index.ts';
-import { BUILTIN_TEXTS, type BuiltinText } from '#input/text/builtin.ts';
-import { CORPUS_ENTRIES } from '#input/text/samples.ts';
 import { DEFAULT_METRIC_CONDITIONS } from '#interpretation/metrics.ts';
 import { readyTextSetEntry, textSetKey, type TextSetEntry } from '#interpretation/text-set.ts';
 import { generateTrace } from '#trace/generate.ts';
@@ -26,18 +24,10 @@ import { ALTERNATE_TEXT_COMPARISON_OPTIONS, DEFAULT_TEXT_COMPARISON_OPTIONS, tex
  */
 
 /**
- * 並べるテキスト。組み込みのうち、選んだ時に本文を読み込むテキストから、他のテキストを混ぜた「混合」を除いた13本。
- * 並びは組み込みの一覧と同じ順で、横軸の並びになる。
+ * 並べるテキストの本数（`texts.ts`の`TEXT_COMPARISON_TEXTS`の長さ）。先に求める段の数に使う。
+ * 計算用のWorkerに組み込みのテキストの一覧と本文を入れないよう、この抽出は一覧をimportせず、本数だけを持つ。
  */
-export const TEXT_COMPARISON_TEXTS: readonly BuiltinText[] = CORPUS_ENTRIES.filter((entry) => entry.language === 'ja' && entry.sampleId !== 'mixed').map(
-  (entry) => {
-    const text = BUILTIN_TEXTS.find((builtin) => builtin.lazyBody?.sampleId === entry.sampleId);
-    if (text === undefined) throw new Error(`組み込みのテキストに ${entry.sampleId} が無い`);
-    return text;
-  },
-);
-
-export const TEXT_COMPARISON_TEXT_IDS: readonly string[] = TEXT_COMPARISON_TEXTS.map((text) => text.id);
+export const TEXT_COMPARISON_TEXT_COUNT = 13;
 
 /** テキスト1本（列）の状態。`failure`は本文を取得できなかった（`body`）か、読みに直せなかった（`reading`）テキスト。 */
 export interface TextComparisonColumn {
@@ -102,7 +92,7 @@ export function computeTextComparisonRow(member: AnalyzerSetMember): TextCompari
  * 抽出全体（配列の数 × 13本）をひと息に計算しないための分け目になる。
  */
 export const textComparisonWarmup: SetAnalyzerWarmup = {
-  steps: TEXT_COMPARISON_TEXTS.length,
+  steps: TEXT_COMPARISON_TEXT_COUNT,
   run(member, step) {
     const entry = textSetOf(member)[step];
     if (entry?.status === 'ready') cellOf(member, entry);

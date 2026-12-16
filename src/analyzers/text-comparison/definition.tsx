@@ -10,7 +10,8 @@ import { FIGURE_INSET, FONT_SIZE } from '../figure-text.ts';
 import type { AnalyzerSettingsProps, FigureImageSource, SetAnalyzerPaneParts, SetBodyProps } from '../pane-parts.tsx';
 import { useSharedScale } from '../shared-scale.tsx';
 import { useElementWidth } from '../use-element-width.tsx';
-import { TEXT_COMPARISON_TEXTS, textComparisonDefinition, type TextComparisonExtracted } from './extract.ts';
+import { textComparisonDefinition, type TextComparisonExtracted } from './extract.ts';
+import { TEXT_COMPARISON_TEXTS } from './texts.ts';
 import {
   LEGEND_SWATCH_WIDTH,
   ownRangeOf,

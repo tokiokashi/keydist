@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { ControlColumnValues } from '../comparison-column-values.ts';
 import { FONT_SIZE, textWidth } from '../figure-text.ts';
-import { TEXT_COMPARISON_TEXT_IDS, type TextComparisonExtracted } from './extract.ts';
+import type { TextComparisonExtracted } from './extract.ts';
+import { TEXT_COMPARISON_TEXT_IDS } from './texts.ts';
 import {
   LEGEND_SWATCH_WIDTH,
   ownRangeOf,
