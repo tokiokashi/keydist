@@ -158,6 +158,7 @@ function assetsWith(overrides: SettingsCascadeOverrides, workspaces: readonly Wo
   return {
     setupLibrary,
     fingerAssignments: [],
+    userShapes: [],
     comboSets: [],
     textLibrary: emptyTextLibrary(),
     standaloneTextSelection: initialTextSelection(),

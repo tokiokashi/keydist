@@ -24,6 +24,7 @@ import { CORPUS_ENTRIES } from '#input/text/samples.ts';
 import { TEXT_LIBRARY_CODEC } from '#input/text/library-codec.ts';
 import { USER_FINGER_ASSIGNMENTS_CODEC, USER_FINGER_ASSIGNMENT_ID_PREFIX } from '#input/shapes/user-finger-assignments.ts';
 import { PHYSICAL_SHAPES } from '#input/shapes/geometry.ts';
+import { USER_SHAPES_CODEC, USER_SHAPE_ID_PREFIX } from '#input/shapes/user-geometries.ts';
 import { SETUP_LIBRARY_CODEC } from '#engine/setup-codec.ts';
 import { FINGER_ASSIGNMENT_REGISTRY } from '#engine/finger-assignment.ts';
 import { PRESET_LIBRARY_CODEC } from '#engine/preset-codec.ts';
@@ -125,6 +126,11 @@ const fingers = Object.values(FINGER_ASSIGNMENT_REGISTRY).map((assignment) => ({
 assertReadable('指の割り当て', USER_FINGER_ASSIGNMENTS_CODEC, USER_FINGER_ASSIGNMENTS_CODEC.encode(fingers), fingers.length, (value) => value.length);
 add('自作の指の割り当て（組み込みの全割り当てを写す）', sizeOf(USER_FINGER_ASSIGNMENTS_CODEC.encode(fingers)), `${fingers.length}件`);
 
+// 物理配列
+const userShapes = Object.values(PHYSICAL_SHAPES).map((shape) => ({ ...shape, id: `${USER_SHAPE_ID_PREFIX}${shape.id}` }));
+assertReadable('物理配列', USER_SHAPES_CODEC, USER_SHAPES_CODEC.encode(userShapes), userShapes.length, (value) => value.length);
+add('自作の物理配列（組み込みの全物理配列を写す）', sizeOf(USER_SHAPES_CODEC.encode(userShapes)), `${userShapes.length}件`);
+
 // Setup: 組み込みの配列ごとに、組み込みの物理配列を1つずつ
 const shapeIds = Object.values(PHYSICAL_SHAPES).map((shape) => shape.id);
 const setups = userLayouts.flatMap((layout, index) =>
@@ -183,6 +189,7 @@ add(
 const exportAssets = {
   userLayouts,
   userRomajiRules: rules,
+  userShapes,
   fingerAssignments: fingers,
   comboSets: [],
   setupLibrary: { setups, overrides: {} },

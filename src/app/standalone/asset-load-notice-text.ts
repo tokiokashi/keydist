@@ -9,6 +9,7 @@ import type { AssetLoadNotice } from './asset-syncs.ts';
 export const ASSET_NOTICE_LABELS: { readonly [K in keyof KeydistAssets]: string } = {
   setupLibrary: 'Setup',
   fingerAssignments: '自作の指の割り当て',
+  userShapes: '自作の物理配列',
   textLibrary: 'テキスト',
   standaloneTextSelection: 'テキストの選択',
   standaloneAnalyzerOptions: '解析設定',
