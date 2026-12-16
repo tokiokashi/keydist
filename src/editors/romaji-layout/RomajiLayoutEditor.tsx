@@ -6,6 +6,7 @@ import {
   chordOutputCount,
   contentOf,
   contentOfImported,
+  copiedLayoutName,
   hasBlockingProblem,
   isStageUserLayout,
   isImportedContent,
@@ -372,6 +373,16 @@ export function RomajiLayoutEditor({
     }
   };
 
+  // 保存済みの中身を写す。取り込み形式の配列は、段の文字・同時押しなどの出力・表示ラベルもそのまま写す
+  const duplicate = () => {
+    if (layout === undefined) return;
+    const id = newUserLayoutId();
+    const name = copiedLayoutName(layout.name);
+    if (isAlphaFaceUserLayout(layout)) onCreateFace(id, { ...contentOfFaceLayout(layout), name });
+    else onCreate(id, { ...contentOf(layout), name });
+    setSelectedId(id);
+  };
+
   const importFile = async (file: File) => {
     const result = importRomajiLayoutFile(file.name, await file.arrayBuffer());
     if (!result.ok) {
@@ -417,6 +428,9 @@ export function RomajiLayoutEditor({
                 </select>
               </label>
             )}
+            <button type="button" data-layout-duplicate disabled={isNew} onClick={duplicate}>
+              複製
+            </button>
             <button
               type="button"
               data-layout-create

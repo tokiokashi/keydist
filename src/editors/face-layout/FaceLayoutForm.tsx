@@ -8,7 +8,7 @@ import { FINGER_LABEL } from '#input/shapes/finger-names.ts';
 import { FINGERS, HOME_ROW, LEFT_COLUMN_KEYS, type FingerAssignment, type PhysicalKeyboardStandard } from '#input/shapes/geometry.ts';
 import { InfoButton } from '#ui/primitives/info-button.tsx';
 import { HOME_KEY_RULE_DESCRIPTION } from '../home-key/home-key-text.ts';
-import { faceSummary, keyLabel } from './face-editing.ts';
+import { faceSummary, keyLabel, swapKeys } from './face-editing.ts';
 import { FacePanel, geometryOf, initialStandard, NoticeList, ProblemList } from './FacePanel.tsx';
 
 /** 種類ごとの欄（かなの濁点・半濁点、英字のローマ字規則など）が、下書きと検査結果を読み書きするための引数。 */
@@ -165,6 +165,7 @@ export function FaceLayoutForm({ initial, fingerAssignments, isNew, onSubmit, on
           homeKeys={homeKeySet}
           problems={problemsOfFace(shownIndex)}
           onChange={setFace}
+          onSwapKeys={(a, b) => setDraft(swapKeys(draft, a, b))}
         />
       </fieldset>
 

@@ -3,7 +3,7 @@ import { blankFaceLayoutDraft, contentOfFaceLayout, draftOf } from '#input/layou
 import type { FaceLayoutContent, KanaLayoutContent } from '#input/layouts/face-layout-file.ts';
 import { importKanaLayoutFile } from '#input/layouts/import.ts';
 import { KANA_COVERAGE_GROUPS } from '#input/layouts/kana-coverage.ts';
-import { newUserLayoutId } from '#input/layouts/layout-edit.ts';
+import { copiedLayoutName, newUserLayoutId } from '#input/layouts/layout-edit.ts';
 import { isKanaFaceUserLayout, type UserLayout } from '#input/layouts/user-layouts.ts';
 import type { FingerAssignment } from '#input/shapes/geometry.ts';
 import { useHistoryShortcuts } from '#ui/primitives/use-history-shortcuts.ts';
@@ -138,6 +138,14 @@ export function KanaLayoutEditor({
     }
   };
 
+  // 保存済みの中身を写す。編集中で保存していない変更は写さない
+  const duplicate = () => {
+    if (layout === undefined) return;
+    const id = newUserLayoutId();
+    onCreate(id, { ...contentOfFaceLayout(layout), name: copiedLayoutName(layout.name) });
+    setSelectedId(id);
+  };
+
   const importFile = async (file: File) => {
     const result = importKanaLayoutFile(file.name, await file.arrayBuffer());
     if (!result.ok) {
@@ -178,6 +186,9 @@ export function KanaLayoutEditor({
                 </select>
               </label>
             )}
+            <button type="button" data-kana-duplicate disabled={isNew} onClick={duplicate}>
+              複製
+            </button>
             <button
               type="button"
               data-kana-create

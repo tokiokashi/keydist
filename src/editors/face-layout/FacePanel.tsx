@@ -116,13 +116,18 @@ interface FacePanelProps {
   readonly homeKeys: ReadonlySet<string>;
   readonly problems: readonly FaceLayoutProblem[];
   readonly onChange: (face: DraftFace) => void;
+  /** 2つのキーの割り当てを入れ替える。入れ替えは全部の面に及ぶので、下書き全体を書き換える親が受け持つ。 */
+  readonly onSwapKeys: (a: string, b: string) => void;
 }
 
-/** 選んだ面の編集。キーボードの図の上でキーを選び、出力と切り替えのキーを決める。 */
-export function FacePanel({ kind, face, standard, homeKeys, problems, onChange }: FacePanelProps) {
+/** 選んだ面の編集。キーボードの図の上でキーを選び、出力と切り替えのキーを決める・キーの割り当てを入れ替える。 */
+export function FacePanel({ kind, face, standard, homeKeys, problems, onChange, onSwapKeys }: FacePanelProps) {
   const [selectedKey, setSelectedKey] = useState<string | undefined>(undefined);
-  const [operation, setOperation] = useState<'output' | 'trigger'>('output');
+  const [operation, setOperation] = useState<'output' | 'trigger' | 'swap'>('output');
   const [announcement, setAnnouncement] = useState('');
+  // 入れ替えで先に選んだキーと、入れ替えた後の知らせ
+  const [swapFrom, setSwapFrom] = useState<string | undefined>(undefined);
+  const [swapNotice, setSwapNotice] = useState('');
   // 段の欄に打っている途中の文字列。解釈できない間も欄に残す。`snapshot` は、その時点の段の出力
   const [rowTexts, setRowTexts] = useState<Readonly<Record<number, { readonly text: string; readonly snapshot: string }>>>({});
   const geometry = useMemo(() => geometryOf(standard), [standard]);
@@ -149,7 +154,7 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange }
         legend: face.outputs[key.id] ?? '',
         secondaryLegend: keyLabel(key.id, standard),
         trigger: isTrigger,
-        selected: operation === 'output' && selectedKey === key.id,
+        selected: operation === 'output' ? selectedKey === key.id : operation === 'swap' && swapFrom === key.id,
         home: homeKeys.has(key.id),
         disabled: noOutput,
         description:
@@ -158,11 +163,21 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange }
       });
     }
     return result;
-  }, [keys, face.trigger, face.outputs, standard, operation, selectedKey, homeKeys]);
+  }, [keys, face.trigger, face.outputs, standard, operation, selectedKey, swapFrom, homeKeys]);
 
   const offFigure = Object.keys(face.outputs).filter((key) => !geometry.keys.has(key));
 
   const onKeyClick = (key: Key) => {
+    if (operation === 'swap') {
+      if (swapFrom === undefined || swapFrom === key.id) {
+        setSwapFrom(swapFrom === key.id ? undefined : key.id);
+        return;
+      }
+      onSwapKeys(swapFrom, key.id);
+      setSwapFrom(undefined);
+      setSwapNotice(`${keyLabel(swapFrom, standard)}のキーと${keyLabel(key.id, standard)}のキーを入れ替えました`);
+      return;
+    }
     if (operation === 'trigger') {
       onChange(toggleTriggerKey(face, key.id));
       return;
@@ -240,6 +255,20 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange }
           />
           切り替えのキー
         </label>
+        <label className="face-layout-inline">
+          <input
+            type="radio"
+            name="face-operation"
+            checked={operation === 'swap'}
+            data-face-operation="swap"
+            onChange={() => {
+              setOperation('swap');
+              setSwapFrom(undefined);
+              setSwapNotice('');
+            }}
+          />
+          キーの入れ替え
+        </label>
       </fieldset>
 
       <div className="face-layout-figure" data-face-figure>
@@ -252,9 +281,17 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange }
           horizontalAlign="left"
           operable
           onKeyClick={onKeyClick}
-          onEscape={() => setSelectedKey(undefined)}
+          onEscape={() => {
+            setSelectedKey(undefined);
+            setSwapFrom(undefined);
+          }}
         />
       </div>
+      {operation === 'swap' ? (
+        <p className="face-layout-note" role="status" data-face-swap-notice>
+          {swapNotice}
+        </p>
+      ) : null}
       {offFigure.length === 0 ? null : <p className="face-layout-note">この図に無いキーの出力があります（{offFigure.join('・')}）。</p>}
 
       {operation === 'output' ? (
