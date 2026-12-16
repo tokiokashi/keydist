@@ -56,7 +56,7 @@ export interface RunChartSegments {
 export interface RunChartSeriesOk {
   readonly kind: 'ok';
   readonly targetKey: string;
-  /** 評価に渡したテキストの文字数（横軸の長さ）。 */
+  /** 計算に使ったテキストの文字数（横軸の長さ）。 */
   readonly inputChars: number;
   /**
    * 図に一度に出す範囲の境目（文字位置）。先頭は0、最後は`inputChars`で、`i`番目の範囲は`[ranges[i], ranges[i + 1])`。

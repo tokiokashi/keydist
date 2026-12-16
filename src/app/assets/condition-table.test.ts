@@ -73,7 +73,7 @@ test('配列の適用範囲の継承する値は、配列の推奨と全体の�
   assert.equal(romaji.layoutBase, 'oonishi');
 });
 
-test('全体の適用範囲は全体のレベルだけで解決し、指の割当の既定は全体の既定の物理配列から決まる', () => {
+test('全体の適用範囲は全体のレベルだけで解決し、指の割り当ての既定は全体の既定の物理配列から決まる', () => {
   const overrides: SettingsCascadeOverrides = {
     global: { defaultShapeId: 'jis-row-staggered' },
     layout: { qwerty: { windowSize: 9, defaultShapeId: 'row-staggered' } },
@@ -89,7 +89,7 @@ test('全体の適用範囲は全体のレベルだけで解決し、指の割�
   assert.deepEqual(rowOf(result.rows, 'defaultShapeId').origin, { kind: 'global' });
 });
 
-test('Workspaceの適用範囲は、そのWorkspaceの条件を差し込み、指の割当の既定はWorkspaceの既定の物理配列から決まる', () => {
+test('Workspaceの適用範囲は、そのWorkspaceの条件を差し込み、指の割り当ての既定はWorkspaceの既定の物理配列から決まる', () => {
   const workspace = workspaceWith({ defaultShapeId: 'jis-row-staggered', windowSize: 6 });
   const result = rowsOf(
     { kind: 'workspace', key: 'workspace:ws-1', title: 'ワークスペース', workspaceId: 'ws-1' },

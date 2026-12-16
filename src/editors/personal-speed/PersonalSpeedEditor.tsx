@@ -390,7 +390,7 @@ function ConfirmDiscard({ onConfirm, onCancel }: { readonly onConfirm: () => voi
         onCancel();
       }}
     >
-      <h2 id="personal-speed-confirm-title">保存した個人速度を全て破棄しますか</h2>
+      <h2 id="personal-speed-confirm-title">保存した個人速度を全て削除しますか</h2>
       <p>
         通常の速度、指ごとの同じキーを続けて打つ速さと移動の時間、方向別の速度、同時押しの上乗せ、文章を打つ時の打鍵の上乗せを全て消します。「元に戻す」で戻せます。再読み込みやタブを閉じた後は戻せません。
       </p>
@@ -851,7 +851,7 @@ export function PersonalSpeedEditor({
           やり直す
         </button>
         <button type="button" data-personal-speed-discard disabled={calibration === undefined || running} onClick={() => setConfirming(true)}>
-          全て破棄
+          全て削除
         </button>
       </div>
       <NoticeLines notice={notices.all} />
@@ -1113,7 +1113,7 @@ export function PersonalSpeedEditor({
             setConfirming(false);
             dropProblems();
             onDiscard();
-            setNotices({ all: { kind: 'message', text: '個人速度を破棄しました。' } });
+            setNotices({ all: { kind: 'message', text: '個人速度を削除しました。' } });
           }}
         />
       ) : null}

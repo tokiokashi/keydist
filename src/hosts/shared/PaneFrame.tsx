@@ -82,7 +82,7 @@ export interface PaneFrameProps {
   /** 見出しの右端に置く操作（個別画面の「Workspaceに追加」）。⋯と同じ位置に出す。 */
   readonly headerAction?: ReactNode | undefined;
   /**
-   * 解析設定をAnalyzerの既定値（`defaultOptions`）へ戻す。解析設定の小窓のヘッダーに「すべて初期値に戻す」を出す。
+   * 解析設定をAnalyzerの既定値（`defaultOptions`）へ戻す。解析設定の小窓のヘッダーに「すべて初期化」を出す。
    * 戻す先は個別画面でもWorkspaceでも既定値で、URLで開いた時の値や保存した値へは戻さない。
    */
   readonly onResetOptions?: (() => void) | undefined;
@@ -92,7 +92,7 @@ export interface PaneFrameProps {
    * 読み込み後にバッジが消えて見出しの並びが動くこともなくなる（済むまで出さない）。
    */
   readonly assetsReady?: boolean | undefined;
-  /** 対象の実体（配列・物理配列・指の割当）の名前。解決前（読み込み中）は省略する。 */
+  /** 対象の実体（配列・物理配列・指の割り当て）の名前。解決前（読み込み中）は省略する。 */
   readonly header?: ConditionHeaderInfo | undefined;
   /** Traceに効く条件の一覧。 */
   readonly conditionRows: readonly ConditionSummaryRow[];

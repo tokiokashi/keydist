@@ -56,8 +56,9 @@ export interface AnalyzerPaneParts<Definition, Options, BodyProps, TargetItemVal
   /** 本体の推奨幅 [rem]。省略すると既定（`recommended-width.ts`）。 */
   readonly recommendedWidthRem?: number;
   readonly Body: ComponentType<BodyProps>;
-  readonly Settings: ComponentType<AnalyzerSettingsProps<Options>>;
-  /** 解析設定の各項目の「既定値へ戻す」と、解析設定のヘッダーの「すべて初期値に戻す」（Workspaceは⋯の「解析設定を初期値に戻す」）の戻す先。 */
+  /** 解析設定の項目が無いAnalyzerは省く。省くと、ペインに解析設定のボタンが出ない。 */
+  readonly Settings?: ComponentType<AnalyzerSettingsProps<Options>>;
+  /** 解析設定の各項目の「既定値へ戻す」と、解析設定のヘッダーの「すべて初期化」（Workspaceは⋯の「解析設定を初期化」）の戻す先。 */
   readonly defaultOptions: Options;
   /** 対象の集合に属する、このAnalyzerだけの項目（比較表の基準）。 */
   readonly TargetItem?: ComponentType<AnalyzerTargetItemProps<TargetItemValue>>;
@@ -72,7 +73,7 @@ export interface KeySelectionProps {
   readonly selectedKeyId: string | undefined;
   /** 図のキーを押した。`anchor` は押したキーの要素で、小窓を寄せる基準になる */
   readonly onKeyPress: (keyId: string, anchor: Element) => void;
-  /** 選択を外す（キーにフォーカスがある間のEscape） */
+  /** 選択を解除（キーにフォーカスがある間のEscape） */
   readonly onClear: () => void;
 }
 
@@ -292,7 +293,7 @@ export interface PlaybackJump {
   readonly destination: 'pane' | 'page';
   /** 対象（`targetKey`）の打鍵再生へ移れるか。個別画面は常に移れる。Workspaceは、同じ対象を映す打鍵再生のペインがある時だけ。 */
   readonly available: (targetKey: string) => boolean;
-  /** 対象の打鍵再生の、文字位置（評価に渡したテキストの文字位置。先頭が0）へ移る。 */
+  /** 対象の打鍵再生の、文字位置（計算に使ったテキストの文字位置。先頭が0）へ移る。 */
   readonly jump: (targetKey: string, charPosition: number) => void;
 }
 
@@ -374,7 +375,7 @@ export interface SetAnalyzerPaneParts<Options, Extracted, RowContext>
   readonly ngramTable?: NgramTableDeclaration<Options>;
   /**
    * 評価に渡すテキストの代わりに測る、組み込みのテキストの組（並びは図と表の列の並び）。持つAnalyzerだけが宣言する。
-   * 宣言すると、ホストが本文を取得して読みに直し（利用者の読みの直しを当てる）、`ExtractionAssets.textSet`に載せる。
+   * 宣言すると、ホストが本文を取得して読みに直し（利用者の読みの修正を当てる）、`ExtractionAssets.textSet`に載せる。
    * 対象は日本語の最小のテキストで解決し、文脈バーのテキストは読まない。組の用意が済むまで依頼を出さない。
    */
   readonly textSet?: readonly BuiltinText[];

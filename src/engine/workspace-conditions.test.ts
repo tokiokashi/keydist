@@ -178,7 +178,7 @@ test('複数のレベルをまとめて消す: Workspaceと配列の上書きを
   assert.equal(undone.assets.setupLibrary.overrides.layout?.qwerty?.windowSize, 2);
 });
 
-test('プリセット: Workspaceのレベルへ保存・流し込みでき、全体の値には触らない', () => {
+test('プリセット: Workspaceのレベルへ保存・適用でき、全体の値には触らない', () => {
   let assets = assetsWithWorkspaces('w1');
   let history = emptyCommandHistory<KeydistAssets>();
   for (const command of [
@@ -193,7 +193,7 @@ test('プリセット: Workspaceのレベルへ保存・流し込みでき、全
   }
   // 保存するのは画面で見ている値（全体にWorkspaceを重ねた値）
   assert.deepEqual(assets.presetLibrary.presets[0]?.values, { sfbHomeCost: false, windowSize: 5 });
-  // 別のWorkspaceへ流し込むと、そのWorkspaceにだけ入る
+  // 別のWorkspaceへ適用すると、そのWorkspaceにだけ入る
   const withSecond = { ...assets, workspaces: createWorkspace(assets.workspaces, () => 'w2', 'w2').library };
   const applied = applyCommand(withSecond, history, applyPresetCommand('p1', WORKSPACE, 'w2'));
   assert.deepEqual(findWorkspace(applied.assets.workspaces, 'w2')?.conditions, { windowSize: 5 });
@@ -214,7 +214,7 @@ test('プリセット: 全体N=7でWorkspaceに値が無い画面の保存は、
   assert.deepEqual(saved.assets.presetLibrary.presets[0]?.values, { windowSize: 7 });
 });
 
-test('プリセット: 全体の既定で保存した値を、全体N=7のWorkspaceへ流し込むと、既定値をWorkspaceへ明示的に書く', () => {
+test('プリセット: 全体の既定で保存した値を、全体N=7のWorkspaceへ適用すると、既定値をWorkspaceへ明示的に書く', () => {
   let assets = assetsWithWorkspaces('w1');
   const history = emptyCommandHistory<KeydistAssets>();
   const withGlobal = applyCommand(assets, history, setCascadeOverrideCommand(GLOBAL, 'windowSize', 7));

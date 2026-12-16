@@ -19,11 +19,11 @@ import { CorpusBodyLoaderContext } from './use-resolved-text-selection.ts';
  * 評価に渡すテキストとは別に測る、組み込みのテキストの組（テキスト別の比較）を器が用意する。
  *
  * 1本ずつ、文脈バーで選んだ時と同じ経路を通す。本文は`corpus-bodies.ts`の置き場から取得し、
- * `resolveTextSelection`で利用者の読みの直しを引き、`analyzeForEvaluation`と`evaluationText`で読みに直す。
+ * `resolveTextSelection`で利用者の読みの修正を引き、`analyzeForEvaluation`と`evaluationText`で読みに直す。
  * 組の1本は読みに直した後・前処理の前の値（`SourceText`）で、前処理は抽出がメンバーの条件で行う。
  */
 
-/** 組を用意するのに要る器の値。`app`が注入する読みの入口と、組み込みのテキストの読みの直しを持つ手持ち。 */
+/** 組を用意するのに要る器の値。`app`が注入する読みの入口と、組み込みのテキストの読みの修正を持つ手持ち。 */
 export interface TextSetSource {
   readonly reading: ReadingSource;
   readonly library: TextLibrary;
@@ -66,7 +66,7 @@ type TextProgress =
   | { readonly kind: 'pending'; readonly stage: 'body' | 'reading' }
   | { readonly kind: 'entry'; readonly entry: TextSetEntry; readonly reading: ReadingConditions | null | undefined };
 
-/** 読みに直したテキストの組の1本。解析の結果と読みの直しが同じ間は作り直さない（直しを変えたテキストだけを作り直す）。 */
+/** 読みに直したテキストの組の1本。解析の結果と読みの修正が同じ間は作り直さない（直しを変えたテキストだけを作り直す）。 */
 const converted = new WeakMap<
   ReadingOutcome,
   { readonly resolved: Pick<ResolvedText, 'readingCorrections' | 'wordReadingCorrections'>; readonly progress: TextProgress }

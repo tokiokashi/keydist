@@ -219,7 +219,7 @@ export function Sidebar({ pinned, onPinnedChange, onNavigate }: SidebarProps) {
           type="button"
           className="sidebar-icon-button sidebar-pin"
           aria-label="サイドバーを固定"
-          title={pinned ? '固定を外す' : '固定する'}
+          title={pinned ? '固定を解除' : '固定する'}
           aria-pressed={pinned}
           onClick={() => onPinnedChange(!pinned)}
         >
@@ -321,7 +321,7 @@ export function Sidebar({ pinned, onPinnedChange, onNavigate }: SidebarProps) {
             ＋ 新しいWorkspace
           </button>
           <button type="button" className="sidebar-link sidebar-new-workspace" onClick={() => fileInput.current?.click()}>
-            ファイルから読み込む…
+            ファイルの読み込み…
           </button>
           <input
             ref={fileInput}

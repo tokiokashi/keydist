@@ -127,7 +127,7 @@ export function SetAnalyzerStandalonePage<Options, Extracted, RowContext>({
   // 資産への書き込みは呼び出し側がdebounceする（`onOptionsCommit`）。
   const [optionsDraft, setOptionsDraft] = useOptionsDraft<Options>(decoded, STANDALONE_WRITE_LOG_KEY);
   // 表を入力にする解析は、表の元が選んだテキストの時だけテキストを使う。テキストの組を測る解析は使わない。
-  // 使わない間は、テキストの選択と読みの直しを出さない
+  // 使わない間は、テキストの選択と読みの修正を出さない
   const usesText = analyzer.textSet === undefined && (analyzer.ngramTable === undefined || analyzer.ngramTable.usesText(optionsDraft));
   // URL経由で解析設定と対象を受け取る（共有リンク。`use-shared-link.ts`）。書き込みは1つのコマンドで、Undo 1回で戻る。
   const shareSource = useTargetShareSource(catalog, assets.setupLibrary.setups);

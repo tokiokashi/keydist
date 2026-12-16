@@ -3,7 +3,7 @@ import { layerComboPressesDefinition, type LayerComboPressesExtracted } from './
 import { DEFAULT_LAYER_COMBO_PRESSES_OPTIONS, layerComboPressesOptions, type LayerComboPressesOptions } from './options.ts';
 import { LAYER_COMBO_PRESSES_PANE_META } from './pane-meta.ts';
 import { attributionShare } from './share.ts';
-import type { AnalyzerSettingsProps, SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
+import type { SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
 import './layer-combo-presses-view.css';
 
 /**
@@ -111,17 +111,11 @@ export function LayerComboPressesBody({ extracted }: SingleBodyProps<LayerComboP
   );
 }
 
-/** 設定できる項目は無い。 */
-export function LayerComboPressesSettings(_props: AnalyzerSettingsProps<LayerComboPressesOptions>) {
-  return <p className="layer-combo-presses-empty">このAnalyzerに解析設定はありません。</p>;
-}
-
 /** ペインに渡すもの（`analyzers/pane-parts.tsx`）。 */
 export const layerComboPressesAnalyzer = {
   definition: layerComboPressesDefinition,
   ...LAYER_COMBO_PRESSES_PANE_META,
   Body: LayerComboPressesBody,
-  Settings: LayerComboPressesSettings,
   defaultOptions: DEFAULT_LAYER_COMBO_PRESSES_OPTIONS,
   urlOptions: layerComboPressesOptions,
 } satisfies SingleAnalyzerPaneParts<LayerComboPressesOptions, LayerComboPressesExtracted>;

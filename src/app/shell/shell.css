@@ -1,6 +1,6 @@
 /*
  * シェル: サイドバー + 本体。
- * 固定（既定）は `<html>` に `data-sidebar` が無い状態。固定を外すと `data-sidebar="unpinned"`
+ * 固定（既定）は `<html>` に `data-sidebar` が無い状態。固定を解除と `data-sidebar="unpinned"`
  * （head scriptと `sidebar-preference.ts` が付ける）。重ねて出している時は `.shell[data-sidebar-open]`。
  */
 :root {

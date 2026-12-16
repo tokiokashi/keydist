@@ -15,7 +15,7 @@ const LIBRARY: PresetLibrary<SettingsValueMap> = {
   ],
 };
 
-test('presetRows: 全体の上書きが流し込み後と同じ行にだけ「今の値と同じ」が付く', () => {
+test('presetRows: 全体の上書きが適用後と同じ行にだけ「今の値と同じ」が付く', () => {
   const overrides: SettingsCascadeOverrides = { global: { windowSize: 5, sfbHomeCost: false } };
   const rows = presetRows(LIBRARY, overrides);
   assert.deepEqual(
@@ -124,7 +124,7 @@ test('changedGlobalItemCount: Workspaceは継承した値で比べ、全体と�
   assert.equal(changedGlobalItemCount(before, changed, WORKSPACE), 1);
 });
 
-test('Workspaceへ流し込む: プリセットに無い指の割当は、全体に上書きがあると入れなかった項目になり、「今の値と同じ」とは出ない', () => {
+test('Workspaceへ適用する: プリセットに無い指の割り当ては、全体に上書きがあると入れなかった項目になり、「今の値と同じ」とは出ない', () => {
   const library: PresetLibrary<SettingsValueMap> = { presets: [{ id: 'e', name: '空', values: {} }] };
   const view: SettingsCascadeOverrides = { global: { fingerAssignmentId: 'X-custom', windowSize: 5 } };
   const applied = applyPresetValues(SETTINGS_ITEMS, view, WORKSPACE, {});
@@ -132,11 +132,11 @@ test('Workspaceへ流し込む: プリセットに無い指の割当は、全体
   // 既定値を書ける項目（先読みN）は、既定値をWorkspaceへ明示的に書く
   assert.deepEqual(levelOverrides(applied.overrides, WORKSPACE), { windowSize: 3 });
   assert.equal(presetRows(library, view, WORKSPACE)[0]?.sameAsCurrent, false);
-  // 全体が指の割当だけの時も、同じと誤って出さない
+  // 全体が指の割り当てだけの時も、同じと誤って出さない
   assert.equal(presetRows(library, { global: { fingerAssignmentId: 'X-custom' } }, WORKSPACE)[0]?.sameAsCurrent, false);
-  // 全体に指の割当の上書きが無ければ入れなかった項目は無く、同じになる
+  // 全体に指の割り当ての上書きが無ければ入れなかった項目は無く、同じになる
   assert.equal(presetRows(library, {}, WORKSPACE)[0]?.sameAsCurrent, true);
   const none = applyResultText('空', 0, ['fingerAssignmentId']);
   assert.equal(none.undoable, false);
-  assert.ok(none.text.includes('指の割当'));
+  assert.ok(none.text.includes('指の割り当て'));
 });

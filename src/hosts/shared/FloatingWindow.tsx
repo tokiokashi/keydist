@@ -67,7 +67,7 @@ export interface FloatingWindowProps {
   readonly onKeyDown?: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
   /** 解析設定をすべて初期値へ戻す。あればヘッダー行（タイトルと閉じるボタンの間）に文字ボタンを出す。 */
   readonly onReset?: () => void;
-  /** 「すべて初期値に戻す」のtitle。省略は「対象と条件は変わらない」。 */
+  /** 「すべて初期化」のtitle。省略は「対象と条件は変わらない」。 */
   readonly resetTitle?: string;
   readonly children: ReactNode;
 }
@@ -350,7 +350,7 @@ export function FloatingWindow({
         <WindowTitle title={title} paneName={paneName} heading={titleHeading} />
         {onReset === undefined ? null : (
           <button type="button" className="settings-window-reset-all" title={resetTitle} onClick={onReset}>
-            すべて初期値に戻す
+            すべて初期化
           </button>
         )}
         <button type="button" className="settings-window-close" aria-label={closeLabel} onClick={onClose}>

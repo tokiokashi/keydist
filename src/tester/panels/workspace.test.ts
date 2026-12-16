@@ -154,7 +154,7 @@ test('workspace state restores dormant floating rect when a definition reappears
   });
   const floatedLayerCard = state.panels['input.layer:thumb-l'];
 
-  // layout B: レイヤーカンペのdefinitionが消える
+  // layout B: レイヤーの早見表のdefinitionが消える
   const layoutBRegistry = createWorkspacePanelRegistry([definitionInputs[0]!, definitionInputs[1]!]);
   const afterB = reconcileWorkspaceState(state, [...layoutBRegistry.values()]);
   assert.equal(afterB.zOrder.includes('input.layer:thumb-l'), false);

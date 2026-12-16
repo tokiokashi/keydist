@@ -117,7 +117,7 @@ export interface BoundaryContextResult {
 
 /**
  * 並びの長さ `length` について、文節の区切りの直後の1文字の量を、並びを揃えたランダムな区切り20個と比べる。
- * `chars` は評価に渡したテキストの文字の列で、`index` と同じ長さでなければならない。
+ * `chars` は計算に使ったテキストの文字の列で、`index` と同じ長さでなければならない。
  */
 export function compareBoundaryContext(
   index: SpanIndex,
@@ -126,7 +126,7 @@ export function compareBoundaryContext(
   length: number,
   seedStart: number,
 ): BoundaryContextResult {
-  if (chars.length !== index.inputChars) throw new Error(`文字の列の長さ${chars.length}が評価に渡したテキストの文字数${index.inputChars}と違う`);
+  if (chars.length !== index.inputChars) throw new Error(`文字の列の長さ${chars.length}が計算に使ったテキストの文字数${index.inputChars}と違う`);
   const sets = Array.from({ length: BOUNDARY_CONTEXT_SEED_COUNT }, (_, offset) => contextMatchedBoundaries(chars, bunsetsu, length, seedStart + offset));
   // 比べる区切りの数と選ぶ余地が無い区切りの数は、種によらず同じ
   const { comparedCount, forcedCount } = sets[0]!;

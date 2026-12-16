@@ -431,7 +431,7 @@ export function SetAnalyzerPane<Options, Extracted, RowContext>({
             />
           }
           {...(HeaderControl === undefined ? {} : { targetExtra: <HeaderControl options={options} onOptionsChange={onOptionsChange} /> })}
-          settings={<Settings options={options} onOptionsChange={onOptionsChange} />}
+          {...(Settings === undefined ? {} : { settings: <Settings options={options} onOptionsChange={onOptionsChange} /> })}
           onResetOptions={() => onOptionsChange(analyzer.defaultOptions)}
           conditionRows={conditionSummary.rows}
           conditionEditor={{

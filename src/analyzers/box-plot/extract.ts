@@ -35,7 +35,7 @@ export interface BoxPlotOkRow {
   readonly kind: 'ok';
   readonly targetKey: string;
   readonly box: SegmentPerCharBox;
-  /** 評価に渡したテキストと区切りが、基準にした対象と同じか。違う時も値は自分のテキストで求めるが、画面で文節の数を配列ごとに出す */
+  /** 計算に使ったテキストと区切りが、基準にした対象と同じか。違う時も値は自分のテキストで求めるが、画面で文節の数を配列ごとに出す */
   readonly sameText: boolean;
 }
 

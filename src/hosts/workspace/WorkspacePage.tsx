@@ -467,7 +467,7 @@ export function WorkspacePage({
                   },
                   {
                     id: 'export',
-                    label: '書き出す',
+                    label: '書き出し',
                     onSelect: () => {
                       flushPending();
                       onExport();

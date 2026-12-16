@@ -10,7 +10,7 @@ export const Route = createFileRoute('/input')({
       { title: 'Tester | keydist' },
       {
         name: 'description',
-        content: '配列を選び、手元のキーボードで実際に打って、何の文字が出るかを試せるページ',
+        content: '配列を選び、手元のキーボードで実際に打って、出る文字を表示するページです。',
       },
     ],
   }),

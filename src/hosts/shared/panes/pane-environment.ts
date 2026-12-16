@@ -44,7 +44,7 @@ export interface PaneEnvironment {
   readonly bunsetsu?: BunsetsuSource;
   /** 同梱の文節の読みの表の入口。表を入力にする解析のペインだけが呼ぶ。省略すると表を使えない。 */
   readonly ngramTables?: NgramTableSource;
-  /** 組み込みのテキストの組を読みに直す入口と、組み込みのテキストの読みの直し。テキストの組を測るペインだけが使う。省略すると組を用意できない。 */
+  /** 組み込みのテキストの組を読みに直す入口と、組み込みのテキストの読みの修正。テキストの組を測るペインだけが使う。省略すると組を用意できない。 */
   readonly textSet?: TextSetSource;
   /** 抽出・Traceのキャッシュ。器の中のペイン全部で同じものを渡し、計算を共有する。 */
   readonly cache: EngineComputer;
