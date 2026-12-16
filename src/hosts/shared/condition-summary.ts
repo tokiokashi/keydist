@@ -12,7 +12,7 @@ import { FINGER_ASSIGNMENT_REGISTRY } from '#engine/finger-assignment.ts';
  * ペインの条件表示（実効値の出どころを表示する。少なくともTraceに
  * 効く項目と、診断・警告があれば出す）。
  *
- * 全ペインに共通で数えるのはTracePolicy（`generateTrace`が直接読む値）に効く項目 + 指の割当id。
+ * 全ペインに共通で数えるのはTracePolicy（`generateTrace`が直接読む値）に効く項目 + 指の割り当てid。
  * 解釈（chain/arpeggio）はTraceそのものには効かない（docs/architecture.mdの「解釈はTraceの読み方」）うえ、
  * 読む数値を出すのは再生のペインだけ。
  * 効かない上書きを「変えた項目」に数えると、その条件で測ったように読めるため、これらは
@@ -28,7 +28,7 @@ const TRACE_AFFECTING_ITEMS: readonly { readonly id: SettingsItemId; readonly la
   // 文字キーと一緒に押したシフト系キーを、別のアクション（Stroke）として数えるか。アクション数の列が変わる。
   { id: 'actionRealizationPolicy', label: 'アクション数の扱い' },
   { id: 'romajiRuleId', label: 'ローマ字規則' },
-  { id: 'fingerAssignmentId', label: '指の割当' },
+  { id: 'fingerAssignmentId', label: '指の割り当て' },
   /**
    * 配列を対象にした時だけ意味を持つ（`isApplicable`がSetup対象では`applicable: false`を
    * 返す）。
@@ -50,7 +50,7 @@ const PANE_CONDITION_ITEMS: readonly { readonly id: SettingsItemId; readonly lab
 ];
 
 /**
- * 条件の項目を、画面に出す名前へ写す。プリセットの流し込みで「入れなかった項目」を、内部の項目idでなく
+ * 条件の項目を、画面に出す名前へ写す。プリセットの適用で「入れなかった項目」を、内部の項目idでなく
  * 利用者が見る行の名前で伝えるため。モーダルの行の名前と同じ。行の無い項目と未知のidは`undefined`
  * （呼び出し側が件数だけで伝える）。
  */
@@ -192,22 +192,22 @@ export interface ConditionValueNames {
   readonly layouts?: ReadonlyMap<string, { readonly name: string }>;
   /** 自作のローマ字規則（組み込みは含めない）。 */
   readonly romajiRules?: ReadonlyMap<string, { readonly name: string }>;
-  /** 自作の指の割当（組み込みは含めない）。複数の指が担当するキーがあるかを、要約に添えるために引く。 */
+  /** 自作の指の割り当て（組み込みは含めない）。複数の指が担当するキーがあるかを、要約に添えるために引く。 */
   readonly fingerAssignments?: ReadonlyMap<string, FingerAssignment>;
 }
 
-/** 複数の指が担当するキーを持つ指の割当で測った数値に添える語。 */
+/** 複数の指が担当するキーを持つ指の割り当てで測った数値に添える語。 */
 export const MULTI_FINGER_NOTE = '（複数の指が担当するキーあり）';
 
-/** 指の割当の名前に、複数の指が担当するキーを持つ時の語を添える。 */
+/** 指の割り当ての名前に、複数の指が担当するキーを持つ時の語を添える。 */
 export function fingerAssignmentLabel(assignment: FingerAssignment): string {
   return hasMultiFingerKeys(assignment) ? `${assignment.name}${MULTI_FINGER_NOTE}` : assignment.name;
 }
 
 /**
- * 値の文言の出し方。要約（`summary`）は自作の指の割当を名前で出さず「自作の指の割当」と畳み、
+ * 値の文言の出し方。要約（`summary`）は自作の指の割り当てを名前で出さず「自作の指の割り当て」と畳み、
  * 手持ちに無い物理配列・ローマ字規則を括弧なしで出す。保存してある上書きの一覧（`list`）は、
- * 自作の指の割当を名前で出し、手持ちに無いものを条件のモーダルと同じ括弧付きの文言で出す。
+ * 自作の指の割り当てを名前で出し、手持ちに無いものを条件のモーダルと同じ括弧付きの文言で出す。
  */
 export type ConditionValueStyle = 'summary' | 'list';
 
@@ -243,7 +243,7 @@ function formatValue(
       return { format: 'primitive', displayValue: custom === undefined ? missing('fingerAssignment') : fingerAssignmentLabel(custom) };
     }
     const multi = custom !== undefined && hasMultiFingerKeys(custom);
-    return { format: 'primitive', displayValue: `自作の指の割当${multi ? MULTI_FINGER_NOTE : ''}` };
+    return { format: 'primitive', displayValue: `自作の指の割り当て${multi ? MULTI_FINGER_NOTE : ''}` };
   }
   if ((id === 'centerShiftThumb' || id === 'spaceThumb') && typeof value === 'string' && Object.hasOwn(THUMB_TEXT, value)) {
     return { format: 'primitive', displayValue: THUMB_TEXT[value as keyof typeof THUMB_TEXT] };
@@ -345,7 +345,7 @@ export function traceConditionSummary(
   });
 }
 
-/** ペイン見出しに出す、Setupの実体名（配列・物理配列・実際に使われた指の割当）。 */
+/** ペイン見出しに出す、Setupの実体名（配列・物理配列・実際に使われた指の割り当て）。 */
 export interface ConditionHeaderInfo {
   readonly layoutName: string;
   readonly shapeName: string;
@@ -358,7 +358,7 @@ export function conditionHeaderInfo(layout: Layout, shape: PhysicalShape, finger
 
 /**
  * `resolveEngineInput`の結果（`ResolvedInput`）から直接作る版。`Geometry`は既に
- * 実際に使われた指の割当（`geometry.assignment`。実現可能性判定・fallbackを
+ * 実際に使われた指の割り当て（`geometry.assignment`。実現可能性判定・fallbackを
  * 経た後の値）を持っているので、`hosts/standalone`のように解決済み入力しか手元に無い
  * 場面ではこちらを使う（`resolveSetup`直後のPhysicalShapeしか無い場面は上の版を使う）。
  */
@@ -532,7 +532,7 @@ export interface MultiTargetConditionSummary {
  * 共通の行は**この画面で効く値**。対象ごとの上書きも、配列・物理配列ごとの既定も受けない時の値
  * （全体のレベルの値、それも無ければ項目の既定値）で、対象の並びに依らない。
  * 差は、効く値が共通の行の値と違う対象だけを、違う項目だけで出す。
- * 最初の対象の値を共通に採ると、配列ごとに既定が変わる項目（指の割当・ローマ字規則）で
+ * 最初の対象の値を共通に採ると、配列ごとに既定が変わる項目（指の割り当て・ローマ字規則）で
  * 他の対象を偽って示すため、共通の値は対象から取らない。
  * 効かない項目・効かない対象は数えない（その条件で測ったように読めるため）。
  * `excludeIds`はペイン自身が掃引する項目（N感度の先読みN）。
@@ -651,7 +651,7 @@ function screenLevelValue(
 
 /**
  * 1項目の、この画面で効く値の行。全体・Workspaceのレベルの値があればそれ（出どころはそのレベル）、無ければ項目の既定値。
- * 既定値が物理配列ごとに変わる項目は、物理配列を持たない時の値（指の割当は列固定）を画面の値とする。
+ * 既定値が物理配列ごとに変わる項目は、物理配列を持たない時の値（指の割り当ては列固定）を画面の値とする。
  * ローマ字規則の配列ごとの推奨は画面の値に入れない（推奨を持つ配列は「対象ごとの差」に出る）。
  */
 function screenRow(

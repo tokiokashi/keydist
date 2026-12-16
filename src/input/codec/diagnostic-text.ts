@@ -30,7 +30,7 @@ const FILE_SHAPE_MESSAGE = 'ファイルの形式が正しくありません';
 /** ファイルの最上位が組の形式でなかった時の詳細。封筒を読む側（`format`を見る前の検査）も同じ文を使う。 */
 export const FILE_ROOT_SHAPE_DETAIL = 'ファイルの最上位の形式が正しくありません';
 
-/** 条件ファイル・自作の資産のファイルの印（`format`欄）が無かった時の詳細。読み込みの分類で同じ判定を持つ経路が共有する。 */
+/** 条件ファイル・自作のデータのファイルの印（`format`欄）が無かった時の詳細。読み込みの分類で同じ判定を持つ経路が共有する。 */
 export const FORMAT_FIELD_MISSING_DETAIL = '「format」欄がありません';
 
 /**
@@ -42,7 +42,7 @@ export function describeFileDecodeFailure(reason: DecodeFailure): { readonly mes
     case 'future-version':
       return {
         message: '新しい形式のファイルです。keydistを更新してから読み込んでください',
-        detail: `ファイルの版は${reason.version}です。このkeydistが読めるのは${reason.currentVersion}版までです`,
+        detail: `ファイルのバージョンは${reason.version}です。このkeydistが読めるのはバージョン${reason.currentVersion}までです`,
       };
     case 'not-an-object':
       return { message: FILE_SHAPE_MESSAGE, detail: FILE_ROOT_SHAPE_DETAIL };
@@ -51,7 +51,7 @@ export function describeFileDecodeFailure(reason: DecodeFailure): { readonly mes
     case 'invalid-version':
       return { message: FILE_SHAPE_MESSAGE, detail: '「version」欄が0以上の整数ではありません' };
     case 'unmigratable-version':
-      return { message: FILE_SHAPE_MESSAGE, detail: `${reason.version}版のファイルは読み込めません` };
+      return { message: FILE_SHAPE_MESSAGE, detail: `バージョン${reason.version}のファイルは読み込めません` };
     case 'invalid-shape':
       return { message: FILE_SHAPE_MESSAGE, detail: reason.message };
   }

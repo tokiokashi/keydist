@@ -99,7 +99,7 @@ export function userAssetSetupsOf(library: SetupLibraryOfSettings): readonly Use
 }
 
 /**
- * Setupのレベルの条件のうち、解決できない自作の資産への参照を外す。書き出したファイルを読む側で、手元の
+ * Setupのレベルの条件のうち、解決できない自作のデータへの参照を外す。書き出したファイルを読む側で、手元の
  * 同じidの別の資産に結び付かないようにするため（組み込みと、ファイルに入れる資産への参照は残す）。
  */
 export function withResolvableReferences(
@@ -187,7 +187,7 @@ export interface SetupIdMaps {
 }
 
 /**
- * ファイルのSetupが指す自作の資産のidを、読み込み後のidへ付け替える。
+ * ファイルのSetupが指す自作のデータのidを、読み込み後のidへ付け替える。
  * ファイルの中に無く組み込みでもない指の割り当て・ローマ字規則を指す参照は外す
  * （手元の同じidの別の資産に結び付けず、継承する値で解決させるため）。
  * 中身の比較より前に行うので、外した参照の有無だけで別のSetupと判定されない。

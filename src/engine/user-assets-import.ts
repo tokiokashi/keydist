@@ -54,7 +54,7 @@ export interface UserAssetsImportPlan {
 
 export interface UserAssetsImportMerge {
   readonly changes: Partial<KeydistAssets>;
-  /** 配列、ローマ字規則、指の割り当て、Setup、物理配列、テキスト、組み込みテキストの読みの直し、プリセット、Workspace、全体・配列などの条件、個人速度、解析設定の順。 */
+  /** 配列、ローマ字規則、指の割り当て、Setup、物理配列、テキスト、組み込みテキストの読みの修正、プリセット、Workspace、全体・配列などの条件、個人速度、解析設定の順。 */
   readonly entries: readonly UserAssetImportEntry[];
 }
 
@@ -275,7 +275,7 @@ export interface UserAssetsImportConflict {
   readonly kind: UserAssetKind;
   /** 手元に同じidで中身の違うものがある件数。 */
   readonly count: number;
-  /** 手元の自作の資産を置き換えられる件が1つ以上ある（組み込みと同じidの資産だけなら`false`）。 */
+  /** 手元の自作のデータを置き換えられる件が1つ以上ある（組み込みと同じidの資産だけなら`false`）。 */
   readonly canOverwrite: boolean;
   /** 別のidで足せる（`false`なら、選べるのは置き換えと読み込まないの2つ）。 */
   readonly canRename: boolean;

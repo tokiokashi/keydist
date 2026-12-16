@@ -35,7 +35,10 @@ export function readKeystrokeRecordFile(text: string): KeystrokeRecordFileResult
   if (!decoded.ok) {
     return {
       ok: false,
-      message: decoded.reason.kind === 'future-version' ? '新しい版のアプリで書き出したファイルのため読めません' : '打鍵の記録のファイルとして読めません',
+      message:
+        decoded.reason.kind === 'future-version'
+          ? '新しいバージョンのアプリで書き出したファイルのため読めません'
+          : '打鍵の記録のファイルとして読めません',
     };
   }
   return { ok: true, records: decoded.value, dropped: decoded.diagnostics.length };

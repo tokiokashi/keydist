@@ -43,6 +43,24 @@ export interface AnalyzerTargetItemProps<Value> {
   readonly onChange: (next: Value) => void;
 }
 
+/**
+ * 見ている配列と定義を比べる相手の配列。`SingleAnalyzerPaneParts.comparesLayout` を宣言したAnalyzerにだけ渡す。
+ * 相手の配列は、見ている配列と同じテキスト・条件で解決したもの。
+ */
+export interface LayoutComparison {
+  /** 相手の配列を選ぶ操作（ホストが解析設定の値と結んだもの）。 */
+  readonly picker: ReactNode;
+  /** 相手を選んでいない状態に戻す。選んでいない時は `undefined`。 */
+  readonly clear: (() => void) | undefined;
+  readonly state:
+    | { readonly status: 'none' }
+    | { readonly status: 'ready'; readonly name: string; readonly layout: Layout }
+    /** 選んだ配列が手持ちから消えた */
+    | { readonly status: 'missing' }
+    /** `message`は画面にそのまま出せる文（このテキストで使えない配列など）。 */
+    | { readonly status: 'failed'; readonly message: string };
+}
+
 export interface AnalyzerPaneParts<Definition, Options, BodyProps, TargetItemValue = never> {
   /** engineが扱う純粋な部分（`contract.ts`の`defineSingleAnalyzer`/`defineSetAnalyzer`の結果）。 */
   readonly definition: Definition;
@@ -55,8 +73,9 @@ export interface AnalyzerPaneParts<Definition, Options, BodyProps, TargetItemVal
   /** 本体の推奨幅 [rem]。省略すると既定（`recommended-width.ts`）。 */
   readonly recommendedWidthRem?: number;
   readonly Body: ComponentType<BodyProps>;
-  readonly Settings: ComponentType<AnalyzerSettingsProps<Options>>;
-  /** 解析設定の各項目の「既定値へ戻す」と、解析設定のヘッダーの「すべて初期値に戻す」（Workspaceは⋯の「解析設定を初期値に戻す」）の戻す先。 */
+  /** 解析設定の項目が無いAnalyzerは省く。省くと、ペインに解析設定のボタンが出ない。 */
+  readonly Settings?: ComponentType<AnalyzerSettingsProps<Options>>;
+  /** 解析設定の各項目の「既定値へ戻す」と、解析設定のヘッダーの「すべて初期化」（Workspaceは⋯の「解析設定を初期化」）の戻す先。 */
   readonly defaultOptions: Options;
   /** 対象の集合に属する、このAnalyzerだけの項目（比較表の基準）。 */
   readonly TargetItem?: ComponentType<AnalyzerTargetItemProps<TargetItemValue>>;
@@ -71,7 +90,7 @@ export interface KeySelectionProps {
   readonly selectedKeyId: string | undefined;
   /** 図のキーを押した。`anchor` は押したキーの要素で、小窓を寄せる基準になる */
   readonly onKeyPress: (keyId: string, anchor: Element) => void;
-  /** 選択を外す（キーにフォーカスがある間のEscape） */
+  /** 選択を解除（キーにフォーカスがある間のEscape） */
   readonly onClear: () => void;
 }
 
@@ -119,6 +138,8 @@ export interface SingleBodyProps<Extracted, Options> {
    * 集合に並べる対象が無い時も渡す。
    */
   readonly setTargetPicker?: ReactNode;
+  /** 定義を比べる相手の配列。`SingleAnalyzerPaneParts.comparesLayout` を宣言したAnalyzerにだけ渡す。 */
+  readonly comparison?: LayoutComparison;
   readonly layout: Layout;
   readonly geometry: Geometry;
   /** Traceのうち打鍵の列を除いた部分。打鍵の列が要る本体は、抽出の結果に載せて読む（長いテキストでメインスレッドに抱えないため） */
@@ -183,6 +204,14 @@ export interface SingleAnalyzerPaneParts<Options, Extracted>
    * 求めている間だけ、ホストが分割器を読み込み、区切りを入力へ載せる（求めない設定では分割器に触れない）。
    */
   readonly usesSegmentation?: (options: Options) => boolean;
+  /**
+   * 見ている配列と定義を比べる相手の配列を、解析設定で選ぶことの宣言。持つAnalyzerだけが渡す。
+   * 渡すと、ホストが相手の配列を見ている配列と同じテキスト・条件で解決し、選ぶ操作と一緒に本体へ`comparison`で渡す。
+   */
+  readonly comparesLayout?: {
+    readonly layoutIdOf: (options: Options) => string | undefined;
+    readonly withLayoutId: (options: Options, layoutId: string | undefined) => Options;
+  };
 }
 
 /**
@@ -291,7 +320,7 @@ export interface PlaybackJump {
   readonly destination: 'pane' | 'page';
   /** 対象（`targetKey`）の打鍵再生へ移れるか。個別画面は常に移れる。Workspaceは、同じ対象を映す打鍵再生のペインがある時だけ。 */
   readonly available: (targetKey: string) => boolean;
-  /** 対象の打鍵再生の、文字位置（評価に渡したテキストの文字位置。先頭が0）へ移る。 */
+  /** 対象の打鍵再生の、文字位置（計算に使ったテキストの文字位置。先頭が0）へ移る。 */
   readonly jump: (targetKey: string, charPosition: number) => void;
 }
 

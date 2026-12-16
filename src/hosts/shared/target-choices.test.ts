@@ -263,7 +263,7 @@ test('分類の切り替えは名前の絞り込みと同時に使え、自作�
   assert.equal(filterTargetChoiceGroups(groups, '', 'all'), groups);
 });
 
-test('表示中を全部外すで外す対象は、一覧に出ていて選んでいる候補だけ', () => {
+test('表示中をすべて解除で外す対象は、一覧に出ていて選んでいる候補だけ', () => {
   const groups = targetChoiceGroups(
     source({
       setups: SETUPS,
@@ -286,7 +286,7 @@ test('表示中を全部外すで外す対象は、一覧に出ていて選ん�
   assert.deepEqual(keys(filterTargetChoiceGroups(groups, '該当しない名前')), []);
 });
 
-test('表示中を全部選ぶで足す対象は、一覧に出ている未選択の候補だけを一覧の順に返す', () => {
+test('表示中をすべて選択で足す対象は、一覧に出ている未選択の候補だけを一覧の順に返す', () => {
   const groups = targetChoiceGroups(
     source({
       setups: SETUPS,

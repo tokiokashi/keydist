@@ -18,7 +18,7 @@ import { controlTextsOptions, DEFAULT_CONTROL_TEXTS_OPTIONS, type ControlTextsOp
 /**
  * 対照テキストとの比較の抽出（定義は`docs/kana-chain-comparison.md`「対照テキストとの比較」）。
  *
- * 距離モデルは変えない。メンバーの評価に渡したテキストから、順序破壊と一様ランダムの対照テキストを種ごとに作り、
+ * 距離モデルは変えない。メンバーの計算に使ったテキストから、順序破壊と一様ランダムの対照テキストを種ごとに作り、
  * メンバー自身の入力（配列・物理配列・指の割り当て・条件）のままTraceを生成して、実文と同じ関数（`computeControlColumnValues`）で測る。
  * 対照テキストのTraceは`TraceRequester`で頼む。追加のTraceは、種の数 × 2種類（40本）になる。
  */
@@ -33,7 +33,7 @@ export type ControlSummary = Readonly<Record<ControlColumnId, MeanDeviation>>;
 export interface ControlTextsOkRow {
   readonly kind: 'ok';
   readonly targetKey: string;
-  /** 評価に渡したテキストを、そのまま測った値 */
+  /** 計算に使ったテキストを、そのまま測った値 */
   readonly actual: ControlColumnValues;
   /** 対照テキストの種ごとの値の平均と標準偏差 */
   readonly controls: Readonly<Record<ControlTextKind, ControlSummary>>;
@@ -58,7 +58,7 @@ export interface ControlTextsExtracted {
 const SEEDS = controlSeeds();
 
 function textOf(member: AnalyzerSetMember): string {
-  if (member.text === undefined) throw new Error('対照テキストとの比較の抽出に、評価に渡したテキストが渡されていない');
+  if (member.text === undefined) throw new Error('対照テキストとの比較の抽出に、計算に使ったテキストが渡されていない');
   return member.text;
 }
 

@@ -8,7 +8,15 @@ import {
 } from '#input/codec/index.ts';
 import type { LevelOverrides } from '#input/settings/index.ts';
 import { PRESET_FILE_CODEC, type PresetFileContents } from '#engine/preset-file-codec.ts';
-import { EMPTY_USER_ASSETS_BUNDLE, USER_ASSETS_FILE_MAX_ITEMS, type UserAssetImportEntry, type UserAssetsBundle } from '#engine/user-assets-file.ts';
+import type { UserText } from '#input/text/library.ts';
+import {
+  EMPTY_USER_ASSETS_BUNDLE,
+  USER_ASSETS_FILE_MAX_BYTES,
+  USER_ASSETS_FILE_MAX_ITEMS,
+  USER_ASSETS_FILE_MAX_LABEL,
+  type UserAssetImportEntry,
+  type UserAssetsBundle,
+} from '#engine/user-assets-file.ts';
 import type { Workspace } from '#engine/workspace.ts';
 import { SETTINGS_ITEMS, type SettingsValueMap } from '#engine/settings-items.ts';
 import { addedAssetsText, droppedAssetsText, renamedAssetLines } from './asset-import-text.ts';
@@ -37,6 +45,12 @@ export const PRESET_FILE_FORMAT = 'keydist-presets';
  */
 export const PRESET_FILE_MAX_BYTES = 1024 * 1024;
 
+/**
+ * Workspaceのファイルを読み込める大きさ。Workspaceが選んでいる自作のテキストの本文を同梱するので、
+ * 手元に保存できる最大のファイルと同じ大きさにする（理由は`USER_ASSETS_FILE_MAX_BYTES`）。
+ */
+export const WORKSPACE_FILE_MAX_BYTES = USER_ASSETS_FILE_MAX_BYTES;
+
 /** 1つのファイルから読み込めるプリセットの件数。人が手で管理できる量を大きく超えたら、取り違えとみなして断る。 */
 export const PRESET_FILE_MAX_PRESETS = 100;
 
@@ -49,6 +63,7 @@ export function presetFileBody(contents: Partial<PresetFileContents>): Record<st
     presets: contents.presets ?? [],
     workspaces: contents.workspaces ?? [],
     userAssets: contents.userAssets ?? EMPTY_USER_ASSETS_BUNDLE,
+    userTexts: contents.userTexts ?? [],
   });
 }
 
@@ -98,11 +113,11 @@ export type PresetFileReadResult =
   | {
       readonly ok: true;
       readonly presets: readonly ImportedPreset[];
-      /** プリセットの値が指す自作の資産としてファイルに同梱されていたもの。無ければ空。 */
+      /** プリセットの値が指す自作のデータとしてファイルに同梱されていたもの。無ければ空。 */
       readonly userAssets: UserAssetsBundle;
       /** ファイルのプリセットの件数と、一部を読めなかった時の注記。 */
       readonly message: string;
-      /** 読めなかった部分の文（捨てた値・プリセット・同梱の資産の項目の数）。無ければ空。 */
+      /** 読めなかった部分の文（捨てた値・プリセット・同梱のデータの項目の数）。無ければ空。 */
       readonly dropped: readonly string[];
       /** 不具合報告用の原文（捨てた値の診断）。 */
       readonly details: readonly string[];
@@ -114,6 +129,7 @@ export interface MissingReference {
 }
 
 export const PRESET_FILE_TOO_LARGE_MESSAGE = 'ファイルが大きすぎます（1MBまで）';
+export const WORKSPACE_FILE_TOO_LARGE_MESSAGE = `ファイルが大きすぎます（${USER_ASSETS_FILE_MAX_LABEL}まで）`;
 export const PRESET_FILE_UNREADABLE_MESSAGE = 'ファイルを読み取れませんでした';
 /** 読み込んだ内容を保存できなかった時の文。 */
 export const PRESET_FILE_IMPORT_FAILED_MESSAGE = '読み込みに失敗しました。もう一度試してください';
@@ -153,7 +169,7 @@ function droppedTexts(diagnostics: readonly CodecDiagnostic[]): readonly string[
   }
   const texts: string[] = [];
   if (droppedValues > 0) {
-    const parts = [...labels, ...(noRow > 0 ? [`その他の項目 ${noRow}件`] : []), ...(unknown > 0 ? [`この版に無い項目 ${unknown}件`] : [])];
+    const parts = [...labels, ...(noRow > 0 ? [`その他の項目 ${noRow}件`] : []), ...(unknown > 0 ? [`このバージョンに無い項目 ${unknown}件`] : [])];
     texts.push(`${droppedValues}件の値は読み込めませんでした（${parts.join('、')}）`);
   }
   if (droppedPresets > 0) texts.push(`${droppedPresets}件のプリセットは読み込めませんでした`);
@@ -165,14 +181,14 @@ const REFERENCE_KINDS: readonly {
   readonly noun: string;
   readonly known: (references: PresetReferences) => ReadonlySet<string>;
 }[] = [
-  { item: 'fingerAssignmentId', noun: '指の割当', known: (references) => references.fingerAssignmentIds },
+  { item: 'fingerAssignmentId', noun: '指の割り当て', known: (references) => references.fingerAssignmentIds },
   { item: 'romajiRuleId', noun: 'ローマ字規則', known: (references) => references.romajiRuleIds },
   { item: 'defaultShapeId', noun: '物理配列', known: (references) => references.shapeIds },
 ];
 
 /**
- * 参照先の資産がこの端末に無いプリセット。同梱されなかった資産（同梱するものが無かった自作の資産、物理配列）を指す値が入ってくる。
- * 値は捨てずに残し、流し込むと既定へ戻ることを先に伝える。`references`は同梱の資産を手元に足した後の参照先。
+ * 参照先の資産がこの端末に無いプリセット。同梱されなかった資産（同梱するものが無かった自作のデータ、物理配列）を指す値が入ってくる。
+ * 値は捨てずに残し、適用すると既定へ戻ることを先に伝える。`references`は同梱のデータを手元に足した後の参照先。
  * 読み込みは同名に番号を付けるので、名前ではなく添字で返す（手元の同名のプリセットを指さないため）。
  */
 export function missingReferences(presets: readonly ImportedPreset[], references: PresetReferences): readonly MissingReference[] {
@@ -194,7 +210,7 @@ export function missingReferences(presets: readonly ImportedPreset[], references
 export function importResultMessage(message: string, missing: readonly MissingReference[], addedNames: readonly string[]): string {
   const notes = missing.map(({ noun, indices }) => {
     const names = indices.map((index) => `「${addedNames[index] ?? ''}」`).join('');
-    return `${names}はこの端末にない${noun}を使っています。流し込むと既定に戻ります`;
+    return `${names}はこの端末にない${noun}を使っています。適用すると既定に戻ります`;
   });
   return [message, ...notes].join('。');
 }
@@ -205,7 +221,7 @@ export interface PresetImportOutcome {
   readonly added: number;
   /** 手元に同じ名前と値のものがあり、足さなかったプリセットの数。 */
   readonly skipped: number;
-  /** 同梱の資産の突き合わせの結果。 */
+  /** 同梱のデータの突き合わせの結果。 */
   readonly assetEntries: readonly UserAssetImportEntry[];
   /** `parsePresetFile`の`dropped`。 */
   readonly dropped: readonly string[];
@@ -223,7 +239,7 @@ export function presetImportSummary({ added, skipped, assetEntries, dropped }: P
   return [...head, ...addedAssetsText(assetEntries), ...renamedAssetLines(assetEntries), ...dropped].join('。');
 }
 
-const ENVELOPE_KEYS: ReadonlySet<string> = new Set(['format', 'version', 'presets', 'workspaces', 'userAssets']);
+const ENVELOPE_KEYS: ReadonlySet<string> = new Set(['format', 'version', 'presets', 'workspaces', 'userAssets', 'userTexts']);
 const PRESET_KEYS: ReadonlySet<string> = new Set(['id', 'name', 'values']);
 
 /** 読まずに捨てる未知のキー（最上位とプリセットの中）。不具合報告用の原文にだけ出す。 */
@@ -265,6 +281,7 @@ type EnvelopeRead =
       readonly presetDiagnostics: readonly CodecDiagnostic[];
       readonly workspaceDiagnostics: readonly CodecDiagnostic[];
       readonly assetDiagnostics: readonly CodecDiagnostic[];
+      readonly textDiagnostics: readonly CodecDiagnostic[];
       readonly unknownKeys: readonly string[];
     };
 
@@ -294,9 +311,12 @@ function readEnvelope(text: string): EnvelopeRead {
     for (const key of ['layouts', 'romajiRules', 'fingerAssignments', 'comboSets', 'setups']) {
       const list = parsed.userAssets[key];
       if (Array.isArray(list) && list.length > USER_ASSETS_FILE_MAX_ITEMS) {
-        return failure(`同梱の資産が多すぎます（種類ごとに${USER_ASSETS_FILE_MAX_ITEMS}件まで）`, `userAssets.${key}: ${list.length}`);
+        return failure(`同梱のデータが多すぎます（種類ごとに${USER_ASSETS_FILE_MAX_ITEMS}件まで）`, `userAssets.${key}: ${list.length}`);
       }
     }
+  }
+  if (Array.isArray(parsed.userTexts) && parsed.userTexts.length > USER_ASSETS_FILE_MAX_ITEMS) {
+    return failure(`同梱のテキストが多すぎます（${USER_ASSETS_FILE_MAX_ITEMS}件まで）`, `userTexts: ${parsed.userTexts.length}`);
   }
   const decoded = PRESET_FILE_CODEC.decode(parsed);
   if (!decoded.ok) {
@@ -309,6 +329,7 @@ function readEnvelope(text: string): EnvelopeRead {
     presetDiagnostics: decoded.diagnostics.filter((diagnostic) => diagnostic.path.startsWith('presets')),
     workspaceDiagnostics: decoded.diagnostics.filter((diagnostic) => diagnostic.path.startsWith('workspaces')),
     assetDiagnostics: decoded.diagnostics.filter((diagnostic) => diagnostic.path.startsWith('userAssets')),
+    textDiagnostics: decoded.diagnostics.filter((diagnostic) => diagnostic.path.startsWith('userTexts')),
     unknownKeys: unknownKeyLines(parsed),
   };
 }
@@ -342,8 +363,10 @@ export type WorkspaceFileReadResult =
   | {
       readonly ok: true;
       readonly workspaces: readonly Workspace[];
-      /** Workspaceが参照する自作の資産としてファイルに同梱されていたもの。無ければ空。 */
+      /** Workspaceが参照する自作のデータとしてファイルに同梱されていたもの。無ければ空。 */
       readonly userAssets: UserAssetsBundle;
+      /** Workspaceが選んでいる自作のテキストとしてファイルに同梱されていたもの。無ければ空。 */
+      readonly userTexts: readonly UserText[];
       /** 読めなかった部分の文（捨てたWorkspaceの数など）。無ければ空。 */
       readonly dropped: readonly string[];
       /** 不具合報告用の原文（捨てた要素の診断と、読まなかった未知のキー）。 */
@@ -359,8 +382,13 @@ export type WorkspaceFileReadResult =
 export function parseWorkspaceFile(text: string): WorkspaceFileReadResult {
   const envelope = readEnvelope(text);
   if (!envelope.ok) return envelope;
-  const details = [...envelope.workspaceDiagnostics.map(diagnosticLine), ...envelope.assetDiagnostics.map(diagnosticLine), ...envelope.unknownKeys];
-  const { workspaces, userAssets } = envelope.contents;
+  const details = [
+    ...envelope.workspaceDiagnostics.map(diagnosticLine),
+    ...envelope.assetDiagnostics.map(diagnosticLine),
+    ...envelope.textDiagnostics.map(diagnosticLine),
+    ...envelope.unknownKeys,
+  ];
+  const { workspaces, userAssets, userTexts } = envelope.contents;
   if (workspaces.length === 0) {
     return failure(
       envelope.contents.presets.length > 0 ? 'このファイルにWorkspaceは含まれていません' : '読み込めるWorkspaceがありませんでした',
@@ -368,11 +396,12 @@ export function parseWorkspaceFile(text: string): WorkspaceFileReadResult {
       ...(details.length === 0 ? ['workspaces: 0'] : []),
     );
   }
-  const droppedAssets = envelope.assetDiagnostics.length;
+  const droppedAssets = envelope.assetDiagnostics.length + envelope.textDiagnostics.length;
   return {
     ok: true,
     workspaces,
     userAssets,
+    userTexts,
     dropped: [...workspaceDroppedTexts(envelope.workspaceDiagnostics), ...droppedAssetsText(droppedAssets)],
     details,
   };

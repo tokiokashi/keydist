@@ -340,7 +340,7 @@ export function CheckboxGroupOptionField<T extends string>({
             disabled={allSelected}
             onClick={() => binding.onChange(choices.map((choice) => choice.value).filter((value) => selectable.includes(value)))}
           >
-            すべて選ぶ
+            すべて選択
           </button>
         ) : null}
         <ResetButton label={label} binding={binding} />

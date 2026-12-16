@@ -53,13 +53,13 @@ test('配列のレベルのローマ字規則は、配列の名前・項目の�
   );
 });
 
-test('指の割当は、自作でも名前で出し、手持ちに無ければ見つからない旨を出す。idは出ない', () => {
+test('指の割り当ては、自作でも名前で出し、手持ちに無ければ見つからない旨を出す。idは出ない', () => {
   const [group] = groupsOf({ global: { fingerAssignmentId: 'finger-a' }, layout: { qwerty: { fingerAssignmentId: 'finger-gone' } } });
   assert.match(group!.entries[0]!.valueText, /^自作の運指/);
   const missing = groupsOf({ layout: { qwerty: { fingerAssignmentId: 'finger-gone', romajiRuleId: 'rule-gone', defaultShapeId: 'shape-gone' } } })[0]!;
   assert.deepEqual(
     missing.entries.map((entry) => entry.valueText),
-    ['（見つからないローマ字規則）', '（見つからない指の割当）', '（見つからない物理配列）'],
+    ['（見つからないローマ字規則）', '（見つからない指の割り当て）', '（見つからない物理配列）'],
   );
   assert.doesNotMatch(JSON.stringify(missing), /gone/);
 });

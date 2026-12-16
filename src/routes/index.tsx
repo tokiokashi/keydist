@@ -113,7 +113,7 @@ function Home() {
       <p>キーボードの配列を、文章を打った時に押すキーから調べるツールです。配列の良し悪しを決めるのではなく、性質を数値で眺めるために使います。</p>
       {/*
         トップは道具の全体像を説明するページ（docs/architecture.md「画面の構成」）。
-        サイドバーの Analyze / Workspace の見本（スマホ幅だけ）を描き、その下に縦1列で4点（Analyzer・Single と Multi・始め方・Workspace）を説明する。
+        サイドバーの Analyze / Workspace の見本（スマホ幅だけ）を描き、その下に縦1列で4点（Analyzer・SingleとMulti・配列の選択・Workspace）を説明する。
         操作の細部（元に戻す・共有など）は書かない。
       */}
       <div className="top-guide">
@@ -124,22 +124,22 @@ function Home() {
             <p>配列でテキストを打った時に押すキーについて、特定の切り口で情報を見せる画面です。</p>
           </li>
           <li>
-            <h2>Single と Multi</h2>
-            <p>Single は1つの配列について、Multi は複数の配列を選んで、情報を比較します。</p>
+            <h2>SingleとMulti</h2>
+            <p>Singleは1つの配列の情報を見せ、Multiは複数の配列の情報を比較します。</p>
           </li>
           <li>
-            <h2>始め方</h2>
-            <p>配列を1つ選んで、見たいAnalyzerを開けます。</p>
+            <h2>配列の選択</h2>
+            <p>選んだ配列のAnalyzerを開きます。</p>
             <TopTargetPick />
-            <p className="top-note">※テキスト・物理配列・条件は、Analyzer を移っても引き継がれます。</p>
+            <p className="top-note">※テキスト・物理配列・条件は、Analyzerを移っても引き継がれます。</p>
           </li>
           <li>
             <h2>Workspace</h2>
-            <p>複数の Analyzer を並べて見る画面です。中身の入ったサンプルから始めることもできます。</p>
+            <p>複数のAnalyzerを並べて表示する画面です。</p>
             <div className="top-sample-workspaces">
               {SAMPLE_KINDS.map((kind) => (
                 <button key={kind} type="button" className="top-sample-workspace" onClick={() => createSample(kind)}>
-                  {sampleLabel(kind)}を作る
+                  {sampleLabel(kind)}を新規作成
                 </button>
               ))}
             </div>

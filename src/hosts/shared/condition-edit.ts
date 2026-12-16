@@ -49,7 +49,7 @@ export type GlobalEditableId = Extract<
   | 'keepAlphanumerics'
 >;
 
-/** モーダルに行がある項目。「すべて既定値に戻す」はこの項目の全体の上書きだけを消す。 */
+/** モーダルに行がある項目。「すべて初期化」はこの項目の全体の上書きだけを消す。 */
 export const GLOBAL_EDITABLE_IDS: readonly GlobalEditableId[] = [
   'windowSize',
   'sfbHomeCost',
@@ -86,7 +86,7 @@ export function resettableWorkspaceIds(overrides: SettingsCascadeOverrides, hidd
 }
 
 /**
- * 「すべて既定値に戻す」。この画面で編集の既定になっているレベルの上書きと、今の配列（配列を対象にしている時）の
+ * 「すべて初期化」。この画面で編集の既定になっているレベルの上書きと、今の配列（配列を対象にしている時）の
  * 上書きを、1コマンドで消す（元に戻すの1回で全部戻る）。単体ページの既定のレベルは全体（`globalIds`）で、
  * 今の配列（`layout`）も消す。Workspaceのペインはそのレベル（`workspace`）だけを消し、`layout`は渡さない
  * （このWorkspaceの中の操作で、単体ページや他のWorkspaceにも入る全体・配列の値を消さない）。

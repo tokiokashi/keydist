@@ -1,6 +1,7 @@
 import { isBuiltin } from '#input/romaji/rules.ts';
 import type { AnalysisTarget } from '#input/setup/index.ts';
 import { levelOverrides, type LevelOverrides } from '#input/settings/index.ts';
+import type { TextLibrary, UserText } from '#input/text/library.ts';
 import { dedupeTargets, type TargetSet } from './multi-target-selection.ts';
 import type { SettingsValueMap } from './settings-items.ts';
 import { userAssetsBundleOf, type UserAssetIdMaps, type UserAssetsBundle, type UserAssetsHoldings } from './user-assets-file.ts';
@@ -8,14 +9,15 @@ import { workspaceReferencedTargets, type LinkGroup, type Workspace, type Worksp
 import { withWorkspaceColors } from './workspace-colors.ts';
 
 /**
- * Workspaceの書き出しに同梱する自作の資産と、読み込み時の参照の付け替え（DOMを使わない計算）。
+ * Workspaceの書き出しに同梱する自作のデータと、読み込み時の参照の付け替え（DOMを使わない計算）。
  *
- * 同梱するのは、Workspaceから参照をたどって届く自作の資産だけ（組み込みの資産・物理配列・自作のテキストは入れない）:
+ * 同梱するのは、Workspaceから参照をたどって届く自作のデータだけ（組み込みの資産・物理配列は入れない）:
  * - Workspaceが映す対象と、どのペインも従っていない組の対象（`workspaceReferencedTargets`）の配列とSetup
  * - `Workspace.conditions`の指の割り当てとローマ字規則
  * - 同梱するSetupが指す配列・コンボの組と、Setupのレベルの条件の指の割り当て・ローマ字規則
  * - 同梱する配列が推奨するローマ字規則
  * 手元に無い資産を指す参照は同梱する物が無いので、そのまま残す。
+ * Workspaceが選んでいる自作のテキストは、資産とは別に`workspaceTextsOf`で取り出し、ファイルの`userTexts`に同梱する。
  */
 
 /** 条件が指す、指の割り当てとローマ字規則のid。 */
@@ -27,7 +29,7 @@ function conditionReferences(conditions: object | undefined): { readonly rule?: 
   };
 }
 
-/** Workspaceから参照をたどって届く、手元の自作の資産。手元の並びのまま。 */
+/** Workspaceから参照をたどって届く、手元の自作のデータ。手元の並びのまま。 */
 export function workspaceAssetsOf(workspaces: readonly Workspace[], holdings: UserAssetsHoldings): UserAssetsBundle {
   const layoutIds = new Set<string>();
   const setupIds = new Set<string>();
@@ -81,6 +83,16 @@ export function workspaceAssetsOf(workspaces: readonly Workspace[], holdings: Us
       overrides: holdings.setupLibrary.overrides,
     },
   });
+}
+
+/** Workspaceが選んでいる、手元の自作のテキスト。手元の並びのまま。組み込みのテキストと、手元に無いテキストは入れない。 */
+export function workspaceTextsOf(workspaces: readonly Workspace[], library: TextLibrary): readonly UserText[] {
+  const ids = new Set<string>();
+  for (const workspace of workspaces) {
+    const { ref } = workspace.text;
+    if (ref.kind === 'user') ids.add(ref.id);
+  }
+  return library.texts.filter((text) => ids.has(text.id));
 }
 
 function remapTarget(target: AnalysisTarget, maps: UserAssetIdMaps): AnalysisTarget {

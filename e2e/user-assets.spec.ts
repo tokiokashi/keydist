@@ -95,7 +95,7 @@ test('保存: 容量が足りず保存できなかった時、保存できなか
     }
   });
   // 配列を1つ増やす読み込みは、配列の保存が枠を超えて失敗する
-  await page.getByLabel('読み込む自作の資産のファイル').setInputFiles(layoutFile('user-b', '自作B', ROWS));
+  await page.getByLabel('読み込む自作のデータのファイル').setInputFiles(layoutFile('user-b', '自作B', ROWS));
   const notice = page.locator('[data-storage-write-notice]');
   await expect(notice).toBeVisible();
   await notice.getByRole('button', { name: '知らせを閉じる' }).click();
