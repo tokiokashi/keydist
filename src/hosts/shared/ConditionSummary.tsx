@@ -28,7 +28,7 @@ export interface ConditionSummaryProps {
   /** Traceに効く条件の一覧。項目の定義順（`traceConditionSummary`の順）で渡す。 */
   readonly rows: readonly ConditionSummaryRow[];
   /**
-   * モーダルの先頭に出す、対象の実体（配列・物理配列・指の割当）の名前。解決前（読み込み中）は省略する。
+   * モーダルの先頭に出す、対象の実体（配列・物理配列・指の割り当て）の名前。解決前（読み込み中）は省略する。
    * 対象のフル名（既定と違う条件つき）は出さない。条件の差分は各行が出どころつきで出すため。
    */
   readonly header?: ConditionHeaderInfo | undefined;
@@ -301,7 +301,7 @@ function ConditionModal({ rows, header, targetDiffs, provenance, editor, onClose
                 : '全体の値を変えます'}
           </span>
           <button type="button" className="condition-modal-reset-all" disabled={resetPlan.disabled} onClick={() => editor.dispatch(resetPlan.command)}>
-            {inWorkspace ? 'Workspaceの変更をすべて戻す' : 'すべて既定値に戻す'}
+            {inWorkspace ? 'Workspaceの変更をすべて戻す' : 'すべて初期化'}
           </button>
           <button type="button" className="condition-modal-close" aria-label="閉じる" onClick={() => dialogRef.current?.close()}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -312,7 +312,7 @@ function ConditionModal({ rows, header, targetDiffs, provenance, editor, onClose
         <div className="condition-modal-body">
           {header !== undefined ? (
             <p className="pane-condition-target">
-              {header.layoutName} / {header.shapeName} · 指の割当: {header.fingerAssignmentName}
+              {header.layoutName} / {header.shapeName} · 指の割り当て: {header.fingerAssignmentName}
             </p>
           ) : null}
           {editor.openSetups === undefined

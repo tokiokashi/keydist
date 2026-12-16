@@ -89,7 +89,7 @@ export function computePlaybackExtraction({
   text,
 }: {
   readonly analysis: AggregatedAnalysisResult;
-  /** 評価に渡したテキスト。読み飛ばした読点・句点の位置を知るために読む */
+  /** 計算に使ったテキスト。読み飛ばした読点・句点の位置を知るために読む */
   readonly text: string;
   readonly metrics: Metrics;
   readonly geometry: Geometry;

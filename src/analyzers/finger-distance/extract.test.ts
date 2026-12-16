@@ -61,7 +61,7 @@ const fingerOf = (extracted: FingerDistanceExtracted, finger: string) => {
 };
 
 test('「ae」: 左中指がdからeへ動いた距離だけが計上され、指間距離の標準偏差も手で導ける', () => {
-  // QWERTY / row-staggered / 既定の指割り当て。a（左小指）はホームなので距離0、
+  // QWERTY / row-staggered / 既定の指の割り当て。a（左小指）はホームなので距離0、
   // e（左中指）はホームのdから、上段へ1u・横へ0.25u（段ずれ）離れているので、距離は `hypot(0.25, 1)`。
   const extracted = extract(resolve('qwerty', 'row-staggered', 'ae'));
   const eMove = Math.hypot(0.25, 1);
@@ -302,7 +302,7 @@ test('グラフの棒は左手の小指から右手の小指の順で、値は�
 });
 
 test('指間距離の分布: 「ae」は左薬指–左中指が超過0と0.25に半分ずつ分かれ、ホームにある打鍵も母集団に入る', () => {
-  // QWERTY / row-staggered / 既定の指割り当て / N=3 / 前処理なし。
+  // QWERTY / row-staggered / 既定の指の割り当て / N=3 / 前処理なし。
   const extracted = extract(resolve('qwerty', 'row-staggered', 'ae'));
   const pair = extracted.adjacent.find((item) => item.pair[0] === 'LR' && item.pair[1] === 'LM');
   assert.ok(pair);

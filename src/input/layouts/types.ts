@@ -1107,7 +1107,7 @@ export function singleActionKeyChoicesOf(
 }
 
 /**
- * コンボを足す。入力は「その文字を出すキー」で指定する。
+ * コンボを追加。入力は「その文字を出すキー」で指定する。
  * 物理位置ではなく文字で指すので、同じ定義を別の英字配列にも適用できる。
  */
 export function withCombos(id: string, name: string, layout: Layout, combos: ComboDefinition[]): Layout {

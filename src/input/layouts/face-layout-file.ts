@@ -18,7 +18,7 @@ import type { LayoutKind } from './kind.ts';
 /**
  * 面で定義する配列を貼り付ける・書き出すJSON。
  *
- * 外殻は自作の資産の書き出しファイルと同じく `format` の印と `version` を持ち、中身は `UserLayout` の面の形
+ * 外殻は自作のデータの書き出しファイルと同じく `format` の印と `version` を持ち、中身は `UserLayout` の面の形
  * （`kind`・`faces` と、種類ごとの `composition`（かなの種類）・`romaji`（英字の種類））と同じ。
  * ほかに配列の名前（`name`）と、任意でホームキー（`homeKeys`）を持つ。
  * `id` は持たない（貼り付けた側が付ける）。
@@ -100,14 +100,14 @@ export function parseFaceLayoutFile(text: string, expected: LayoutKind): FaceLay
         : '「format」欄の値が面で定義する配列のファイルのものと違います';
     return fail({ path: 'format', message: `keydistの面で定義する配列ではありません。${detail}` });
   }
-  if (parsed.version === undefined) return fail({ path: 'version', message: '版（version）がありません' });
+  if (parsed.version === undefined) return fail({ path: 'version', message: 'バージョンがありません' });
   if (typeof parsed.version !== 'number' || !Number.isInteger(parsed.version) || parsed.version < 1) {
-    return fail({ path: 'version', message: '版（version）は1以上の整数で書いてください' });
+    return fail({ path: 'version', message: 'バージョンは1以上の整数で書いてください' });
   }
   if (parsed.version > FACE_LAYOUT_FILE_VERSION) {
     return fail({
       path: 'version',
-      message: `新しい形式の定義です。keydistを更新してから貼り付けてください（版 ${parsed.version}、対応は版 ${FACE_LAYOUT_FILE_VERSION}）`,
+      message: `新しい形式の定義です。keydistを更新してから貼り付けてください（バージョン ${parsed.version}、対応はバージョン ${FACE_LAYOUT_FILE_VERSION}）`,
     });
   }
   if ((parsed.kind === 'kana' || parsed.kind === 'alpha') && parsed.kind !== expected) {

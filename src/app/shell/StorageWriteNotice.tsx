@@ -10,9 +10,9 @@ import { characterCountText, storageKeyLabel, storageUsageLines } from './storag
 const NO_FAILURES: readonly StorageWriteFailure[] = [];
 
 /**
- * 容量が足りず、保存できなかったことの知らせ。保存できなかった資産と、保存データを大きい順に示す。
+ * 容量が足りず、保存できなかったことの知らせ。保存できなかったデータと、保存データを大きい順に示す。
  * 保存できなかった変更は、再読み込みすると元に戻る。
- * 知らせは閉じるまで残り、同じ資産の保存が成功すると、その資産の分は外れる。
+ * 知らせは閉じるまで残り、同じデータの保存が成功すると、そのデータの分は外れる。
  */
 export function StorageWriteNotice() {
   const failures = useSyncExternalStore(subscribeStorageWriteFailures, getStorageWriteFailuresSnapshot, () => NO_FAILURES);
@@ -26,7 +26,7 @@ export function StorageWriteNotice() {
         <ul className="shell-notice-details" data-storage-write-failed="true">
           {failures.map((failure) => (
             <li key={failure.key} data-storage-write-failed-key={failure.key}>
-              保存できなかった資産: {storageKeyLabel(failure.key)}（{characterCountText(failure.attemptedLength)}）
+              保存できなかったデータ: {storageKeyLabel(failure.key)}（{characterCountText(failure.attemptedLength)}）
             </li>
           ))}
         </ul>
@@ -38,7 +38,7 @@ export function StorageWriteNotice() {
             </li>
           ))}
         </ul>
-        <span>大きい資産を削除するか、データ・設定の管理で書き出してから整理してください。</span>
+        <span>大きいデータを削除するか、データ・設定の管理で書き出してから整理してください。</span>
       </div>
       <button type="button" aria-label="知らせを閉じる" title="知らせを閉じる" onClick={dismissStorageWriteFailures}>
         ×

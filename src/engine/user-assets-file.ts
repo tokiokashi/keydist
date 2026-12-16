@@ -18,7 +18,8 @@ import { decodeBuiltinReadingCorrections, decodeBuiltinWordReadingCorrections, d
 import type { WordReadingCorrections } from '#input/text/word-reading.ts';
 import type { ReadingCorrections } from '#input/text/reading.ts';
 import { completeLeftColumnKeys, decodeUserFingerAssignments } from '#input/shapes/user-finger-assignments.ts';
-import type { FingerAssignment } from '#input/shapes/geometry.ts';
+import { isPresetGeometryKind, PHYSICAL_SHAPES, type FingerAssignment, type PhysicalShape } from '#input/shapes/geometry.ts';
+import { decodeUserShapes, shapeContentKey, USER_SHAPE_ID_PREFIX } from '#input/shapes/user-geometries.ts';
 import type { KeydistAssets } from './commands.ts';
 import type { ImportPolicy } from './import-policy.ts';
 import { conditionLevelsOf } from './user-assets-conditions.ts';
@@ -36,12 +37,12 @@ import {
 /**
  * 「データ・設定の管理」の書き出しファイルの形と、読み込み時の突き合わせ（DOMを使わない計算）。
  *
- * ファイルは `{ format, version, layouts, romajiRules, fingerAssignments, comboSets, setups, texts, builtinReadingCorrections, builtinWordReadingCorrections,
- * presets, workspaces, personalSpeed, analyzerOptions }`。後ろの4つは`UserAssetsExtras`（`user-assets-extras.ts`）で、無ければ空として読む。
+ * ファイルは `{ format, version, layouts, romajiRules, fingerAssignments, comboSets, setups, shapes, texts, builtinReadingCorrections,
+ * builtinWordReadingCorrections, presets, workspaces, personalSpeed, analyzerOptions }`。後ろの4つは`UserAssetsExtras`（`user-assets-extras.ts`）で、
+ * 無ければ空として読む。
  * 配列・規則・指の割り当て・コンボの組・Setupの5つは、プリセットとWorkspaceのファイルに同梱する資産（`UserAssetsBundle`）と共通で、
- * テキストはこのファイルだけが持つ（`UserTextsBundle`。ほかのファイルはテキストを参照（id）でしか持たない）。`format` は書く直前に
+ * 自作の物理配列（`shapes`）とテキストはこのファイルだけが持つ（ほかのファイルは物理配列を参照（id）でしか持たない）。`format` は書く直前に
  * `platform/browser-download.ts` が付け、読む時は `format` を見てからこのcodecへ渡す（プリセットのファイルと同じ封筒）。
- * 自作の物理配列は扱わない。
  */
 
 export const USER_ASSETS_FILE_FORMAT = 'keydist-user-assets';
@@ -72,7 +73,7 @@ export interface UserAssetsBundle {
   readonly setups: readonly UserAssetSetup[];
 }
 
-/** ファイルに入れる自作のテキストと、組み込みのテキストに紐づけた読みの直し。「新しい」の印（`UserText.unseen`）は手元で見たかの印なので持たない。 */
+/** ファイルに入れる自作のテキストと、組み込みのテキストに紐づけた読みの修正。「新しい」の印（`UserText.unseen`）は手元で見たかの印なので持たない。 */
 export interface UserTextsBundle {
   readonly texts: readonly UserText[];
   /** 組み込みのテキストのid → 表記 → 読み。組み込みのテキストは本文を写さず、直しだけを持つ。 */
@@ -87,7 +88,7 @@ export function isEmptyUserTextsBundle(bundle: UserTextsBundle): boolean {
   return bundle.texts.length === 0 && builtinTextReadingIds(bundle).length === 0;
 }
 
-/** 読みの直し（表記ごと・語ごとのどちらか）を持つ組み込みのテキストのid。資産の画面の件数と読み込みの突き合わせは、この単位で数える。 */
+/** 読みの修正（表記ごと・語ごとのどちらか）を持つ組み込みのテキストのid。資産の画面の件数と読み込みの突き合わせは、この単位で数える。 */
 export function builtinTextReadingIds(bundle: UserTextsBundle): string[] {
   return [...new Set([...Object.keys(bundle.builtinReadingCorrections), ...Object.keys(bundle.builtinWordReadingCorrections)])];
 }
@@ -95,6 +96,8 @@ export function builtinTextReadingIds(bundle: UserTextsBundle): string[] {
 /** 書き出しファイルの中身。 */
 export interface UserAssetsFileValue {
   readonly bundle: UserAssetsBundle;
+  /** 自作の物理配列。プリセットとWorkspaceのファイルには入らないので、束とは別に持つ。 */
+  readonly shapes: readonly PhysicalShape[];
   readonly userTexts: UserTextsBundle;
   readonly extras: UserAssetsExtras;
 }
@@ -110,7 +113,7 @@ function decodeUserTextsBundle(payload: Record<string, unknown>, diagnostics: Co
   const builtinReadingCorrections: Record<string, ReadingCorrections> = {};
   for (const [id, corrections] of Object.entries(decoded)) {
     if (builtinTextById(id) === undefined) {
-      diagnostics.push({ path: `builtinReadingCorrections.${id}`, message: '組み込みのテキストに無いidの読みの直しを捨てました' });
+      diagnostics.push({ path: `builtinReadingCorrections.${id}`, message: '組み込みのテキストに無いidの読みの修正を捨てました' });
       continue;
     }
     builtinReadingCorrections[id] = corrections;
@@ -119,7 +122,7 @@ function decodeUserTextsBundle(payload: Record<string, unknown>, diagnostics: Co
   const builtinWordReadingCorrections: Record<string, WordReadingCorrections> = {};
   for (const [id, corrections] of Object.entries(decodedWords)) {
     if (builtinTextById(id) === undefined) {
-      diagnostics.push({ path: `builtinWordReadingCorrections.${id}`, message: '組み込みのテキストに無いidの語ごとの読みの直しを捨てました' });
+      diagnostics.push({ path: `builtinWordReadingCorrections.${id}`, message: '組み込みのテキストに無いidの語ごとの読みの修正を捨てました' });
       continue;
     }
     builtinWordReadingCorrections[id] = corrections;
@@ -181,12 +184,14 @@ export const USER_ASSETS_FILE_CODEC: AssetCodec<UserAssetsFileValue> = defineAss
     isRecord(payload)
       ? {
           bundle: decodeUserAssetsBundle(payload, '', diagnostics),
+          shapes: decodeUserShapes(payload.shapes, 'shapes', diagnostics),
           userTexts: decodeUserTextsBundle(payload, diagnostics),
           extras: decodeUserAssetsExtras(payload, diagnostics),
         }
       : undefined,
   encodePayload: (value) => ({
     ...encodeUserAssetsBundle(value.bundle),
+    shapes: value.shapes.map((shape) => structuredClone(shape)),
     ...encodeUserTextsBundle(value.userTexts),
     ...encodeUserAssetsExtras(value.extras),
   }),
@@ -196,7 +201,7 @@ export type UserAssetsHoldings = Pick<KeydistAssets, 'userLayouts' | 'userRomaji
 
 /** このファイルが持つ手元の資産。プリセットとWorkspaceのファイルに同梱する資産（`UserAssetsHoldings`）にテキストなどを足したもの。 */
 export type UserAssetsFileHoldings = UserAssetsHoldings &
-  Pick<KeydistAssets, 'textLibrary' | 'presetLibrary' | 'workspaces' | 'personalSpeed' | 'standaloneAnalyzerOptions'>;
+  Pick<KeydistAssets, 'userShapes' | 'textLibrary' | 'presetLibrary' | 'workspaces' | 'personalSpeed' | 'standaloneAnalyzerOptions'>;
 
 /** 手元の資産から、ファイルに入れるプリセット・Workspace・個人速度・解析設定を取り出す。 */
 export function userAssetsExtrasOf(assets: UserAssetsFileHoldings): UserAssetsExtras {
@@ -227,17 +232,18 @@ function withResolvableRomaji(layout: UserLayout, resolve: (id: string) => strin
 /**
  * 書き出すファイルの本体（`format`は付けない）。ファイルに入れる規則（手元の自作の規則）に無い規則を
  * 指す配列は、参照を外して書く。読み込む側が手元の同じidの規則に結び付けないようにするため。
- * Setupのレベルの条件が指す指の割り当て・ローマ字規則も同じで、ファイルに入れない自作の資産への参照は外す。
+ * Setupのレベルの条件が指す指の割り当て・ローマ字規則も同じで、ファイルに入れない自作のデータへの参照は外す。
  */
 export function userAssetsFileBody(assets: UserAssetsFileHoldings): Record<string, unknown> {
   return USER_ASSETS_FILE_CODEC.encode({
     bundle: userAssetsBundleOf(assets),
+    shapes: assets.userShapes,
     userTexts: userTextsBundleOf(assets.textLibrary),
     extras: userAssetsExtrasOf(assets),
   });
 }
 
-/** 手元のテキストを、ファイルに入れる形にする。組み込みのテキストに無いidの読みの直しは入れない。 */
+/** 手元のテキストを、ファイルに入れる形にする。組み込みのテキストに無いidの読みの修正は入れない。 */
 export function userTextsBundleOf(library: TextLibrary): UserTextsBundle {
   const corrections = Object.entries(library.builtinReadingCorrections ?? {}).filter(([id]) => builtinTextById(id) !== undefined);
   const wordCorrections = Object.entries(library.builtinWordReadingCorrections ?? {}).filter(([id]) => builtinTextById(id) !== undefined);
@@ -254,6 +260,7 @@ const FILE_KEY_LABELS: Readonly<Record<string, string>> = {
   fingerAssignments: '指の割り当て',
   comboSets: 'コンボの組',
   setups: 'Setup',
+  shapes: '物理配列',
   texts: 'テキスト',
   presets: 'プリセット',
   workspaces: 'Workspace',
@@ -295,6 +302,7 @@ export function userAssetsBundleOf(assets: UserAssetsHoldings): UserAssetsBundle
 export type UserAssetKind =
   | 'layout'
   | 'romaji-rule'
+  | 'physical-shape'
   | 'finger-assignment'
   | 'combo-set'
   | 'setup'
@@ -344,7 +352,7 @@ export type UserAssetImportOutcome =
     }
   /** 手元に同じidで中身が同じものがあり、何も足さなかった。`existingName` は手元の名前（ファイルの名前と違いうる）。 */
   | { readonly kind: 'skipped-same'; readonly existingName: string }
-  /** 手元に同じidで中身の違うものがあり、手元のものを残して何も足さなかった（読み込まない選択か、組み込みのテキストの読みの直しのように別のidで足せない種類）。 */
+  /** 手元に同じidで中身の違うものがあり、手元のものを残して何も足さなかった（読み込まない選択か、組み込みのテキストの読みの修正のように別のidで足せない種類）。 */
   | { readonly kind: 'kept-own' }
   /** 組み込みと同じidで、読み込まない選択のため何も足さなかった。名前は組み込みの名前。 */
   | { readonly kind: 'skipped-builtin'; readonly builtinName: string }
@@ -629,6 +637,41 @@ export function mergeUserAssets(current: UserAssetsHoldings, incoming: UserAsset
   };
 }
 
+export interface UserShapesMerge {
+  readonly shapes: readonly PhysicalShape[];
+  readonly entries: readonly UserAssetImportEntry[];
+}
+
+/**
+ * 読み込んだ自作の物理配列を手元に突き合わせる。規則は`mergeUserAssets`と同じで、中身は`shapeContentKey`で比べ、
+ * 名前は比べない。
+ *
+ * 物理配列を指すカスケードの`defaultShapeId`は付け替えない。idが同じで中身の違う物理配列を別のidで足した時、
+ * 読み込んだ条件は手元の同じidの物理配列を指したままになる（`mergeKind`が`kept-own`で返す時と同じ指し先）。
+ */
+export function mergeUserShapes(
+  current: readonly PhysicalShape[],
+  incoming: readonly PhysicalShape[],
+  stamp: string,
+  policies?: ImportPolicies,
+): UserShapesMerge {
+  const merged = mergeKind<PhysicalShape>(
+    {
+      assetKind: 'physical-shape',
+      idPrefix: USER_SHAPE_ID_PREFIX,
+      current,
+      incoming,
+      builtinIds: isPresetGeometryKind,
+      builtinName: (id) => (isPresetGeometryKind(id) ? PHYSICAL_SHAPES[id].name : undefined),
+      content: shapeContentKey,
+      rebuild: (shape, id, name) => ({ ...shape, id, name }),
+      policy: importPolicyOf(policies, 'physical-shape'),
+    },
+    stamp,
+  );
+  return { shapes: merged.items, entries: merged.entries };
+}
+
 const textContentCache = new WeakMap<UserText, string>();
 
 /** 「中身が同じ」の判定に使う項目。本文は長いので、同じテキストを何度も比べても1回だけ直列化する。 */
@@ -651,13 +694,13 @@ export interface UserTextsMerge {
   readonly library: TextLibrary;
   /** ファイルのテキストのid → 読み込み後に指すid。 */
   readonly idMap: ReadonlyMap<string, string>;
-  /** 自作のテキスト、組み込みのテキストの読みの直しの順で、ファイルの並びのまま。 */
+  /** 自作のテキスト、組み込みのテキストの読みの修正の順で、ファイルの並びのまま。 */
   readonly entries: readonly UserAssetImportEntry[];
 }
 
 /**
  * 読み込んだテキストを手元に突き合わせる。自作のテキストは`mergeUserAssets`と同じ規則（idが同じで中身が違えば別のidと別名で足す。
- * 中身は本文・言語の手動指定・直した読みで比べ、名前は比べない）。組み込みのテキストの読みの直しは、組み込みのテキストを別のidで足せないので、
+ * 中身は本文・言語の手動指定・直した読みで比べ、名前は比べない）。組み込みのテキストの読みの修正は、組み込みのテキストを別のidで足せないので、
  * 手元にその直しが無ければ足し、同じなら足さず、違えば手元を残す。組み込みのテキストに無いidは、読み込む時に捨てている。
  */
 export function mergeUserTexts(current: TextLibrary, incoming: UserTextsBundle, stamp: string, policies?: ImportPolicies): UserTextsMerge {
@@ -749,6 +792,7 @@ export type UserAssetsFileReadResult =
   | {
       readonly ok: true;
       readonly bundle: UserAssetsBundle;
+      readonly shapes: readonly PhysicalShape[];
       readonly userTexts: UserTextsBundle;
       readonly extras: UserAssetsExtras;
       readonly dropped: readonly CodecDiagnostic[];
@@ -769,8 +813,8 @@ export function parseUserAssetsFile(text: string): UserAssetsFileReadResult {
       ? FILE_ROOT_SHAPE_DETAIL
       : parsed.format === undefined
         ? FORMAT_FIELD_MISSING_DETAIL
-        : '「format」欄の値が自作の資産のファイルのものと違います';
-    return fail('keydistの自作の資産のファイルではありません', detail);
+        : '「format」欄の値が自作のデータのファイルのものと違います';
+    return fail('keydistの自作のデータのファイルではありません', detail);
   }
   for (const key of Object.keys(FILE_KEY_LABELS)) {
     const list = parsed[key];
@@ -783,9 +827,9 @@ export function parseUserAssetsFile(text: string): UserAssetsFileReadResult {
     const failure = describeFileDecodeFailure(decoded.reason);
     return fail(failure.message, failure.detail);
   }
-  const { bundle, userTexts, extras } = decoded.value;
-  if (isEmptyUserAssetsBundle(bundle) && isEmptyUserTextsBundle(userTexts) && isEmptyUserAssetsExtras(extras)) {
+  const { bundle, shapes, userTexts, extras } = decoded.value;
+  if (isEmptyUserAssetsBundle(bundle) && shapes.length === 0 && isEmptyUserTextsBundle(userTexts) && isEmptyUserAssetsExtras(extras)) {
     return fail('読み込める資産がありませんでした', ...decoded.diagnostics.map((diagnostic) => `${diagnostic.path}: ${diagnostic.message}`));
   }
-  return { ok: true, bundle, userTexts, extras, dropped: decoded.diagnostics };
+  return { ok: true, bundle, shapes, userTexts, extras, dropped: decoded.diagnostics };
 }

@@ -1,7 +1,7 @@
 import type { Stroke } from '#trace/generate.ts';
 
 /**
- * 1回の入力の選択（同じ`selectionIndex`のストロークの組）の文字位置`e`。組の中の`kanaEnd`の最大を、評価に渡したテキストの
+ * 1回の入力の選択（同じ`selectionIndex`のストロークの組）の文字位置`e`。組の中の`kanaEnd`の最大を、計算に使ったテキストの
  * 文字位置（0から`inputChars − 1`）に収めた値。Run Chartの点の横位置の定義で（`analyzers/run-chart/extract.ts`）、
  * 打鍵の記録がストロークをテキストの位置へ対応づける時も同じ値を使う（`spec/keystroke-record.md`）。
  * 返す表は`selectionIndex` → `e`。

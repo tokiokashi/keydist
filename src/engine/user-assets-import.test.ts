@@ -3,7 +3,7 @@ import test from 'node:test';
 import { applyCommand, emptyCommandHistory } from '#input/commands/index.ts';
 import type { UserLayout } from '#input/layouts/user-layouts.ts';
 import type { UserRomajiRule } from '#input/romaji/rules.ts';
-import { columnFingerAssignment, type FingerAssignment } from '#input/shapes/geometry.ts';
+import { columnFingerAssignment, PHYSICAL_SHAPES, type FingerAssignment, type PhysicalShape } from '#input/shapes/geometry.ts';
 import { emptyCascadeOverrides, levelOverrides } from '#input/settings/index.ts';
 import { DEFAULT_BUILTIN_TEXT_ID } from '#input/text/builtin.ts';
 import { emptyTextLibrary, type UserText } from '#input/text/library.ts';
@@ -61,6 +61,7 @@ function emptyAssets(): KeydistAssets {
   return {
     setupLibrary: { setups: [], overrides: emptyCascadeOverrides() },
     fingerAssignments: [],
+    userShapes: [],
     comboSets: [],
     textLibrary: emptyTextLibrary(),
     standaloneTextSelection: initialTextSelection(),
@@ -90,9 +91,12 @@ function workspaceOf(id: string, name: string, textId = TEXT.id): Workspace {
 }
 
 /** 全種類の資産と設定を持つ手元。 */
+const SHAPE: PhysicalShape = { ...PHYSICAL_SHAPES['split-ortholinear'], id: 'shape-a', name: '段のずれの大きい分割', rowStagger: [0, 3, 0.75, 1.25] };
+
 function fullAssets(): KeydistAssets {
   return {
     ...emptyAssets(),
+    userShapes: [SHAPE],
     userRomajiRules: [RULE],
     userLayouts: [LAYOUT],
     fingerAssignments: [FINGER],
@@ -118,23 +122,20 @@ function fullAssets(): KeydistAssets {
 function fileOf(assets: KeydistAssets): UserAssetsFileContents {
   const parsed = parseUserAssetsFile(JSON.stringify({ format: USER_ASSETS_FILE_FORMAT, ...userAssetsFileBody(assets) }));
   assert.ok(parsed.ok, parsed.ok ? '' : parsed.message);
-  return { bundle: parsed.bundle, userTexts: parsed.userTexts, extras: parsed.extras };
+  return { bundle: parsed.bundle, shapes: parsed.shapes, userTexts: parsed.userTexts, extras: parsed.extras };
 }
 
 function layoutOnlyFile(layout: UserLayout): UserAssetsFileContents {
   return {
     bundle: { layouts: [layout], romajiRules: [], fingerAssignments: [], comboSets: [], setups: [] },
+    shapes: [],
     userTexts: { texts: [], builtinReadingCorrections: {}, builtinWordReadingCorrections: {} },
     extras: EMPTY_USER_ASSETS_EXTRAS,
   };
 }
 
 function importInto(current: KeydistAssets, file: UserAssetsFileContents, policies?: ImportPolicies) {
-  const plan = importUserAssetsCommand(file.bundle, STAMP, {
-    userTexts: file.userTexts,
-    extras: file.extras,
-    ...(policies === undefined ? {} : { policies }),
-  });
+  const plan = importUserAssetsCommand(file, STAMP, policies);
   const step = applyCommand(current, emptyCommandHistory<KeydistAssets>(), plan.command);
   return { assets: step.assets, outcome: step.outcome, entries: plan.entries() ?? [] };
 }
@@ -147,6 +148,7 @@ test('全資産を書き出して空の保存先へ読み込むと、各資産�
   assert.deepEqual(assets.userLayouts, source.userLayouts);
   assert.deepEqual(assets.userRomajiRules, source.userRomajiRules);
   assert.deepEqual(assets.fingerAssignments, source.fingerAssignments);
+  assert.deepEqual(assets.userShapes, source.userShapes);
   assert.deepEqual(assets.setupLibrary, source.setupLibrary);
   assert.deepEqual(assets.textLibrary, source.textLibrary);
   assert.deepEqual(assets.presetLibrary, source.presetLibrary);
@@ -198,6 +200,7 @@ function conflictingHand(): KeydistAssets {
     userLayouts: [changed.layout],
     userRomajiRules: [changed.rule],
     fingerAssignments: [{ ...changed.finger, baseFinger: { ...changed.finger.baseFinger, KeyZ: 'RP' } }],
+    userShapes: [{ ...SHAPE, rowStagger: [0, 0, 0, 0] }],
     setupLibrary: {
       setups: [{ id: 'setup-a', number: 7, layoutId: 'qwerty', shapeId: 'row-staggered', label: '手元のSetup' }],
       overrides: { global: { windowSize: 3 }, layout: { [LAYOUT.id]: { windowSize: 2 } }, setup: { 'setup-a': { windowSize: 3 } } },
@@ -223,6 +226,7 @@ test('重なりの検出: 同じidで中身の違う資産がある種類を、�
       'builtin-text-reading',
       'conditions',
       'finger-assignment',
+      'physical-shape',
       'layout',
       'personal-speed',
       'preset',
@@ -273,6 +277,7 @@ test('上書き: 手元の同じidの資産を、読み込んだ中身で置き�
       'layout',
       'romaji-rule',
       'finger-assignment',
+      'physical-shape',
       'setup',
       'text',
       'builtin-text-reading',
@@ -287,6 +292,7 @@ test('上書き: 手元の同じidの資産を、読み込んだ中身で置き�
   assert.deepEqual(assets.userLayouts, source.userLayouts);
   assert.deepEqual(assets.userRomajiRules, source.userRomajiRules);
   assert.deepEqual(assets.fingerAssignments, source.fingerAssignments);
+  assert.deepEqual(assets.userShapes, source.userShapes);
   assert.deepEqual(assets.textLibrary, source.textLibrary);
   assert.deepEqual(assets.presetLibrary, source.presetLibrary);
   assert.deepEqual(assets.workspaces, source.workspaces);
@@ -320,6 +326,7 @@ test('読み込まない: 手元の資産を一切変えず、何も書かない
       'layout',
       'romaji-rule',
       'finger-assignment',
+      'physical-shape',
       'setup',
       'text',
       'builtin-text-reading',
@@ -378,6 +385,7 @@ test('読み込まない: 解析設定が手元と重なる時は、手元に無
   const source = { ...emptyAssets(), standaloneAnalyzerOptions: { 'bigram-flow': { source: 'within-hand' }, other: { a: 1 } } };
   const file: UserAssetsFileContents = {
     bundle: { layouts: [], romajiRules: [], fingerAssignments: [], comboSets: [], setups: [] },
+    shapes: [],
     userTexts: { texts: [], builtinReadingCorrections: {}, builtinWordReadingCorrections: {} },
     extras: { ...EMPTY_USER_ASSETS_EXTRAS, analyzerOptions: source.standaloneAnalyzerOptions },
   };

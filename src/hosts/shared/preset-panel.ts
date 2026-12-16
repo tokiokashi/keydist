@@ -6,9 +6,9 @@ import { conditionItemLabel } from './condition-summary.ts';
 
 /**
  * 条件のモーダルのプリセットの節の、表示の計算（描画は`PresetSection.tsx`）。
- * 流し込み・保存の先のレベルは引数で受ける（既定は全体。Workspaceのペインはそのレベルを渡す）。
+ * 適用・保存の先のレベルは引数で受ける（既定は全体。Workspaceのペインはそのレベルを渡す）。
  *
- * 流し込みは対象レベルの上書きを丸ごと置き換えるので、モーダルに行の無い項目の上書きも消える。
+ * 適用は対象レベルの上書きを丸ごと置き換えるので、モーダルに行の無い項目の上書きも消える。
  * 今の項目はすべて行を持つが、行の無い項目を足す時は
  * この置き換えの範囲を思い出すこと。
  */
@@ -16,13 +16,13 @@ import { conditionItemLabel } from './condition-summary.ts';
 export interface PresetRowView {
   readonly id: string;
   readonly name: string;
-  /** 流し込んでも全体の値が変わらない（＝今の値と同じ）。 */
+  /** 適用しでも全体の値が変わらない（＝今の値と同じ）。 */
   readonly sameAsCurrent: boolean;
 }
 
 /**
  * 項目の、そのレベルで解決した値（Workspaceは全体を継承する。上書きが無ければ既定値）。
- * 既定値が文脈で決まる項目（指の割当）は既定値を知れないので、上書きが無い時は`undefined`にする。
+ * 既定値が文脈で決まる項目（指の割り当て）は既定値を知れないので、上書きが無い時は`undefined`にする。
  */
 function resolvedLevelValue(overrides: SettingsCascadeOverrides, level: CascadeLevel, itemId: string): unknown {
   const own = levelOverrides(overrides, level) as Record<string, unknown> | undefined;
@@ -35,7 +35,7 @@ function resolvedLevelValue(overrides: SettingsCascadeOverrides, level: CascadeL
   return typeof item?.defaultValue === 'function' ? undefined : item?.defaultValue;
 }
 
-/** 流し込んでも値が変わらず、入れられなかった項目も無い（入れなかった項目があれば、今の値とは言えない）。 */
+/** 適用しでも値が変わらず、入れられなかった項目も無い（入れなかった項目があれば、今の値とは言えない）。 */
 function sameAfterApply(
   overrides: SettingsCascadeOverrides,
   level: CascadeLevel,
@@ -46,13 +46,13 @@ function sameAfterApply(
 }
 
 /**
- * 一覧の行。「今の値と同じ」は、流し込んだ後に解決した値が変わらないかで決める。
+ * 一覧の行。「今の値と同じ」は、適用しだ後に解決した値が変わらないかで決める。
  * 上書きの有無で比べると、Workspaceでは全体の値と同じ値を上書きとして持つ・持たないの違いで
- * 「同じ」と「流し込むと変わる」が食い違うため。流し込みの計算（`applyPresetValues`）と同じ規則で
- * 流し込んだ後の上書きを作り、`changedGlobalItemCount`で比べる。
+ * 「同じ」と「適用すると変わる」が食い違うため。適用の計算（`applyPresetValues`）と同じ規則で
+ * 適用しだ後の上書きを作り、`changedGlobalItemCount`で比べる。
  *
- * 指の割当は既定と同じ値でも上書きとして残る（既定が物理配列で決まるため）。そのため
- * 「今の値と同じ」の行でも、指の割当の行には「全体で変更」の札が出ることがある。
+ * 指の割り当ては既定と同じ値でも上書きとして残る（既定が物理配列で決まるため）。そのため
+ * 「今の値と同じ」の行でも、指の割り当ての行には「全体で変更」の札が出ることがある。
  */
 export function presetRows(
   library: PresetLibrary<SettingsValueMap>,
@@ -67,7 +67,7 @@ export function presetRows(
 }
 
 /**
- * 流し込み先のレベル（既定は全体）で、解決した値が変わった（増えた・消えた・違う値になった）項目の数。
+ * 適用先のレベル（既定は全体）で、解決した値が変わった（増えた・消えた・違う値になった）項目の数。
  * Workspaceのレベルは全体の値を継承した値で比べる。
  */
 export function changedGlobalItemCount(before: SettingsCascadeOverrides, after: SettingsCascadeOverrides, level: CascadeLevel = GLOBAL_LEVEL): number {
@@ -82,7 +82,7 @@ export function changedGlobalItemCount(before: SettingsCascadeOverrides, after: 
 }
 
 /**
- * 流し込まなかった項目を、行の名前で伝える文。名前へ写せない項目（行の無いもの・未知のもの）は
+ * 適用しなかった項目を、行の名前で伝える文。名前へ写せない項目（行の無いもの・未知のもの）は
  * 件数だけにする。無ければ`undefined`。
  */
 export function skippedItemsText(skipped: readonly string[]): string | undefined {
@@ -93,7 +93,7 @@ export function skippedItemsText(skipped: readonly string[]): string | undefined
   return `入れなかった項目: ${parts.join('、')}`;
 }
 
-/** 流し込みの結果の1行。変わる項目が無ければ、その旨を言う（元に戻すは付けない）。 */
+/** 適用の結果の1行。変わる項目が無ければ、その旨を言う（元に戻すは付けない）。 */
 export function applyResultText(name: string, changedCount: number, skipped: readonly string[]): { readonly text: string; readonly undoable: boolean } {
   const skippedText = skippedItemsText(skipped);
   const tail = skippedText === undefined ? '' : `。${skippedText}`;

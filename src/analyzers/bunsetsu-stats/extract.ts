@@ -26,7 +26,7 @@ import { ALTERNATE_BUNSETSU_STATS_OPTIONS, DEFAULT_BUNSETSU_STATS_OPTIONS, bunse
 /**
  * 文節の中と境目の統計の抽出（定義は `docs/segment-metrics.md`「文節の中と境目の統計」）。
  *
- * 距離モデルは変えない。メンバーのTraceを、評価に渡したテキストの文字位置の種類（文節の中・境目）で集計し直すだけにする。
+ * 距離モデルは変えない。メンバーのTraceを、計算に使ったテキストの文字位置の種類（文節の中・境目）で集計し直すだけにする。
  * 追加のTraceは依頼しない（ペインが持つTraceと文節の区切りだけで求める）。
  *
  * テキストの表と上位の一覧の行は、テキストと文節の区切りだけで決まる。評価に渡すテキストは、記号の範囲の上書きなどで
@@ -57,7 +57,7 @@ export interface BunsetsuStatsText {
 export interface BunsetsuStatsOkRow {
   readonly kind: 'ok';
   readonly targetKey: string;
-  /** 評価に渡したテキストと区切りが、表の基準にした対象と同じか。違う時も値は自分のテキストで求めるが、画面で知らせる */
+  /** 計算に使ったテキストと区切りが、表の基準にした対象と同じか。違う時も値は自分のテキストで求めるが、画面で知らせる */
   readonly sameText: boolean;
   readonly stats: Omit<BunsetsuLayoutStats, 'frequentSegmentCells' | 'frequentBigramCells'>;
   /** `BunsetsuStatsText.frequentSegments` と同じ並びの値 */
@@ -89,7 +89,7 @@ export interface BunsetsuStatsExtracted {
 }
 
 function charsOf(member: AnalyzerSetMember): readonly string[] {
-  if (member.text === undefined) throw new Error('文節の統計の抽出に、評価に渡したテキストが渡されていない');
+  if (member.text === undefined) throw new Error('文節の統計の抽出に、計算に使ったテキストが渡されていない');
   return [...member.text];
 }
 

@@ -109,7 +109,7 @@ test('診断: 壊れた値・未知の項目は捨てて残りを読み、項目
   assert.ok(result.message.includes('2件') && result.message.includes('4件'));
   assert.match(result.message, /先読みN/);
   assert.match(result.message, /同指連続のホーム復帰距離/);
-  assert.match(result.message, /この版に無い項目 2件/);
+  assert.match(result.message, /このバージョンに無い項目 2件/);
   // 内部のid・パスは画面の文に出さない。原文は詳細へ
   assert.doesNotMatch(result.message, /sfbHomeCost|windowSize|futureItem|presets\[/);
   assert.equal(result.details.length, 4);
@@ -149,7 +149,7 @@ test('上限: 件数が上限を超えたら丸ごと断る。上限ちょうど
   assert.equal(exact.presets.length, PRESET_FILE_MAX_PRESETS);
 });
 
-test('参照先: この端末にない指の割当・ローマ字規則・物理配列は、値を残して注記する', () => {
+test('参照先: この端末にない指の割り当て・ローマ字規則・物理配列は、値を残して注記する', () => {
   const result = parsePresetFile(
     fileText({
       version: 1,
@@ -165,7 +165,7 @@ test('参照先: この端末にない指の割当・ローマ字規則・物理
   assert.equal((result.presets[0]!.values as Record<string, unknown>).fingerAssignmentId, 'custom-1');
   const names = result.presets.map((preset) => preset.name);
   const message = importResultMessage(result.message, missingReferences(result.presets, REFERENCES), names);
-  assert.match(message, /「自分用メモ」.*指の割当/);
+  assert.match(message, /「自分用メモ」.*指の割り当て/);
   assert.match(message, /「比較用（N=5）」.*ローマ字規則/);
   assert.match(message, /「比較用（N=5）」.*物理配列/);
   assert.doesNotMatch(message, /手元にあるだけ/);
@@ -181,7 +181,7 @@ test('参照先: 手元に同名のプリセットがあっても、注記は番
     missingReferences(result.presets, REFERENCES),
     added.map((preset) => preset.name),
   );
-  assert.match(message, /「比較用（N=5） 2」.*指の割当/);
+  assert.match(message, /「比較用（N=5） 2」.*指の割り当て/);
   assert.doesNotMatch(message, /「比較用（N=5）」/);
 });
 
