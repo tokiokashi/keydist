@@ -50,7 +50,8 @@ function rowOf(
   if (!resolution.ok) throw new Error('unreachable');
   const cache = createEngineCache();
   const { trace } = cache.getTrace(resolution.input);
-  return { row: computeComparisonRowValues(cache.getInterpretation(resolution.input).metrics, trace), inputChars: trace.inputChars, trace };
+  const { metrics, analysis } = cache.getInterpretation(resolution.input);
+  return { row: computeComparisonRowValues(metrics, trace, analysis), inputChars: trace.inputChars, trace };
 }
 
 /** 恒等式に出る列。この列どうしの全ての組を、等位線の値と突き合わせる。 */

@@ -35,9 +35,9 @@ function rowsOfSomeLayouts() {
     });
     if (!resolution.ok) continue;
     const { trace } = cache.getTrace(resolution.input);
-    const { metrics } = cache.getInterpretation(resolution.input);
+    const { metrics, analysis } = cache.getInterpretation(resolution.input);
     const targetKey = `layout:${layout.id}`;
-    rows.push({ kind: 'ok', targetKey, values: computeComparisonRowValues(metrics, trace), inputChars: trace.inputChars });
+    rows.push({ kind: 'ok', targetKey, values: computeComparisonRowValues(metrics, trace, analysis), inputChars: trace.inputChars });
     order.push(targetKey);
     rowContext.set(targetKey, { label: layout.id, fullName: layout.id, kind: 'romaji' });
   }
