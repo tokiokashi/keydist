@@ -219,9 +219,11 @@ function KeyPatternSection({
       </LayerDetailHeading>
       <div className="keymap-pattern" data-keymap-pattern>
         <div className="keymap-pattern-controls">
-          <p className="keymap-pattern-result" role="status" data-keymap-pattern-result>
-            {view.message}
-          </p>
+          {view.message === undefined ? null : (
+            <p className="keymap-pattern-result" role="status" data-keymap-pattern-result>
+              {view.message}
+            </p>
+          )}
           <button type="button" onClick={clear} disabled={selected.length === 0}>
             選択を解除
           </button>

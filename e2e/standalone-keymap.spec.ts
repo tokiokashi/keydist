@@ -28,7 +28,7 @@ test('出力される文字を検索: キーボードでキーを選ぶと出る
 
   const pattern = feature(page).locator('[data-keymap-pattern]');
   const result = pattern.locator('[data-keymap-pattern-result]');
-  await expect(result).toContainText('選んだキーはありません');
+  await expect(result).toHaveCount(0);
 
   const shift = pattern.locator('[data-key-id="shift-l"]');
   await shift.focus();
@@ -39,5 +39,5 @@ test('出力される文字を検索: キーボードでキーを選ぶと出る
 
   await page.keyboard.press('Escape');
   await expect(shift).toHaveAttribute('aria-pressed', 'false');
-  await expect(result).toContainText('選んだキーはありません');
+  await expect(result).toHaveCount(0);
 });

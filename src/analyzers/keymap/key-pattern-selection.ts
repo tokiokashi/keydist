@@ -39,14 +39,13 @@ export interface KeyPatternSelectionView {
   /** 出力はまだ決まらないが、続けて押せるキー（候補のキーも含む） */
   readonly continuationKeys: ReadonlySet<string>;
   /** 結果の文 */
-  readonly message: string;
+  /** 選んだキーが無い時は`undefined`。何も選んでいない状態は、画面の枠の状態で伝わるので文にしない。 */
+  readonly message: string | undefined;
 }
-
-export const KEY_PATTERN_PROMPT = '選んだキーはありません。';
 
 export function keyPatternSelectionView(layout: Layout, selected: readonly string[]): KeyPatternSelectionView {
   if (selected.length === 0) {
-    return { exactOutputs: [], candidateLegends: new Map(), continuationKeys: new Set(), message: KEY_PATTERN_PROMPT };
+    return { exactOutputs: [], candidateLegends: new Map(), continuationKeys: new Set(), message: undefined };
   }
   const result = matchKeyPatterns(layout, new Set(selected));
   const sequence = matchKeySequences(layout, selected);
