@@ -79,3 +79,4 @@
 | [0037](0037-keep-held-shift-without-breaks.md) | 薙刀式私家版は、シフトを押し続ける時、押しているシフトのキーで打てる入力をそのキーで打つ。打鍵の区切りは持たない | 採用 |
 | [0038](0038-right-hand-action-share-counts-each-hand.md) | 右手アクション率は、両手のアクションを左右に1回ずつ数え、手の集合はHand Rhythmのものを使う | 採用 |
 | [0039](0039-right-key-share-skips-chorded-thumbs.md) | 右手キー率は、親指以外のキーと同時に押した親指の押下を数えない | 採用 |
+| [0040](0040-text-set-prepared-by-host.md) | 複数のテキストを測るAnalyzerには、器が読みに直したテキストの組を渡し、抽出がテキストごとにTraceを頼む | 採用 |
