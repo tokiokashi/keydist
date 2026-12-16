@@ -77,3 +77,4 @@
 | [0035](0035-prefixed-sequence-counts-prefix-as-trigger.md) | 前置を重ねる打鍵と前置の後の同時押しは、前置を持つ打鍵列で持ち、前置のキーをトリガーに数えて前置の並びの層に入れる | 採用 |
 | [0036](0036-non-table-key-discards-pending-input.md) | 順次打鍵の打ちかけの入力は、表に無いキーを押すと捨てる | 採用 |
 | [0037](0037-keep-held-shift-without-breaks.md) | 薙刀式私家版は、シフトを押し続ける時、押しているシフトのキーで打てる入力をそのキーで打つ。打鍵の区切りは持たない | 採用 |
+| [0038](0038-right-hand-action-share-counts-each-hand.md) | 右手アクション率は、両手のアクションを左右に1回ずつ数え、手の集合はHand Rhythmのものを使う | 採用 |
