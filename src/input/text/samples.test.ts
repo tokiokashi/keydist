@@ -49,14 +49,18 @@ test('同梱のテキストの一覧・本文のファイル・出典の一覧�
   for (const entry of sampleTextEntries()) assert.ok(entry.source.items.length > 0, `${entry.sampleId} に出典が無い`);
 });
 
-test('Wikipediaの文を含むテキストはCC BY-SA 4.0で、記事ごとに履歴へのリンクを持つ', () => {
-  const wikipedia = CORPUS_ENTRIES.filter((entry) => entry.sampleId.startsWith('wiki-') || entry.sampleId === 'mixed');
-  assert.ok(wikipedia.length > 0);
+test('Wikipediaの文を含むテキストはCC BY-SA 4.0で、記事ごとにテキストと同じ言語版の履歴へのリンクを持つ', () => {
+  const wikipedia = CORPUS_ENTRIES.filter((entry) => /^(?:en-)?(?:wiki-|mixed$)/.test(entry.sampleId));
+  for (const language of ['ja', 'en'] as const) assert.ok(wikipedia.some((entry) => entry.language === language));
   for (const entry of wikipedia) {
     assert.equal(entry.license, 'cc-by-sa-4.0');
-    const articles = entry.items.filter((item) => item.url.startsWith('https://ja.wikipedia.org/'));
+    const host = `https://${entry.language}.wikipedia.org/`;
+    const articles = entry.items.filter((item) => item.url.startsWith('https://') && item.url.includes('.wikipedia.org/'));
     assert.ok(articles.length > 0);
-    for (const article of articles) assert.ok(article.historyUrl?.startsWith('https://ja.wikipedia.org/'));
+    for (const article of articles) {
+      assert.ok(article.url.startsWith(host), `${entry.sampleId}: ${article.url}`);
+      assert.ok(article.historyUrl?.startsWith(host));
+    }
   }
 });
 
@@ -64,6 +68,15 @@ test('同梱のテキストの本文は、読み込むまでは空で、読み�
   assert.equal(sampleText('ja', 'wiki-science'), '');
   assert.equal(sampleTextEntries().find((entry) => entry.sampleId === 'wiki-science')?.lazy, true);
   assert.equal(SAMPLE_TEXTS.ja['wiki-science'], undefined);
-  setCorpusBody('wiki-science', 'あい う\nえ');
+  setCorpusBody('wiki-science', 'あい う\nえ', 'ja');
   assert.equal(sampleText('ja', 'wiki-science'), 'あいうえ');
+});
+
+test('英語の同梱のテキストは、英語のテキストとして選べ、日本語のテキストとしては引けない', () => {
+  const entry = sampleTextEntries().find((candidate) => candidate.sampleId === 'en-wiki-science');
+  assert.equal(entry?.language, 'en');
+  assert.equal(entry?.lazy, true);
+  setCorpusBody('en-wiki-science', 'An atom\nis small.', 'en');
+  assert.equal(sampleText('en', 'en-wiki-science'), 'An atom is small.');
+  assert.equal(sampleText('ja', 'en-wiki-science'), sampleText('ja', 'legacy'));
 });
