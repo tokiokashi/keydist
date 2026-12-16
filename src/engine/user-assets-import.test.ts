@@ -61,6 +61,7 @@ function emptyAssets(): KeydistAssets {
   return {
     setupLibrary: { setups: [], overrides: emptyCascadeOverrides() },
     fingerAssignments: [],
+    userShapes: [],
     comboSets: [],
     textLibrary: emptyTextLibrary(),
     standaloneTextSelection: initialTextSelection(),
@@ -118,12 +119,13 @@ function fullAssets(): KeydistAssets {
 function fileOf(assets: KeydistAssets): UserAssetsFileContents {
   const parsed = parseUserAssetsFile(JSON.stringify({ format: USER_ASSETS_FILE_FORMAT, ...userAssetsFileBody(assets) }));
   assert.ok(parsed.ok, parsed.ok ? '' : parsed.message);
-  return { bundle: parsed.bundle, userTexts: parsed.userTexts, extras: parsed.extras };
+  return { bundle: parsed.bundle, shapes: parsed.shapes, userTexts: parsed.userTexts, extras: parsed.extras };
 }
 
 function layoutOnlyFile(layout: UserLayout): UserAssetsFileContents {
   return {
     bundle: { layouts: [layout], romajiRules: [], fingerAssignments: [], comboSets: [], setups: [] },
+    shapes: [],
     userTexts: { texts: [], builtinReadingCorrections: {}, builtinWordReadingCorrections: {} },
     extras: EMPTY_USER_ASSETS_EXTRAS,
   };
@@ -378,6 +380,7 @@ test('読み込まない: 解析設定が手元と重なる時は、手元に無
   const source = { ...emptyAssets(), standaloneAnalyzerOptions: { 'bigram-flow': { source: 'within-hand' }, other: { a: 1 } } };
   const file: UserAssetsFileContents = {
     bundle: { layouts: [], romajiRules: [], fingerAssignments: [], comboSets: [], setups: [] },
+    shapes: [],
     userTexts: { texts: [], builtinReadingCorrections: {}, builtinWordReadingCorrections: {} },
     extras: { ...EMPTY_USER_ASSETS_EXTRAS, analyzerOptions: source.standaloneAnalyzerOptions },
   };

@@ -88,6 +88,7 @@ test('書き出して読み込むと、組が運ばれ、Setupが選んだ組へ
   const own = holdings([SET_A], [{ id: 's1', number: 1, layoutId: 'qwerty', shapeId: 'row-staggered', comboSetId: 'set-a' }]);
   const body = userAssetsFileBody({
     ...own,
+    userShapes: [],
     presetLibrary: emptyPresetLibrary<SettingsValueMap>(),
     workspaces: [],
     personalSpeed: EMPTY_PERSONAL_SPEED,

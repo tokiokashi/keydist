@@ -42,6 +42,7 @@ const EMPTY: UserAssetsHoldings = { userLayouts: [], userRomajiRules: [], finger
 const STAMP = 'stamp';
 /** ファイルに入れる、配列などの資産以外の項目が空の手元。 */
 const FILE_EXTRAS = {
+  userShapes: [],
   presetLibrary: emptyPresetLibrary<SettingsValueMap>(),
   workspaces: [],
   personalSpeed: EMPTY_PERSONAL_SPEED,
@@ -324,6 +325,7 @@ function emptyAssets(): KeydistAssets {
   return {
     setupLibrary: { setups: [], overrides: emptyCascadeOverrides() },
     fingerAssignments: [],
+    userShapes: [],
     comboSets: [],
     textLibrary: emptyTextLibrary(),
     standaloneTextSelection: initialTextSelection(),
@@ -343,6 +345,7 @@ test('コマンド: 1回で3つの資産を足し、元に戻すと全部が戻�
   const assets: KeydistAssets = {
     setupLibrary: { setups: [], overrides: emptyCascadeOverrides() },
     fingerAssignments: [],
+    userShapes: [],
     comboSets: [],
     textLibrary: emptyTextLibrary(),
     standaloneTextSelection: initialTextSelection(),

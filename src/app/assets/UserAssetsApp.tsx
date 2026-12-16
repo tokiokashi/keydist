@@ -3,6 +3,7 @@ import {
   deleteComboSetCommand,
   deleteFingerAssignmentCommand,
   deleteSetupCommand,
+  deleteShapeCommand,
   resetCascadeItemCommand,
   deleteUserLayoutCommand,
   deleteUserRomajiRuleCommand,
@@ -60,6 +61,7 @@ export function UserAssetsApp() {
       onRedo={redo}
       onDeleteLayout={(id) => dispatch(deleteUserLayoutCommand(id))}
       onDeleteRomajiRule={(id) => dispatch(deleteUserRomajiRuleCommand(id))}
+      onDeleteShape={(id) => dispatch(deleteShapeCommand(id))}
       onDeleteFingerAssignment={(id) => dispatch(deleteFingerAssignmentCommand(id))}
       onDeleteComboSet={(id) => dispatch(deleteComboSetCommand(id))}
       onDeleteSetup={(id) => dispatch(deleteSetupCommand(id))}

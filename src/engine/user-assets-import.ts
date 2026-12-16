@@ -1,5 +1,6 @@
 import type { Command } from '#input/commands/index.ts';
 import type { Preset } from '#input/presets/index.ts';
+import type { PhysicalShape } from '#input/shapes/geometry.ts';
 import type { KeydistAssets } from './commands.ts';
 import { stableStringify } from './cache-key.ts';
 import { CONDITIONS_LABEL, mergeConditionLevels } from './user-assets-conditions.ts';
@@ -12,6 +13,7 @@ import {
   importPolicyOf,
   mergeKind,
   mergeUserAssets,
+  mergeUserShapes,
   mergeUserTexts,
   userAssetChanges,
   type ImportPolicies,
@@ -37,6 +39,7 @@ import type { Workspace, WorkspaceLibrary } from './workspace.ts';
 /** ファイルの中身。`parseUserAssetsFile`の成功の結果から取り出す。 */
 export interface UserAssetsFileContents {
   readonly bundle: UserAssetsBundle;
+  readonly shapes: readonly PhysicalShape[];
   readonly userTexts: UserTextsBundle;
   readonly extras: UserAssetsExtras;
 }
@@ -52,7 +55,7 @@ export interface UserAssetsImportPlan {
 
 export interface UserAssetsImportMerge {
   readonly changes: Partial<KeydistAssets>;
-  /** 配列、ローマ字規則、指の割り当て、Setup、テキスト、組み込みテキストの読みの直し、プリセット、Workspace、全体・配列などの条件、個人速度、解析設定の順。 */
+  /** 配列、ローマ字規則、指の割り当て、Setup、物理配列、テキスト、組み込みテキストの読みの直し、プリセット、Workspace、全体・配列などの条件、個人速度、解析設定の順。 */
   readonly entries: readonly UserAssetImportEntry[];
 }
 
@@ -225,6 +228,7 @@ export function mergeUserAssetsFile(
 ): UserAssetsImportMerge {
   const { extras } = file;
   const assets = mergeUserAssets(current, file.bundle, stamp, policies);
+  const shapes = mergeUserShapes(current.userShapes, file.shapes, stamp, policies);
   const texts = mergeUserTexts(current.textLibrary, file.userTexts, stamp, policies);
   const presets = mergePresets(current.presetLibrary, extras.presets, assets.idMaps, stamp, policies);
   const workspaces = mergeWorkspaceFile(
@@ -245,6 +249,7 @@ export function mergeUserAssetsFile(
   const analyzerOptions = mergeAnalyzerOptions(current.standaloneAnalyzerOptions, extras.analyzerOptions, policies);
   const changes: Partial<KeydistAssets> = {
     ...userAssetChanges(current, { ...assets.assets, setupLibrary: conditions.library }),
+    ...(shapes.shapes === current.userShapes ? {} : { userShapes: shapes.shapes }),
     ...(texts.library === current.textLibrary ? {} : { textLibrary: texts.library }),
     ...(presets.library === current.presetLibrary ? {} : { presetLibrary: presets.library }),
     ...(workspaces.library === current.workspaces ? {} : { workspaces: workspaces.library }),
@@ -255,6 +260,7 @@ export function mergeUserAssetsFile(
     changes,
     entries: [
       ...assets.entries,
+      ...shapes.entries,
       ...texts.entries,
       ...presets.entries,
       ...workspaces.entries,
@@ -305,13 +311,18 @@ export function userAssetsImportConflicts(
 export function importUserAssetsCommand(
   bundle: UserAssetsBundle,
   stamp: string,
-  rest: { readonly userTexts?: UserTextsBundle; readonly extras?: UserAssetsExtras; readonly policies?: ImportPolicies } = {},
+  rest: {
+    readonly shapes?: readonly PhysicalShape[];
+    readonly userTexts?: UserTextsBundle;
+    readonly extras?: UserAssetsExtras;
+    readonly policies?: ImportPolicies;
+  } = {},
 ): UserAssetsImportPlan {
   let entries: readonly UserAssetImportEntry[] | undefined;
   const command: Command<KeydistAssets> = (current) => {
     const merge = mergeUserAssetsFile(
       current,
-      { bundle, userTexts: rest.userTexts ?? EMPTY_USER_TEXTS_BUNDLE, extras: rest.extras ?? EMPTY_USER_ASSETS_EXTRAS },
+      { bundle, shapes: rest.shapes ?? [], userTexts: rest.userTexts ?? EMPTY_USER_TEXTS_BUNDLE, extras: rest.extras ?? EMPTY_USER_ASSETS_EXTRAS },
       stamp,
       rest.policies,
     );

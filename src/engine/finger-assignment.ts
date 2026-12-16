@@ -1,8 +1,10 @@
 import type { Layout } from '#input/layouts/types.ts';
 import type { Diagnostic } from '#input/settings/index.ts';
+import { shapeKeyIds } from '#input/shapes/finger-assignment-edit.ts';
 import {
   ANGLE_MOD_FINGER_ASSIGNMENT,
   ANGLE_MOD_JIS_FINGER_ASSIGNMENT,
+  assignmentHasKey,
   DEFAULT_FINGER_ASSIGNMENT,
   isPresetGeometryKind,
   JIS_FINGER_ASSIGNMENT,
@@ -83,7 +85,8 @@ const EMPTY_CUSTOM_ASSIGNMENTS: ReadonlyMap<string, FingerAssignment> = new Map(
 
 /**
  * 物理配列から既定の指割り当てidを決める。プリセットのJIS系物理配列（`jis-`接頭辞）はJIS既定、
- * それ以外（ANSIプリセット・自作物理配列）は列固定の既定を使う。
+ * ANSIプリセットは列固定の既定を使う。自作の物理配列は規格を持たないので、キーを全部担当できる方を選ぶ
+ * （`isJisShape`）。
  */
 export function defaultFingerAssignmentId(shape: PhysicalShape): string {
   return isJisShape(shape) ? JIS_FINGER_ASSIGNMENT.id : DEFAULT_FINGER_ASSIGNMENT.id;
@@ -99,6 +102,18 @@ export function recommendedFingerAssignmentId(layout: Layout, shape: PhysicalSha
   return isJisShape(shape) ? ids.jis : ids.ansi;
 }
 
+/**
+ * JIS既定の指の割り当てで測る物理配列か。組み込みは規格（`jis-`接頭辞）で決まる。
+ * 自作の物理配列は規格を持たないので、キーを全部担当できる方で決める: 列固定の既定（ANSIの12/12/11/10）が
+ * 担当しないキーを持ち、JIS既定（13/12/12/11）なら担当できる物理配列は、JIS既定で測る。
+ * JISの組み込みを複製した自作の物理配列が、担当する指の無いキーを持って測れなくなるのを防ぐ。
+ */
 function isJisShape(shape: PhysicalShape): boolean {
-  return isPresetGeometryKind(shape.id) && presetGeometryStandard(shape.id) === 'jis';
+  if (isPresetGeometryKind(shape.id)) return presetGeometryStandard(shape.id) === 'jis';
+  return !assignmentCoversShape(DEFAULT_FINGER_ASSIGNMENT, shape) && assignmentCoversShape(JIS_FINGER_ASSIGNMENT, shape);
+}
+
+/** 物理配列の、指を決めるキー（格子のキーと格子の外のキー）を、その割り当てが全部担当するか。 */
+function assignmentCoversShape(assignment: FingerAssignment, shape: PhysicalShape): boolean {
+  return shapeKeyIds(shape).every((id) => assignmentHasKey(assignment, id));
 }
