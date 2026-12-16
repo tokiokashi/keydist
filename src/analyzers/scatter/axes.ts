@@ -30,11 +30,13 @@ const NO_LINE_COLUMNS: ReadonlySet<ComparisonColumnId> = new Set<ComparisonColum
 ]);
 
 /** 左右の手で全体を分ける割合の列。50%が左右の均等の位置になるのはこの3列だけ。 */
-const HAND_SHARE_COLUMNS: readonly ComparisonColumnId[] = ['rightHandPressShare', 'rightHandDistanceShare', 'rightHandActionShare'];
+const HAND_SHARE_COLUMNS = ['rightHandPressShare', 'rightHandDistanceShare', 'rightHandActionShare'] as const satisfies readonly ComparisonColumnId[];
+
+export type HandShareColumn = (typeof HAND_SHARE_COLUMNS)[number];
 
 /** 50%が左右の均等の位置になる列か。 */
-export function isHandShareColumn(column: ComparisonColumnId): boolean {
-  return HAND_SHARE_COLUMNS.includes(column);
+export function isHandShareColumn(column: ComparisonColumnId): column is HandShareColumn {
+  return (HAND_SHARE_COLUMNS as readonly ComparisonColumnId[]).includes(column);
 }
 
 /**
