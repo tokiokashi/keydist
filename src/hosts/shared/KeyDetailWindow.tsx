@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { distanceRows, faceRows, keyName, keyPatternGroups, originRows, rankedCounts, roleSetLabel, sameFingerPairRows, shareText } from '#analyzers/key-detail-view.ts';
+import {
+  distanceRows,
+  faceRows,
+  keyName,
+  keyPatternGroups,
+  originRows,
+  rankedCounts,
+  roleSetLabel,
+  sameFingerPairRows,
+  shareText,
+} from '#analyzers/key-detail-view.ts';
 import type { Layout } from '#input/layouts/types.ts';
 import type { Geometry } from '#input/shapes/geometry.ts';
 import { keyboardStandardForGeometryId } from '#input/shapes/key-labels.ts';

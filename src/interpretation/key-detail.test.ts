@@ -26,7 +26,9 @@ function chordTrace(text: string, layout: Layout): Trace {
 
 const entries = <K>(map: ReadonlyMap<K, number>) => [...map].sort(([a], [b]) => String(a).localeCompare(String(b)));
 const pairsOf = (detail: KeyDetail) =>
-  [...detail.sameFingerPairs.values()].map((pair) => [pair.from, pair.to, pair.withinInput, pair.count] as const).sort((a, b) => String(a).localeCompare(String(b)));
+  [...detail.sameFingerPairs.values()]
+    .map((pair) => [pair.from, pair.to, pair.withinInput, pair.count] as const)
+    .sort((a, b) => String(a).localeCompare(String(b)));
 const pairCount = (detail: KeyDetail) => sum([...detail.sameFingerPairs.values()].map((pair) => pair.count));
 const sum = (values: Iterable<number>) => [...values].reduce((a, b) => a + b, 0);
 
