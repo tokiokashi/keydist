@@ -1,6 +1,7 @@
 [
   {
     "sampleId": "mixed",
+    "language": "ja",
     "name": "混合（青空文庫4作品とWikipedia9分野）",
     "fileName": "mixed.txt",
     "license": "cc-by-sa-4.0",
@@ -164,6 +165,7 @@
   },
   {
     "sampleId": "aozora-novel",
+    "language": "ja",
     "name": "青空文庫・小説（人間失格）",
     "fileName": "aozora-novel.txt",
     "license": "public-domain",
@@ -177,6 +179,7 @@
   },
   {
     "sampleId": "aozora-fairy-tale",
+    "language": "ja",
     "name": "青空文庫・童話（銀河鉄道の夜）",
     "fileName": "aozora-fairy-tale.txt",
     "license": "public-domain",
@@ -190,6 +193,7 @@
   },
   {
     "sampleId": "aozora-essay",
+    "language": "ja",
     "name": "青空文庫・随筆（柿の種）",
     "fileName": "aozora-essay.txt",
     "license": "public-domain",
@@ -203,6 +207,7 @@
   },
   {
     "sampleId": "aozora-lecture",
+    "language": "ja",
     "name": "青空文庫・講演（私の個人主義）",
     "fileName": "aozora-lecture.txt",
     "license": "public-domain",
@@ -216,6 +221,7 @@
   },
   {
     "sampleId": "wiki-science",
+    "language": "ja",
     "name": "Wikipedia・自然科学",
     "fileName": "wiki-science.txt",
     "license": "cc-by-sa-4.0",
@@ -249,6 +255,7 @@
   },
   {
     "sampleId": "wiki-technology",
+    "language": "ja",
     "name": "Wikipedia・技術",
     "fileName": "wiki-technology.txt",
     "license": "cc-by-sa-4.0",
@@ -282,6 +289,7 @@
   },
   {
     "sampleId": "wiki-japan-history",
+    "language": "ja",
     "name": "Wikipedia・日本史",
     "fileName": "wiki-japan-history.txt",
     "license": "cc-by-sa-4.0",
@@ -315,6 +323,7 @@
   },
   {
     "sampleId": "wiki-world-history",
+    "language": "ja",
     "name": "Wikipedia・世界史",
     "fileName": "wiki-world-history.txt",
     "license": "cc-by-sa-4.0",
@@ -348,6 +357,7 @@
   },
   {
     "sampleId": "wiki-philosophy",
+    "language": "ja",
     "name": "Wikipedia・哲学",
     "fileName": "wiki-philosophy.txt",
     "license": "cc-by-sa-4.0",
@@ -381,6 +391,7 @@
   },
   {
     "sampleId": "wiki-religion",
+    "language": "ja",
     "name": "Wikipedia・宗教",
     "fileName": "wiki-religion.txt",
     "license": "cc-by-sa-4.0",
@@ -414,6 +425,7 @@
   },
   {
     "sampleId": "wiki-language-arts",
+    "language": "ja",
     "name": "Wikipedia・言語と芸術",
     "fileName": "wiki-language-arts.txt",
     "license": "cc-by-sa-4.0",
@@ -447,6 +459,7 @@
   },
   {
     "sampleId": "wiki-social-science",
+    "language": "ja",
     "name": "Wikipedia・社会科学",
     "fileName": "wiki-social-science.txt",
     "license": "cc-by-sa-4.0",
@@ -480,6 +493,7 @@
   },
   {
     "sampleId": "wiki-life-culture",
+    "language": "ja",
     "name": "Wikipedia・生活と文化",
     "fileName": "wiki-life-culture.txt",
     "license": "cc-by-sa-4.0",
@@ -508,6 +522,483 @@
         "label": "茶道",
         "url": "https://ja.wikipedia.org/wiki/%E8%8C%B6%E9%81%93",
         "historyUrl": "https://ja.wikipedia.org/w/index.php?title=%E8%8C%B6%E9%81%93&action=history"
+      }
+    ]
+  },
+  {
+    "sampleId": "en-mixed",
+    "language": "en",
+    "name": "英文・混合（著作権の切れた4作品とWikipedia8分野）",
+    "fileName": "en-mixed.txt",
+    "license": "cc-by-sa-4.0",
+    "items": [
+      {
+        "label": "The Adventures of Sherlock Holmes",
+        "note": "Arthur Conan Doyle（没年1930）、1892年。Project GutenbergのeBook #1661。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました",
+        "url": "https://www.gutenberg.org/ebooks/1661"
+      },
+      {
+        "label": "Alice's Adventures in Wonderland",
+        "note": "Lewis Carroll（没年1898）、1865年。Project GutenbergのeBook #11。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました",
+        "url": "https://www.gutenberg.org/ebooks/11"
+      },
+      {
+        "label": "Walden",
+        "note": "Henry David Thoreau（没年1862）、1854年。Project GutenbergのeBook #205。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました",
+        "url": "https://www.gutenberg.org/ebooks/205"
+      },
+      {
+        "label": "The Chemical History of a Candle",
+        "note": "Michael Faraday（没年1867）、1861年。Project GutenbergのeBook #14474。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました",
+        "url": "https://www.gutenberg.org/ebooks/14474"
+      },
+      {
+        "label": "Atom",
+        "url": "https://en.wikipedia.org/wiki/Atom",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Atom&action=history"
+      },
+      {
+        "label": "Black hole",
+        "url": "https://en.wikipedia.org/wiki/Black_hole",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Black_hole&action=history"
+      },
+      {
+        "label": "Brain",
+        "url": "https://en.wikipedia.org/wiki/Brain",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Brain&action=history"
+      },
+      {
+        "label": "Bicycle",
+        "url": "https://en.wikipedia.org/wiki/Bicycle",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Bicycle&action=history"
+      },
+      {
+        "label": "Concrete",
+        "url": "https://en.wikipedia.org/wiki/Concrete",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Concrete&action=history"
+      },
+      {
+        "label": "Canal",
+        "url": "https://en.wikipedia.org/wiki/Canal",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Canal&action=history"
+      },
+      {
+        "label": "Ancient Egypt",
+        "url": "https://en.wikipedia.org/wiki/Ancient_Egypt",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Ancient_Egypt&action=history"
+      },
+      {
+        "label": "American Revolution",
+        "url": "https://en.wikipedia.org/wiki/American_Revolution",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=American_Revolution&action=history"
+      },
+      {
+        "label": "Black Death",
+        "url": "https://en.wikipedia.org/wiki/Black_Death",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Black_Death&action=history"
+      },
+      {
+        "label": "Aristotle",
+        "url": "https://en.wikipedia.org/wiki/Aristotle",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Aristotle&action=history"
+      },
+      {
+        "label": "Aesthetics",
+        "url": "https://en.wikipedia.org/wiki/Aesthetics",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Aesthetics&action=history"
+      },
+      {
+        "label": "Altruism",
+        "url": "https://en.wikipedia.org/wiki/Altruism",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Altruism&action=history"
+      },
+      {
+        "label": "Christianity",
+        "url": "https://en.wikipedia.org/wiki/Christianity",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Christianity&action=history"
+      },
+      {
+        "label": "Confucianism",
+        "url": "https://en.wikipedia.org/wiki/Confucianism",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Confucianism&action=history"
+      },
+      {
+        "label": "Anglicanism",
+        "url": "https://en.wikipedia.org/wiki/Anglicanism",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Anglicanism&action=history"
+      },
+      {
+        "label": "Capitalism",
+        "url": "https://en.wikipedia.org/wiki/Capitalism",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Capitalism&action=history"
+      },
+      {
+        "label": "Central bank",
+        "url": "https://en.wikipedia.org/wiki/Central_bank",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Central_bank&action=history"
+      },
+      {
+        "label": "Copyright",
+        "url": "https://en.wikipedia.org/wiki/Copyright",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Copyright&action=history"
+      },
+      {
+        "label": "Art",
+        "url": "https://en.wikipedia.org/wiki/Art",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Art&action=history"
+      },
+      {
+        "label": "Baroque",
+        "url": "https://en.wikipedia.org/wiki/Baroque",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Baroque&action=history"
+      },
+      {
+        "label": "Blues",
+        "url": "https://en.wikipedia.org/wiki/Blues",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Blues&action=history"
+      },
+      {
+        "label": "Beer",
+        "url": "https://en.wikipedia.org/wiki/Beer",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Beer&action=history"
+      },
+      {
+        "label": "Chess",
+        "url": "https://en.wikipedia.org/wiki/Chess",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Chess&action=history"
+      },
+      {
+        "label": "Baseball",
+        "url": "https://en.wikipedia.org/wiki/Baseball",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Baseball&action=history"
+      }
+    ]
+  },
+  {
+    "sampleId": "gutenberg-novel",
+    "language": "en",
+    "name": "英文・小説（The Adventures of Sherlock Holmes）",
+    "fileName": "gutenberg-novel.txt",
+    "license": "public-domain",
+    "items": [
+      {
+        "label": "The Adventures of Sherlock Holmes",
+        "note": "Arthur Conan Doyle（没年1930）、1892年。Project GutenbergのeBook #1661。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました",
+        "url": "https://www.gutenberg.org/ebooks/1661"
+      }
+    ]
+  },
+  {
+    "sampleId": "gutenberg-fairy-tale",
+    "language": "en",
+    "name": "英文・童話（Alice's Adventures in Wonderland）",
+    "fileName": "gutenberg-fairy-tale.txt",
+    "license": "public-domain",
+    "items": [
+      {
+        "label": "Alice's Adventures in Wonderland",
+        "note": "Lewis Carroll（没年1898）、1865年。Project GutenbergのeBook #11。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました",
+        "url": "https://www.gutenberg.org/ebooks/11"
+      }
+    ]
+  },
+  {
+    "sampleId": "gutenberg-essay",
+    "language": "en",
+    "name": "英文・随筆（Walden）",
+    "fileName": "gutenberg-essay.txt",
+    "license": "public-domain",
+    "items": [
+      {
+        "label": "Walden",
+        "note": "Henry David Thoreau（没年1862）、1854年。Project GutenbergのeBook #205。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました",
+        "url": "https://www.gutenberg.org/ebooks/205"
+      }
+    ]
+  },
+  {
+    "sampleId": "gutenberg-lecture",
+    "language": "en",
+    "name": "英文・講演（The Chemical History of a Candle）",
+    "fileName": "gutenberg-lecture.txt",
+    "license": "public-domain",
+    "items": [
+      {
+        "label": "The Chemical History of a Candle",
+        "note": "Michael Faraday（没年1867）、1861年。Project GutenbergのeBook #14474。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました",
+        "url": "https://www.gutenberg.org/ebooks/14474"
+      }
+    ]
+  },
+  {
+    "sampleId": "en-wiki-science",
+    "language": "en",
+    "name": "英文・Wikipedia・自然科学",
+    "fileName": "en-wiki-science.txt",
+    "license": "cc-by-sa-4.0",
+    "items": [
+      {
+        "label": "Atom",
+        "url": "https://en.wikipedia.org/wiki/Atom",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Atom&action=history"
+      },
+      {
+        "label": "Black hole",
+        "url": "https://en.wikipedia.org/wiki/Black_hole",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Black_hole&action=history"
+      },
+      {
+        "label": "Brain",
+        "url": "https://en.wikipedia.org/wiki/Brain",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Brain&action=history"
+      },
+      {
+        "label": "Bird",
+        "url": "https://en.wikipedia.org/wiki/Bird",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Bird&action=history"
+      },
+      {
+        "label": "Carbon dioxide",
+        "url": "https://en.wikipedia.org/wiki/Carbon_dioxide",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Carbon_dioxide&action=history"
+      }
+    ]
+  },
+  {
+    "sampleId": "en-wiki-technology",
+    "language": "en",
+    "name": "英文・Wikipedia・技術",
+    "fileName": "en-wiki-technology.txt",
+    "license": "cc-by-sa-4.0",
+    "items": [
+      {
+        "label": "Bicycle",
+        "url": "https://en.wikipedia.org/wiki/Bicycle",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Bicycle&action=history"
+      },
+      {
+        "label": "Concrete",
+        "url": "https://en.wikipedia.org/wiki/Concrete",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Concrete&action=history"
+      },
+      {
+        "label": "Canal",
+        "url": "https://en.wikipedia.org/wiki/Canal",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Canal&action=history"
+      },
+      {
+        "label": "Computer network",
+        "url": "https://en.wikipedia.org/wiki/Computer_network",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Computer_network&action=history"
+      },
+      {
+        "label": "Artificial intelligence",
+        "url": "https://en.wikipedia.org/wiki/Artificial_intelligence",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Artificial_intelligence&action=history"
+      }
+    ]
+  },
+  {
+    "sampleId": "en-wiki-history",
+    "language": "en",
+    "name": "英文・Wikipedia・歴史",
+    "fileName": "en-wiki-history.txt",
+    "license": "cc-by-sa-4.0",
+    "items": [
+      {
+        "label": "Ancient Egypt",
+        "url": "https://en.wikipedia.org/wiki/Ancient_Egypt",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Ancient_Egypt&action=history"
+      },
+      {
+        "label": "American Revolution",
+        "url": "https://en.wikipedia.org/wiki/American_Revolution",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=American_Revolution&action=history"
+      },
+      {
+        "label": "Black Death",
+        "url": "https://en.wikipedia.org/wiki/Black_Death",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Black_Death&action=history"
+      },
+      {
+        "label": "British Empire",
+        "url": "https://en.wikipedia.org/wiki/British_Empire",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=British_Empire&action=history"
+      },
+      {
+        "label": "Crusades",
+        "url": "https://en.wikipedia.org/wiki/Crusades",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Crusades&action=history"
+      }
+    ]
+  },
+  {
+    "sampleId": "en-wiki-philosophy",
+    "language": "en",
+    "name": "英文・Wikipedia・哲学",
+    "fileName": "en-wiki-philosophy.txt",
+    "license": "cc-by-sa-4.0",
+    "items": [
+      {
+        "label": "Aristotle",
+        "url": "https://en.wikipedia.org/wiki/Aristotle",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Aristotle&action=history"
+      },
+      {
+        "label": "Aesthetics",
+        "url": "https://en.wikipedia.org/wiki/Aesthetics",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Aesthetics&action=history"
+      },
+      {
+        "label": "Altruism",
+        "url": "https://en.wikipedia.org/wiki/Altruism",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Altruism&action=history"
+      },
+      {
+        "label": "Consciousness",
+        "url": "https://en.wikipedia.org/wiki/Consciousness",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Consciousness&action=history"
+      },
+      {
+        "label": "Baruch Spinoza",
+        "url": "https://en.wikipedia.org/wiki/Baruch_Spinoza",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Baruch_Spinoza&action=history"
+      }
+    ]
+  },
+  {
+    "sampleId": "en-wiki-religion",
+    "language": "en",
+    "name": "英文・Wikipedia・宗教",
+    "fileName": "en-wiki-religion.txt",
+    "license": "cc-by-sa-4.0",
+    "items": [
+      {
+        "label": "Christianity",
+        "url": "https://en.wikipedia.org/wiki/Christianity",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Christianity&action=history"
+      },
+      {
+        "label": "Confucianism",
+        "url": "https://en.wikipedia.org/wiki/Confucianism",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Confucianism&action=history"
+      },
+      {
+        "label": "Anglicanism",
+        "url": "https://en.wikipedia.org/wiki/Anglicanism",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Anglicanism&action=history"
+      },
+      {
+        "label": "Afterlife",
+        "url": "https://en.wikipedia.org/wiki/Afterlife",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Afterlife&action=history"
+      },
+      {
+        "label": "Animism",
+        "url": "https://en.wikipedia.org/wiki/Animism",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Animism&action=history"
+      }
+    ]
+  },
+  {
+    "sampleId": "en-wiki-social-science",
+    "language": "en",
+    "name": "英文・Wikipedia・社会科学",
+    "fileName": "en-wiki-social-science.txt",
+    "license": "cc-by-sa-4.0",
+    "items": [
+      {
+        "label": "Capitalism",
+        "url": "https://en.wikipedia.org/wiki/Capitalism",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Capitalism&action=history"
+      },
+      {
+        "label": "Central bank",
+        "url": "https://en.wikipedia.org/wiki/Central_bank",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Central_bank&action=history"
+      },
+      {
+        "label": "Copyright",
+        "url": "https://en.wikipedia.org/wiki/Copyright",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Copyright&action=history"
+      },
+      {
+        "label": "Common law",
+        "url": "https://en.wikipedia.org/wiki/Common_law",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Common_law&action=history"
+      },
+      {
+        "label": "Anthropology",
+        "url": "https://en.wikipedia.org/wiki/Anthropology",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Anthropology&action=history"
+      }
+    ]
+  },
+  {
+    "sampleId": "en-wiki-language-arts",
+    "language": "en",
+    "name": "英文・Wikipedia・言語と芸術",
+    "fileName": "en-wiki-language-arts.txt",
+    "license": "cc-by-sa-4.0",
+    "items": [
+      {
+        "label": "Art",
+        "url": "https://en.wikipedia.org/wiki/Art",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Art&action=history"
+      },
+      {
+        "label": "Baroque",
+        "url": "https://en.wikipedia.org/wiki/Baroque",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Baroque&action=history"
+      },
+      {
+        "label": "Blues",
+        "url": "https://en.wikipedia.org/wiki/Blues",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Blues&action=history"
+      },
+      {
+        "label": "Animation",
+        "url": "https://en.wikipedia.org/wiki/Animation",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Animation&action=history"
+      },
+      {
+        "label": "Braille",
+        "url": "https://en.wikipedia.org/wiki/Braille",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Braille&action=history"
+      }
+    ]
+  },
+  {
+    "sampleId": "en-wiki-life-culture",
+    "language": "en",
+    "name": "英文・Wikipedia・生活と文化",
+    "fileName": "en-wiki-life-culture.txt",
+    "license": "cc-by-sa-4.0",
+    "items": [
+      {
+        "label": "Beer",
+        "url": "https://en.wikipedia.org/wiki/Beer",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Beer&action=history"
+      },
+      {
+        "label": "Chess",
+        "url": "https://en.wikipedia.org/wiki/Chess",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Chess&action=history"
+      },
+      {
+        "label": "Baseball",
+        "url": "https://en.wikipedia.org/wiki/Baseball",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Baseball&action=history"
+      },
+      {
+        "label": "American cuisine",
+        "url": "https://en.wikipedia.org/wiki/American_cuisine",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=American_cuisine&action=history"
+      },
+      {
+        "label": "Coffee preparation",
+        "url": "https://en.wikipedia.org/wiki/Coffee_preparation",
+        "historyUrl": "https://en.wikipedia.org/w/index.php?title=Coffee_preparation&action=history"
       }
     ]
   }
