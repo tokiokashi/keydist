@@ -27,8 +27,8 @@ test('本文が使えない間は、読み込み中でも読み込みに失敗�
 });
 
 test('本文の読み込みに失敗した後は、読み込み直すまで失敗のままで、読み込み直せば使える', async () => {
-  await requestCorpusBody('held-test', 'x.txt', () => Promise.reject(new Error('offline')));
+  await requestCorpusBody('held-test', 'x.txt', 'ja', () => Promise.reject(new Error('offline')));
   assert.equal(corpusBodyStatus('held-test'), 'failed');
-  await requestCorpusBody('held-test', 'x.txt', () => Promise.resolve('本文\n'));
+  await requestCorpusBody('held-test', 'x.txt', 'ja', () => Promise.resolve('本文\n'));
   assert.equal(corpusBodyStatus('held-test'), 'loaded');
 });
