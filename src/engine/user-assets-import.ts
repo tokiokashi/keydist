@@ -1,17 +1,18 @@
 import type { Command } from '#input/commands/index.ts';
 import type { Preset } from '#input/presets/index.ts';
+import type { PhysicalShape } from '#input/shapes/geometry.ts';
 import type { KeydistAssets } from './commands.ts';
 import { stableStringify } from './cache-key.ts';
 import { CONDITIONS_LABEL, mergeConditionLevels } from './user-assets-conditions.ts';
 import { remapPresetValues } from './preset-assets.ts';
 import type { SettingsValueMap } from './settings-items.ts';
-import { EMPTY_USER_ASSETS_EXTRAS, type UserAssetsExtras } from './user-assets-extras.ts';
+import type { UserAssetsExtras } from './user-assets-extras.ts';
 import {
   ASSET_KINDS_WITHOUT_RENAME,
-  EMPTY_USER_TEXTS_BUNDLE,
   importPolicyOf,
   mergeKind,
   mergeUserAssets,
+  mergeUserShapes,
   mergeUserTexts,
   userAssetChanges,
   type ImportPolicies,
@@ -37,6 +38,7 @@ import type { Workspace, WorkspaceLibrary } from './workspace.ts';
 /** ファイルの中身。`parseUserAssetsFile`の成功の結果から取り出す。 */
 export interface UserAssetsFileContents {
   readonly bundle: UserAssetsBundle;
+  readonly shapes: readonly PhysicalShape[];
   readonly userTexts: UserTextsBundle;
   readonly extras: UserAssetsExtras;
 }
@@ -52,7 +54,7 @@ export interface UserAssetsImportPlan {
 
 export interface UserAssetsImportMerge {
   readonly changes: Partial<KeydistAssets>;
-  /** 配列、ローマ字規則、指の割り当て、Setup、テキスト、組み込みテキストの読みの直し、プリセット、Workspace、全体・配列などの条件、個人速度、解析設定の順。 */
+  /** 配列、ローマ字規則、指の割り当て、Setup、物理配列、テキスト、組み込みテキストの読みの修正、プリセット、Workspace、全体・配列などの条件、個人速度、解析設定の順。 */
   readonly entries: readonly UserAssetImportEntry[];
 }
 
@@ -225,6 +227,7 @@ export function mergeUserAssetsFile(
 ): UserAssetsImportMerge {
   const { extras } = file;
   const assets = mergeUserAssets(current, file.bundle, stamp, policies);
+  const shapes = mergeUserShapes(current.userShapes, file.shapes, stamp, policies);
   const texts = mergeUserTexts(current.textLibrary, file.userTexts, stamp, policies);
   const presets = mergePresets(current.presetLibrary, extras.presets, assets.idMaps, stamp, policies);
   const workspaces = mergeWorkspaceFile(
@@ -245,6 +248,7 @@ export function mergeUserAssetsFile(
   const analyzerOptions = mergeAnalyzerOptions(current.standaloneAnalyzerOptions, extras.analyzerOptions, policies);
   const changes: Partial<KeydistAssets> = {
     ...userAssetChanges(current, { ...assets.assets, setupLibrary: conditions.library }),
+    ...(shapes.shapes === current.userShapes ? {} : { userShapes: shapes.shapes }),
     ...(texts.library === current.textLibrary ? {} : { textLibrary: texts.library }),
     ...(presets.library === current.presetLibrary ? {} : { presetLibrary: presets.library }),
     ...(workspaces.library === current.workspaces ? {} : { workspaces: workspaces.library }),
@@ -255,6 +259,7 @@ export function mergeUserAssetsFile(
     changes,
     entries: [
       ...assets.entries,
+      ...shapes.entries,
       ...texts.entries,
       ...presets.entries,
       ...workspaces.entries,
@@ -270,7 +275,7 @@ export interface UserAssetsImportConflict {
   readonly kind: UserAssetKind;
   /** 手元に同じidで中身の違うものがある件数。 */
   readonly count: number;
-  /** 手元の自作の資産を置き換えられる件が1つ以上ある（組み込みと同じidの資産だけなら`false`）。 */
+  /** 手元の自作のデータを置き換えられる件が1つ以上ある（組み込みと同じidの資産だけなら`false`）。 */
   readonly canOverwrite: boolean;
   /** 別のidで足せる（`false`なら、選べるのは置き換えと読み込まないの2つ）。 */
   readonly canRename: boolean;
@@ -302,19 +307,10 @@ export function userAssetsImportConflicts(
  * ファイルから読んだ資産と設定を手元へ足す。足すものが無ければ何もしない。
  * すべての種類を1回の変更で書くので、元に戻すと全部が戻る。
  */
-export function importUserAssetsCommand(
-  bundle: UserAssetsBundle,
-  stamp: string,
-  rest: { readonly userTexts?: UserTextsBundle; readonly extras?: UserAssetsExtras; readonly policies?: ImportPolicies } = {},
-): UserAssetsImportPlan {
+export function importUserAssetsCommand(file: UserAssetsFileContents, stamp: string, policies?: ImportPolicies): UserAssetsImportPlan {
   let entries: readonly UserAssetImportEntry[] | undefined;
   const command: Command<KeydistAssets> = (current) => {
-    const merge = mergeUserAssetsFile(
-      current,
-      { bundle, userTexts: rest.userTexts ?? EMPTY_USER_TEXTS_BUNDLE, extras: rest.extras ?? EMPTY_USER_ASSETS_EXTRAS },
-      stamp,
-      rest.policies,
-    );
+    const merge = mergeUserAssetsFile(current, file, stamp, policies);
     entries = merge.entries;
     if (Object.keys(merge.changes).length === 0) return { kind: 'no-op' };
     return { kind: 'applied', label: '資産と設定を読み込む', changes: merge.changes };

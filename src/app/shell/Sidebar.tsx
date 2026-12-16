@@ -22,6 +22,7 @@ import { getAppearanceSnapshot, getServerAppearanceSnapshot, setAppearanceTheme,
 import type { ThemeChoice } from '../theme/theme.ts';
 import { ABOUT_LABEL } from '../about/AboutPage.tsx';
 import { FINGER_ASSIGNMENT_LABEL } from '#editors/finger-assignment/label.ts';
+import { PHYSICAL_SHAPE_LABEL } from '#editors/physical-shape/label.ts';
 import { SETUP_LABEL } from '../setup/label.ts';
 import { KANA_LAYOUT_LABEL } from '#editors/kana-layout/label.ts';
 import { ROMAJI_LAYOUT_LABEL } from '#editors/romaji-layout/label.ts';
@@ -217,7 +218,7 @@ export function Sidebar({ pinned, onPinnedChange, onNavigate }: SidebarProps) {
           type="button"
           className="sidebar-icon-button sidebar-pin"
           aria-label="サイドバーを固定"
-          title={pinned ? '固定を外す' : '固定する'}
+          title={pinned ? '固定を解除' : '固定する'}
           aria-pressed={pinned}
           onClick={() => onPinnedChange(!pinned)}
         >
@@ -316,7 +317,7 @@ export function Sidebar({ pinned, onPinnedChange, onNavigate }: SidebarProps) {
             ＋ 新しいWorkspace
           </button>
           <button type="button" className="sidebar-link sidebar-new-workspace" onClick={() => fileInput.current?.click()}>
-            ファイルから読み込む…
+            ファイルの読み込み…
           </button>
           <input
             ref={fileInput}
@@ -340,6 +341,9 @@ export function Sidebar({ pinned, onPinnedChange, onNavigate }: SidebarProps) {
           </NavLink>
           <NavLink to="/setup" onNavigate={onNavigate}>
             {SETUP_LABEL}
+          </NavLink>
+          <NavLink to="/physical-shape" onNavigate={onNavigate}>
+            {PHYSICAL_SHAPE_LABEL}
           </NavLink>
           <NavLink to="/finger-assignment" onNavigate={onNavigate}>
             {FINGER_ASSIGNMENT_LABEL}

@@ -2,7 +2,7 @@ import { keySequencePaths, matchKeyPatterns, matchKeySequences, summarizeCandida
 import type { Layout } from '#input/layouts/types.ts';
 
 /**
- * キーを選んで出る文字を調べる図の選択（キーを1つずつ選んでいき、続けて押せるキーと出る文字をたどる）の純粋な計算。
+ * 出力される文字を検索する図の選択（キーを1つずつ選んでいき、続けて押せるキーと出る文字をたどる）の純粋な計算。
  *
  * 選んだ順は押す順として照合に渡す。照合そのものは `input/layouts/key-pattern-picker.ts` が持ち、
  * ここでは画面に出す形（キーごとの見た目・結果の文）へ並べるだけにする。
@@ -39,14 +39,13 @@ export interface KeyPatternSelectionView {
   /** 出力はまだ決まらないが、続けて押せるキー（候補のキーも含む） */
   readonly continuationKeys: ReadonlySet<string>;
   /** 結果の文 */
-  readonly message: string;
+  /** 選んだキーが無い時は`undefined`。何も選んでいない状態は、画面の枠の状態で伝わるので文にしない。 */
+  readonly message: string | undefined;
 }
-
-export const KEY_PATTERN_PROMPT = '選んだキーはありません。';
 
 export function keyPatternSelectionView(layout: Layout, selected: readonly string[]): KeyPatternSelectionView {
   if (selected.length === 0) {
-    return { exactOutputs: [], candidateLegends: new Map(), continuationKeys: new Set(), message: KEY_PATTERN_PROMPT };
+    return { exactOutputs: [], candidateLegends: new Map(), continuationKeys: new Set(), message: undefined };
   }
   const result = matchKeyPatterns(layout, new Set(selected));
   const sequence = matchKeySequences(layout, selected);

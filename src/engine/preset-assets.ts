@@ -15,9 +15,9 @@ import {
 } from './user-assets-file.ts';
 
 /**
- * プリセットの書き出しに同梱する自作の資産と、読み込み時の参照の付け替え（DOMを使わない計算）。
+ * プリセットの書き出しに同梱する自作のデータと、読み込み時の参照の付け替え（DOMを使わない計算）。
  *
- * プリセットの値が自作の資産をidで指す項目は、ローマ字規則（`romajiRuleId`）と指の割り当て（`fingerAssignmentId`）の2つ。
+ * プリセットの値が自作のデータをidで指す項目は、ローマ字規則（`romajiRuleId`）と指の割り当て（`fingerAssignmentId`）の2つ。
  * 同梱するのは、書き出すプリセットの値が指す手元の自作のローマ字規則と指の割り当てだけ（組み込みの資産は入れない）。
  * 手元に無い資産を指す値は同梱する物が無いので、そのまま残す。
  * 読み込みは、同梱した資産を資産の読み込み（`mergeUserAssets`）と同じ規則で手元に突き合わせ、その対応をプリセットの値に当てる。
@@ -36,7 +36,7 @@ function referencedIds(values: PresetValues): { readonly rule?: string; readonly
 
 type PresetAssetHoldings = Pick<UserAssetsHoldings, 'userRomajiRules' | 'fingerAssignments'>;
 
-/** 書き出すプリセットの値が指す、手元の自作の資産。手元の並びのまま。無ければ空。 */
+/** 書き出すプリセットの値が指す、手元の自作のデータ。手元の並びのまま。無ければ空。 */
 export function presetAssetsOf(presets: readonly { readonly values: PresetValues }[], holdings: PresetAssetHoldings): UserAssetsBundle {
   const ruleIds = new Set<string>();
   const fingerIds = new Set<string>();
@@ -89,12 +89,12 @@ export interface PresetImportMerge {
   readonly skipped: number;
   /** 突き合わせた後の、手元の自作のローマ字規則と指の割り当て。 */
   readonly assets: PresetAssetHoldings;
-  /** 同梱の資産の突き合わせの結果（ファイルの並びのまま）。 */
+  /** 同梱のデータの突き合わせの結果（ファイルの並びのまま）。 */
   readonly assetEntries: readonly UserAssetImportEntry[];
 }
 
 /**
- * 読み込んだプリセットと同梱の資産を、手元に突き合わせる。
+ * 読み込んだプリセットと同梱のデータを、手元に突き合わせる。
  * 同梱は規則と指の割り当てだけを読む（プリセットの値が指すのはこの2つだけなので、他の種類が入っていても手元に足さない）。
  * 同じファイルを二度読むと、資産は同じ中身として足されず、プリセットは同じ名前と値のものが手元にあるので足されない。
  */
@@ -135,7 +135,7 @@ export function mergePresetImport(
 }
 
 /**
- * ファイルから読んだプリセットと同梱の資産を手元へ足す（追加のみ。新しいidで足し、同名は番号を付ける）。足すものが無ければ何もしない。
+ * ファイルから読んだプリセットと同梱のデータを手元へ足す（追加のみ。新しいidで足し、同名は番号を付ける）。足すものが無ければ何もしない。
  * 資産とプリセットは1回の変更で書くので、元に戻すと両方が戻る。
  */
 export function importPresetsWithAssetsCommand(

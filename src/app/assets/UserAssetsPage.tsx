@@ -31,6 +31,7 @@ import {
   userComboSetRows,
   userFingerAssignmentRows,
   userLayoutRows,
+  userShapeRows,
   userRomajiRuleRows,
   userSetupRows,
   type UserAssetRow,
@@ -46,6 +47,7 @@ export interface UserAssetsPageProps {
     KeydistAssets,
     | 'userLayouts'
     | 'userRomajiRules'
+    | 'userShapes'
     | 'fingerAssignments'
     | 'comboSets'
     | 'setupLibrary'
@@ -65,6 +67,7 @@ export interface UserAssetsPageProps {
   readonly onRedo: () => void;
   readonly onDeleteLayout: (id: string) => void;
   readonly onDeleteRomajiRule: (id: string) => void;
+  readonly onDeleteShape: (id: string) => void;
   readonly onDeleteFingerAssignment: (id: string) => void;
   readonly onDeleteComboSet: (id: string) => void;
   readonly onDeleteSetup: (id: string) => void;
@@ -75,13 +78,13 @@ export interface UserAssetsPageProps {
   /** 1項目の上書きを消す。消すと、その項目は継承する値に戻る。 */
   readonly onResetOverride: (group: OverrideGroup, itemId: OverrideEntry['itemId']) => void;
   /**
-   * 読み込んだ資産を手元へ足し、書き込みに使った突き合わせの内訳を返す（書き込めなかった時は`undefined`）。
-   * `stamp`は足す時に振る新しいidの元になる、1回の読み込みで固定の値。`policies`は、手元と重なる資産の種類ごとの扱い。
+   * 読み込んだデータを手元へ足し、書き込みに使った突き合わせの内訳を返す（書き込めなかった時は`undefined`）。
+   * `stamp`は足す時に振る新しいidの元になる、1回の読み込みで固定の値。`policies`は、手元と重なるデータの種類ごとの扱い。
    */
   readonly onImport: (file: UserAssetsFileContents, stamp: string, policies: ImportPolicies) => readonly UserAssetImportEntry[] | undefined;
 }
 
-/** 手元と重なる資産があるファイルを読んだ後、扱いを選んでもらう間の状態。 */
+/** 手元と重なるデータがあるファイルを読んだ後、扱いを選んでもらう間の状態。 */
 interface PendingImport {
   readonly file: UserAssetsFileContents;
   readonly dropped: readonly string[];
@@ -103,24 +106,21 @@ function newStamp(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-type UserAssetKind = 'layout' | 'romaji-rule' | 'finger-assignment' | 'combo-set' | 'setup';
+type UserAssetKind = 'layout' | 'romaji-rule' | 'physical-shape' | 'finger-assignment' | 'combo-set' | 'setup';
 
 interface AssetSectionProps {
   readonly title: string;
   readonly kind: UserAssetKind;
-  readonly emptyText: string;
   readonly rows: readonly UserAssetRow[];
   readonly onDelete: (row: UserAssetRow, button: HTMLElement) => void;
 }
 
 /** 種類ごとの一覧。行の操作は削除だけで、他の操作を足す時もこの行に並べる。 */
-function AssetSection({ title, kind, emptyText, rows, onDelete }: AssetSectionProps) {
+function AssetSection({ title, kind, rows, onDelete }: AssetSectionProps) {
   return (
     <section className="user-assets-section" data-user-assets-section={kind}>
       <h2>{title}</h2>
-      {rows.length === 0 ? (
-        <p className="user-assets-empty">{emptyText}</p>
-      ) : (
+      {rows.length === 0 ? null : (
         <ul className="user-assets-list">
           {rows.map((row) => (
             <li key={row.id} className="user-assets-row" data-user-asset-row={row.id}>
@@ -191,7 +191,7 @@ function ConfirmDelete({
 
 const POLICY_LABELS: Readonly<Record<ImportPolicy, string>> = { rename: '別名で追加', overwrite: '上書き', skip: '読み込まない' };
 
-/** 手元と重なる資産の読み込み方を、種類ごとに選ぶ。キャンセルにフォーカスを置き、Escでもキャンセルになる。 */
+/** 手元と重なるデータの読み込み方を、種類ごとに選ぶ。キャンセルにフォーカスを置き、Escでもキャンセルになる。 */
 function ImportChoiceDialog({
   pending,
   onChange,
@@ -219,7 +219,7 @@ function ImportChoiceDialog({
         onCancel();
       }}
     >
-      <h2 id="user-assets-import-choice-title">手元と重なる資産があります</h2>
+      <h2 id="user-assets-import-choice-title">手元と重なるデータがあります</h2>
       <p>上書きすると、手元のものは読み込んだ中身に置き換わります。</p>
       {pending.conflicts.map((conflict) => {
         const options: ImportPolicy[] = [
@@ -252,7 +252,7 @@ function ImportChoiceDialog({
           キャンセル
         </button>
         <button type="button" onClick={onConfirm}>
-          読み込む
+          読み込み
         </button>
       </div>
     </dialog>
@@ -274,9 +274,7 @@ function OverrideSection({
         保存してある変更をそのまま並べています。継承する値と同じ値や、今の条件では使われない値も含みます。
         書き出しのファイルには、全体・物理配列・打ち方・配列・Setupの変更が入ります。Workspaceの変更は、各Workspaceのデータに含まれます。
       </p>
-      {groups.length === 0 ? (
-        <p className="user-assets-empty">変更した条件はありません。</p>
-      ) : (
+      {groups.length === 0 ? null : (
         <ul className="user-assets-list">
           {groups.map((group) => (
             <li key={group.key} className="user-assets-override-group" data-user-assets-override-group={group.key}>
@@ -322,6 +320,7 @@ export function UserAssetsPage({
   onRedo,
   onDeleteLayout,
   onDeleteRomajiRule,
+  onDeleteShape,
   onDeleteFingerAssignment,
   onDeleteComboSet,
   onDeleteSetup,
@@ -344,6 +343,7 @@ export function UserAssetsPage({
   const hasAssets =
     assets.userLayouts.length +
       assets.userRomajiRules.length +
+      assets.userShapes.length +
       assets.fingerAssignments.length +
       assets.comboSets.length +
       assets.setupLibrary.setups.length +
@@ -423,10 +423,10 @@ export function UserAssetsPage({
       setImportResult({ summary: parsed.message, lines: [], details: parsed.details });
       return;
     }
-    const contents: UserAssetsFileContents = { bundle: parsed.bundle, userTexts: parsed.userTexts, extras: parsed.extras };
+    const contents: UserAssetsFileContents = { bundle: parsed.bundle, shapes: parsed.shapes, userTexts: parsed.userTexts, extras: parsed.extras };
     const stamp = newStamp();
     const dropped = parsed.dropped.map((diagnostic) => `${diagnostic.path}: ${diagnostic.message}`);
-    // 手元と重なる資産があれば、読み込み方を選んでもらう。重なりが無ければそのまま読み込む
+    // 手元と重なるデータがあれば、読み込み方を選んでもらう。重なりが無ければそのまま読み込む
     const conflicts = userAssetsImportConflicts(assets, contents, stamp);
     if (conflicts.length > 0) {
       setPendingImport({
@@ -441,7 +441,7 @@ export function UserAssetsPage({
     runImport(contents, stamp, {}, dropped);
   };
 
-  /** 画面に出す内訳は、書き込みを決めた突き合わせそのものから取る。ファイルを読む間に別のタブが資産を書き換えても食い違わない。 */
+  /** 画面に出す内訳は、書き込みを決めた突き合わせそのものから取る。ファイルを読む間に別のタブがデータを書き換えても食い違わない。 */
   const runImport = (file: UserAssetsFileContents, stamp: string, policies: ImportPolicies, dropped: readonly string[]) => {
     const failuresBefore = getStorageWriteFailuresSnapshot();
     const entries = onImport(file, stamp, policies);
@@ -462,6 +462,7 @@ export function UserAssetsPage({
   };
   const layouts = userLayoutRows(assets.userLayouts, assets.userRomajiRules);
   const rules = userRomajiRuleRows(assets.userLayouts, assets.userRomajiRules);
+  const shapes = userShapeRows(assets.userShapes);
   const fingerAssignments = userFingerAssignmentRows(assets.fingerAssignments);
   const comboSets = userComboSetRows(assets.comboSets, assets.userRomajiRules);
   const setups = userSetupRows(setupItems);
@@ -494,17 +495,17 @@ export function UserAssetsPage({
         {fileIo === undefined ? null : (
           <>
             <button type="button" disabled={!hasAssets} onClick={exportAssets}>
-              書き出す
+              書き出し
             </button>
             <button type="button" disabled={!ready} onClick={() => fileInput.current?.click()}>
-              読み込む…
+              読み込み…
             </button>
             <input
               ref={fileInput}
               type="file"
               accept=".json,application/json"
               hidden
-              aria-label="読み込む自作の資産のファイル"
+              aria-label="読み込む自作のデータのファイル"
               onChange={(event) => void importFile(event)}
             />
           </>
@@ -532,7 +533,6 @@ export function UserAssetsPage({
           <AssetSection
             title="配列"
             kind="layout"
-            emptyText="自作の配列はありません。"
             rows={layouts}
             onDelete={(row, button) => {
               opener.current = button;
@@ -542,7 +542,6 @@ export function UserAssetsPage({
           <AssetSection
             title="ローマ字規則"
             kind="romaji-rule"
-            emptyText="自作のローマ字規則はありません。"
             rows={rules}
             onDelete={(row, button) => {
               opener.current = button;
@@ -550,9 +549,17 @@ export function UserAssetsPage({
             }}
           />
           <AssetSection
+            title="物理配列"
+            kind="physical-shape"
+            rows={shapes}
+            onDelete={(row, button) => {
+              opener.current = button;
+              setPending({ kind: 'physical-shape', row });
+            }}
+          />
+          <AssetSection
             title="指の割り当て"
             kind="finger-assignment"
-            emptyText="自作の指の割り当てはありません。"
             rows={fingerAssignments}
             onDelete={(row, button) => {
               opener.current = button;
@@ -562,7 +569,6 @@ export function UserAssetsPage({
           <AssetSection
             title="コンボの組"
             kind="combo-set"
-            emptyText="コンボの組はありません。"
             rows={comboSets}
             onDelete={(row, button) => {
               opener.current = button;
@@ -572,7 +578,6 @@ export function UserAssetsPage({
           <AssetSection
             title="Setup"
             kind="setup"
-            emptyText="Setupはありません。"
             rows={setups}
             onDelete={(row, button) => {
               opener.current = button;
@@ -626,6 +631,7 @@ export function UserAssetsPage({
             }
             if (pending.kind === 'layout') onDeleteLayout(pending.row.id);
             else if (pending.kind === 'romaji-rule') onDeleteRomajiRule(pending.row.id);
+            else if (pending.kind === 'physical-shape') onDeleteShape(pending.row.id);
             else if (pending.kind === 'finger-assignment') onDeleteFingerAssignment(pending.row.id);
             else if (pending.kind === 'combo-set') onDeleteComboSet(pending.row.id);
             else onDeleteSetup(pending.row.id);

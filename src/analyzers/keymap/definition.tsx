@@ -13,11 +13,11 @@ import { KEYMAP_PANE_META } from './pane-meta.ts';
 import { triggerGuide, type TriggerTone } from './trigger-guide.ts';
 import type { Geometry } from '#input/shapes/geometry.ts';
 import type { Layout } from '#input/layouts/types.ts';
-import type { AnalyzerSettingsProps, LayoutComparison, SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
+import type { LayoutComparison, SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
 import './keymap-view.css';
 
 /**
- * キーマップ。キーを選んで出る文字を調べる図・配列が持つ修飾・コンボの一覧と配列図を、配列の定義から並べる。
+ * キーマップ。出力される文字を検索する図・配列が持つ修飾・コンボの一覧と配列図を、配列の定義から並べる。
  * テキストを打った結果は使わない。優劣を示す強調・順位は出さない。
  */
 
@@ -109,9 +109,7 @@ function ComboSection({ layout, geometry }: { readonly layout: Layout; readonly 
   return (
     <section className="keymap-section" aria-labelledby="keymap-combo-heading">
       <h3 id="keymap-combo-heading">コンボ（{rows.length}）</h3>
-      {rows.length === 0 ? (
-        <p className="keymap-empty">この打ち方で使えるコンボはありません。</p>
-      ) : (
+      {rows.length === 0 ? null : (
         <>
           {current === undefined ? null : (
             <div className="keymap-diagram" data-keymap-diagram>
@@ -155,7 +153,7 @@ function ComboSection({ layout, geometry }: { readonly layout: Layout; readonly 
 }
 
 /**
- * キーを選んで出る文字を調べる図。キーを1つずつ選ぶと、続けて押せるキーが枠で、あと1キーで決まるキーには出る文字が出る。
+ * 出力される文字を検索する図。キーを1つずつ選ぶと、続けて押せるキーが枠で、あと1キーで決まるキーには出る文字が出る。
  * 3キー以上を同時に押すコンボも、選んでいくと出る文字までたどれる。シフトのキーを選べば、そのレイヤーで出る文字が出る。
  *
  * 何も選んでいない間は、トリガーになるキーを細い実線の枠で示す（レイヤーはその色、まとめられた側のレイヤーは目立たない1色、コンボは選択の色）。
@@ -212,19 +210,21 @@ function KeyPatternSection({
     <section className="keymap-section" aria-labelledby="keymap-pattern-heading">
       <LayerDetailHeading
         layout={layout}
-        figureName="キーを選んで出る文字を調べる図"
+        figureName="出力される文字を検索する図"
         headingClassName="keymap-heading"
         binding={bindOption(options, DEFAULT_KEYMAP_OPTIONS, onOptionsChange, 'layerDetail')}
       >
-        <h3 id="keymap-pattern-heading">キーを選んで出る文字を調べる</h3>
+        <h3 id="keymap-pattern-heading">出力される文字を検索</h3>
       </LayerDetailHeading>
       <div className="keymap-pattern" data-keymap-pattern>
         <div className="keymap-pattern-controls">
-          <p className="keymap-pattern-result" role="status" data-keymap-pattern-result>
-            {view.message}
-          </p>
+          {view.message === undefined ? null : (
+            <p className="keymap-pattern-result" role="status" data-keymap-pattern-result>
+              {view.message}
+            </p>
+          )}
           <button type="button" onClick={clear} disabled={selected.length === 0}>
-            選択を外す
+            選択を解除
           </button>
         </div>
         {triggers.legend.length > 0 ? (
@@ -243,7 +243,7 @@ function KeyPatternSection({
           </fieldset>
         ) : null}
         <PhysicalKeyboard
-          ariaLabel="出る文字を調べるキーの選択"
+          ariaLabel="出力される文字を検索するキー"
           geometryId={geometry.id}
           split={geometry.split}
           keys={keys}
@@ -386,17 +386,11 @@ export function KeymapBody({ layout, geometry, options, onOptionsChange, compari
   );
 }
 
-/** ここで設定できる項目は無い。レイヤーのまとめ方は、図の見出し行のボタンから変える。 */
-export function KeymapSettings(_props: AnalyzerSettingsProps<KeymapOptions>) {
-  return <p className="keymap-empty">ここで設定できる項目はありません。</p>;
-}
-
 /** ペインに渡すもの（`analyzers/pane-parts.tsx`）。 */
 export const keymapAnalyzer = {
   definition: keymapDefinition,
   ...KEYMAP_PANE_META,
   Body: KeymapBody,
-  Settings: KeymapSettings,
   defaultOptions: DEFAULT_KEYMAP_OPTIONS,
   urlOptions: keymapOptions,
   comparesLayout: {

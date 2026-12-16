@@ -12,14 +12,14 @@ import { workspaceReferencedTargets, type Workspace, type WorkspaceIdGenerator, 
 /**
  * ファイルから読んだWorkspaceを手元へ足す計算（DOMを使わない）。
  *
- * ファイルには、Workspaceが参照する自作の資産（配列・ローマ字規則・指の割り当て・Setup）が同梱される
- * （`workspace-assets.ts`）。同梱した資産は自作の資産の読み込み（`user-assets-file.ts`）と同じ規則で手元に突き合わせ、
+ * ファイルには、Workspaceが参照する自作のデータ（配列・ローマ字規則・指の割り当て・Setup）が同梱される
+ * （`workspace-assets.ts`）。同梱した資産は自作のデータの読み込み（`user-assets-file.ts`）と同じ規則で手元に突き合わせ、
  * その対応（ファイルのid → 読み込み後のid）をWorkspaceのすべての参照箇所に当ててから、Workspaceを手元に突き合わせる。
  * 資産とWorkspaceは1回の変更で書くので、元に戻す操作は無く、同じファイルを二度読んでも資産もWorkspaceも増えない。
- * 同梱されない参照先（組み込みの資産・物理配列・自作のテキスト、同梱するものが無かった自作の資産）は、
+ * 同梱されない参照先（組み込みの資産・物理配列・自作のテキスト、同梱するものが無かった自作のデータ）は、
  * この端末に無ければ指している種類を結果に添える（画面が注記する）。
  *
- * Workspaceの突き合わせは自作の資産の読み込み（`user-assets-file.ts`）と同じ決め方にそろえる:
+ * Workspaceの突き合わせは自作のデータの読み込み（`user-assets-file.ts`）と同じ決め方にそろえる:
  * - 手元に同じidが無ければ、そのまま足す
  * - 同じidがあり中身が同じなら、何も足さない（同じファイルを二度読んでも増えない）
  * - 同じidがあり中身が違えば、手元を残し、読み込んだ側を新しいidと「名前 (2)」の別名で足す。
@@ -52,7 +52,10 @@ export interface WorkspaceImportMerge {
 }
 
 /** 参照先の有無を調べる手持ち。 */
-export type WorkspaceReferenceHoldings = Pick<KeydistAssets, 'setupLibrary' | 'userLayouts' | 'fingerAssignments' | 'userRomajiRules' | 'textLibrary'>;
+export type WorkspaceReferenceHoldings = Pick<
+  KeydistAssets,
+  'setupLibrary' | 'userLayouts' | 'userShapes' | 'fingerAssignments' | 'userRomajiRules' | 'textLibrary'
+>;
 
 /**
  * 「中身が同じ」の判定に使う値。idと名前は比べない（idは突き合わせの鍵で、名前は数値に関わらない）。
@@ -96,7 +99,12 @@ export function missingWorkspaceReferences(workspace: Workspace, holdings: Works
   if (absent(conditions.romajiRuleId, (id) => Object.hasOwn(ROMAJI_RULES, id) || holdings.userRomajiRules.some((rule) => rule.id === id))) {
     missing.add('romaji-rule');
   }
-  if (absent(conditions.defaultShapeId, (id) => Object.values(PHYSICAL_SHAPES).some((shape) => shape.id === id))) {
+  if (
+    absent(
+      conditions.defaultShapeId,
+      (id) => Object.values(PHYSICAL_SHAPES).some((shape) => shape.id === id) || holdings.userShapes.some((shape) => shape.id === id),
+    )
+  ) {
     missing.add('shape');
   }
   const ref = workspace.text.ref;

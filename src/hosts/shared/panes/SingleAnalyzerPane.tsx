@@ -293,7 +293,7 @@ export function SingleAnalyzerPane<Options, Extracted>({
   const keySelection = usePaneKeySelection(chrome.paneKey, selectionTarget);
   const selectedGeometry = resolution.ok ? resolution.input.geometry : undefined;
   const { selectedKeyId, clear: clearKeySelection } = keySelection;
-  // 対象を替えて、選んだキーが物理配列に無くなったら選択を外す
+  // 対象を替えて、選んだキーが物理配列に無くなったら選択を解除
   useEffect(() => {
     if (selectedKeyId !== undefined && selectedGeometry !== undefined && !selectedGeometry.keys.has(selectedKeyId)) clearKeySelection();
   }, [selectedKeyId, selectedGeometry, clearKeySelection]);
@@ -359,11 +359,15 @@ export function SingleAnalyzerPane<Options, Extracted>({
             }}
           />
         }
-        settings={
-          <PersonalSpeedSavedContext.Provider value={catalog.personalSpeed !== undefined}>
-            <Settings options={options} onOptionsChange={onOptionsChange} />
-          </PersonalSpeedSavedContext.Provider>
-        }
+        {...(Settings === undefined
+          ? {}
+          : {
+              settings: (
+                <PersonalSpeedSavedContext.Provider value={catalog.personalSpeed !== undefined}>
+                  <Settings options={options} onOptionsChange={onOptionsChange} />
+                </PersonalSpeedSavedContext.Provider>
+              ),
+            })}
         onResetOptions={() => onOptionsChange(analyzer.defaultOptions)}
         header={header}
         conditionRows={conditionRows}

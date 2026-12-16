@@ -48,7 +48,7 @@ const DEFAULT_LAYOUT_ID = 'qwerty';
 /**
  * Setup（配列と物理配列の組に、その組だけの条件を足したもの）を作る・編集する画面。
  * 作る・複製・名前の変更・物理配列の付け替え・Setupのレベルの条件の変更は、すべてコマンドを通すので元に戻せる。
- * 削除は自作の資産の画面で行う。選んでいるSetupはこの画面の中だけの値で、保存しない。
+ * 削除は自作のデータの画面で行う。選んでいるSetupはこの画面の中だけの値で、保存しない。
  */
 export function SetupPage({
   assets,
@@ -160,7 +160,7 @@ export function SetupPage({
   return (
     <article className="setup-page" data-setup-page>
       <h1>{SETUP_LABEL}</h1>
-      <p className="setup-note">配列と物理配列の組に、その組だけの条件を足せます。削除は「データ・設定の管理」の画面で行います。</p>
+      <p className="setup-note">配列と物理配列の組に、その組だけの条件を持たせたSetupの一覧です。</p>
       <div className="setup-toolbar">
         <button type="button" disabled={!canUndo} onClick={onUndo}>
           元に戻す
@@ -173,7 +173,7 @@ export function SetupPage({
       {!ready ? null : (
         <>
           <section className="setup-section" aria-labelledby="setup-create-title">
-            <h2 id="setup-create-title">Setupを作る</h2>
+            <h2 id="setup-create-title">Setupの新規作成</h2>
             <form className="setup-create" onSubmit={create}>
               <label>
                 配列
@@ -198,7 +198,7 @@ export function SetupPage({
               </label>
               <label>
                 物理配列
-                <select aria-label="作るSetupの物理配列を選ぶ" value={createShapeId ?? ''} onChange={(event) => setShapeId(event.currentTarget.value)}>
+                <select aria-label="新規作成するSetupの物理配列" value={createShapeId ?? ''} onChange={(event) => setShapeId(event.currentTarget.value)}>
                   {shapeGroups.map((group) => (
                     <optgroup key={group.key} label={group.label}>
                       {group.shapes.map((shape) => (
@@ -221,16 +221,14 @@ export function SetupPage({
                 />
               </label>
               <button type="submit" data-setup-create disabled={createLayoutId === undefined || createShapeId === undefined}>
-                作る
+                新規作成
               </button>
             </form>
           </section>
 
           <section className="setup-section" aria-labelledby="setup-list-title">
             <h2 id="setup-list-title">Setup（{items.length}）</h2>
-            {items.length === 0 ? (
-              <p className="setup-note">Setupはありません。</p>
-            ) : (
+            {items.length === 0 ? null : (
               <ul className="setup-list">
                 {items.map(({ setup, displayName, fullName }) => (
                   <li key={setup.id} className="setup-row" data-setup-row={setup.id} data-selected={setup.id === selected?.id || undefined}>
@@ -250,7 +248,7 @@ export function SetupPage({
                         />
                         <button type="submit">変更</button>
                         <button type="button" onClick={() => setRenaming(undefined)}>
-                          やめる
+                          キャンセル
                         </button>
                       </form>
                     ) : (

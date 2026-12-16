@@ -254,7 +254,7 @@ test('読み込み失敗の文: 理由の種類ごとに日本語で、JSONの�
   }
   assert.equal(
     describeFileDecodeFailure({ kind: 'future-version', version: 9, currentVersion: 2 }).detail,
-    'ファイルの版は9です。このkeydistが読めるのは2版までです',
+    'ファイルのバージョンは9です。このkeydistが読めるのはバージョン2までです',
   );
 });
 

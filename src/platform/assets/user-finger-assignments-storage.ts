@@ -1,5 +1,5 @@
 /**
- * 自作の指割り当て（`readonly FingerAssignment[]`）の保存先キー。
+ * 自作の指の割り当て（`readonly FingerAssignment[]`）の保存先キー。
  *
  * codec（`USER_FINGER_ASSIGNMENTS_CODEC`）は`input/shapes/user-finger-assignments.ts`にあり、
  * `SetupLibrary`（`setup-library-storage.ts`）と違って`SettingsValueMap`等engine固有の型を

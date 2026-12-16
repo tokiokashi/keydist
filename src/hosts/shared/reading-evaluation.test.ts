@@ -196,7 +196,7 @@ test('直した読みで測った数値には、読みを直したことと表�
   const items = readingProvenance({ status: 'converted', ...CONDITIONS, corrections: [{ surface: '今日', reading: 'こんにち' }] });
   assert.deepEqual(items, [
     { label: '読みの辞書', value: 'IPADIC（7.4.2）' },
-    { label: '読みの直し', value: '1表記の読みを直して測定' },
+    { label: '読みの修正', value: '1表記の読みを直して測定' },
   ]);
 });
 

@@ -1,6 +1,6 @@
 import type { Command } from '#input/commands/index.ts';
 import { readOverride, type CascadeLevel } from '#input/settings/index.ts';
-import { DEFAULT_FINGER_ASSIGNMENT, type FingerAssignment } from '#input/shapes/geometry.ts';
+import { DEFAULT_FINGER_ASSIGNMENT, type FingerAssignment, type PhysicalShape } from '#input/shapes/geometry.ts';
 import {
   createUserFingerAssignment,
   deleteUserFingerAssignment,
@@ -8,6 +8,7 @@ import {
   renameUserFingerAssignment,
   updateUserFingerAssignment,
 } from '#input/shapes/user-finger-assignments.ts';
+import { deleteUserShape, duplicateUserShape, renameUserShape, updateUserShape, type PhysicalShapeContent } from '#input/shapes/user-geometries.ts';
 import { createUserFaceLayout, updateUserFaceLayout } from '#input/layouts/face-layout-edit.ts';
 import type { FaceLayoutContent } from '#input/layouts/face-layout-file.ts';
 import { createUserLayout, updateUserLayout, type UserLayoutContent, type UserLayoutEditResult } from '#input/layouts/layout-edit.ts';
@@ -97,10 +98,10 @@ import {
  * （どのSetup・どのレベル・どの項目に触れたか）で履歴の破棄範囲を判定する仕組みへ広げる、
  * の2方向がある。
  *
- * `fingerAssignments`（自作の指割り当ての手持ち）は独立した2つ目のキーとして足す。`setupLibrary`に同居させなかった
+ * `fingerAssignments`（自作の指の割り当ての手持ち）は独立した2つ目のキーとして足す。`setupLibrary`に同居させなかった
  * 理由: `setupLibrary`を1資産にまとめたのは「Setup本体とそのSetup固有の上書き
  * （`overrides.setup[id]`）が**同じidで結ばれた1対の状態**で、片方だけ書き換えると
- * 整合が壊れる」からだった（`input/setup/overrides.ts`参照）。自作の指割り当ての手持ちと
+ * 整合が壊れる」からだった（`input/setup/overrides.ts`参照）。自作の指の割り当ての手持ちと
  * カスケードの`fingerAssignmentId`はそういう対にならない: 後者はどのレベルにも置ける
  * ただの文字列値で、前者を指しているとは限らない（組み込みidのこともある）し、前者を
  * 削除しても後者を道連れで書き換える必要が無い（`resolveFingerAssignment`が解決の
@@ -111,6 +112,13 @@ import {
 export interface KeydistAssets {
   readonly setupLibrary: SetupLibrary<SettingsValueMap>;
   readonly fingerAssignments: readonly FingerAssignment[];
+  /**
+   * 自作の物理配列の手持ち。`fingerAssignments`と同じ理由で独立したキーにする: カスケードの
+   * `defaultShapeId`はどのレベルにも置けるただの文字列値で、この手持ちを指しているとは限らず
+   * （組み込みのidのこともある）、物理配列を削除しても道連れで書き換える必要が無い
+   * （`resolveShapeForLayout`が解決のたびに検査し、無ければ診断付きで既定へ戻す）。
+   */
+  readonly userShapes: readonly PhysicalShape[];
   /**
    * ユーザーが自作したテキストの手持ち。`Setup`（配列 ×
    * 物理配列）と同じく、器（単体ページ / 将来のWorkspace）をまたいで共有する資産にする。
@@ -157,7 +165,7 @@ export interface KeydistAssets {
   /**
    * 条件のプリセットの手持ち。`setupLibrary`に同居させない（保存・削除・書き出しがSetupと
    * 整合を取る必要が無く、別キーなら他タブの書き込みでこのタブのカスケード上書きの履歴が
-   * 消えない）。流し込みだけが`setupLibrary`に触れる（`preset-commands.ts`）。
+   * 消えない）。適用だけが`setupLibrary`に触れる（`preset-commands.ts`）。
    */
   readonly presetLibrary: PresetLibrary<SettingsValueMap>;
   /**
@@ -330,7 +338,7 @@ export function resetCascadeItemCommand(level: CascadeLevel, itemId: SettingsIte
 
 /**
  * 複数のレベルから、指定した項目の上書きをまとめて消す（1コマンド＝元に戻すの1回で全部戻る）。
- * 条件のモーダルの「すべて既定値に戻す」が、全体・Workspace・今の配列の上書きを一度に消すために使う。
+ * 条件のモーダルの「すべて初期化」が、全体・Workspace・今の配列の上書きを一度に消すために使う。
  */
 export function resetCascadeItemsAtLevelsCommand(
   targets: readonly { readonly level: CascadeLevel; readonly itemIds: readonly SettingsItemId[] }[],
@@ -410,56 +418,95 @@ function fingerAssignmentsCommand(
   };
 }
 
-/** 自作の指割り当てを新規作成する。`base`省略時は組み込みの既定（列固定）から始める。 */
+/** 自作の指の割り当てを新規作成する。`base`省略時は組み込みの既定（列固定）から始める。 */
 export function createFingerAssignmentCommand(
   generateId: () => string,
   base: FingerAssignment = DEFAULT_FINGER_ASSIGNMENT,
   name?: string,
 ): Command<KeydistAssets> {
-  return fingerAssignmentsCommand('指割り当てを作成する', (assignments) => ({
+  return fingerAssignmentsCommand('指の割り当てを作成する', (assignments) => ({
     ok: true,
     assignments: createUserFingerAssignment(assignments, generateId, base, name),
   }));
 }
 
-/** 自作の指割り当てを複製する。複製元が存在しない場合は何もしない（`duplicateUserFingerAssignment`自身の方針）。 */
+/** 自作の指の割り当てを複製する。複製元が存在しない場合は何もしない（`duplicateUserFingerAssignment`自身の方針）。 */
 export function duplicateFingerAssignmentCommand(sourceId: string, generateId: () => string, name?: string): Command<KeydistAssets> {
-  return fingerAssignmentsCommand('指割り当てを複製する', (assignments) => ({
+  return fingerAssignmentsCommand('指の割り当てを複製する', (assignments) => ({
     ok: true,
     assignments: duplicateUserFingerAssignment(assignments, sourceId, generateId, name),
   }));
 }
 
 /**
- * 自作の指割り当てを削除する。存在しないidの削除は何もしない。
+ * 自作の指の割り当てを削除する。存在しないidの削除は何もしない。
  * これを参照しているカスケードの`fingerAssignmentId`上書きはここでは触らない
  * （理由は`input/shapes/user-finger-assignments.ts`の`deleteUserFingerAssignment`コメント、
  * および`KeydistAssets`のコメント参照）。
  */
 export function deleteFingerAssignmentCommand(id: string): Command<KeydistAssets> {
-  return fingerAssignmentsCommand('指割り当てを削除する', (assignments) => ({
+  return fingerAssignmentsCommand('指の割り当てを削除する', (assignments) => ({
     ok: true,
     assignments: deleteUserFingerAssignment(assignments, id),
   }));
 }
 
-/** 自作の指割り当ての名前を変更する。対象が存在しない、または既に同じ名前なら何もしない。 */
+/** 自作の指の割り当ての名前を変更する。対象が存在しない、または既に同じ名前なら何もしない。 */
 export function renameFingerAssignmentCommand(id: string, name: string): Command<KeydistAssets> {
-  return fingerAssignmentsCommand('指割り当ての名前を変更する', (assignments) => ({
+  return fingerAssignmentsCommand('指の割り当ての名前を変更する', (assignments) => ({
     ok: true,
     assignments: renameUserFingerAssignment(assignments, id, name),
   }));
 }
 
-/** 自作の指割り当ての中身（基本の指・指ごとの担当キー・ホームキー）を書き換える。対象が存在しない、または中身が同じなら何もしない。 */
+/** 自作の指の割り当ての中身（基本の指・指ごとの担当キー・ホームキー）を書き換える。対象が存在しない、または中身が同じなら何もしない。 */
 export function setFingerAssignmentContentCommand(
   id: string,
   content: Pick<FingerAssignment, 'baseFinger' | 'fingerKeys' | 'homeKey'>,
 ): Command<KeydistAssets> {
-  return fingerAssignmentsCommand('指割り当てを編集する', (assignments) => ({
+  return fingerAssignmentsCommand('指の割り当てを編集する', (assignments) => ({
     ok: true,
     assignments: updateUserFingerAssignment(assignments, id, content),
   }));
+}
+
+type UserShapesComputation = { readonly ok: true; readonly shapes: readonly PhysicalShape[] } | { readonly ok: false; readonly reason: unknown };
+
+/** `userShapes`だけに触れるコマンドの共通の骨組み。`fingerAssignmentsCommand`と同じ形。 */
+function userShapesCommand(label: string, compute: (shapes: readonly PhysicalShape[]) => UserShapesComputation): Command<KeydistAssets> {
+  return (current) => {
+    const result = compute(current.userShapes);
+    if (!result.ok) return { kind: 'rejected', reason: result.reason };
+    if (result.shapes === current.userShapes) return { kind: 'no-op' };
+    return { kind: 'applied', label, changes: { userShapes: result.shapes } };
+  };
+}
+
+/**
+ * 自作の物理配列を、組み込みか自作の物理配列から複製して作る。複製元を渡さなければ何もしない。
+ * 自作の物理配列は複製でだけ作る（キーの数とキーのidを複製元から写すため。`input/shapes/user-geometries.ts`）。
+ */
+export function duplicateShapeCommand(source: PhysicalShape | undefined, generateId: () => string, name?: string): Command<KeydistAssets> {
+  return userShapesCommand('物理配列を複製する', (shapes) => ({ ok: true, shapes: duplicateUserShape(shapes, source, generateId, name) }));
+}
+
+/**
+ * 自作の物理配列を削除する。存在しないidの削除は何もしない。
+ * これを指すカスケードの`defaultShapeId`の上書きはここでは触らない
+ * （理由は`input/shapes/user-geometries.ts`の`deleteUserShape`コメント）。
+ */
+export function deleteShapeCommand(id: string): Command<KeydistAssets> {
+  return userShapesCommand('物理配列を削除する', (shapes) => ({ ok: true, shapes: deleteUserShape(shapes, id) }));
+}
+
+/** 自作の物理配列の名前を変更する。対象が存在しない、または既に同じ名前なら何もしない。 */
+export function renameShapeCommand(id: string, name: string): Command<KeydistAssets> {
+  return userShapesCommand('物理配列の名前を変更する', (shapes) => ({ ok: true, shapes: renameUserShape(shapes, id, name) }));
+}
+
+/** 自作の物理配列の中身（段ごとのずれ・列ごとのずれ・分割・親指のキーの位置）を書き換える。対象が無い、または中身が同じなら何もしない。 */
+export function setShapeContentCommand(id: string, content: PhysicalShapeContent): Command<KeydistAssets> {
+  return userShapesCommand('物理配列を編集する', (shapes) => ({ ok: true, shapes: updateUserShape(shapes, id, content) }));
 }
 
 /**
@@ -803,7 +850,7 @@ export function setTextContentCommand(holder: TextSelectionHolder, ref: TextRef,
     const notSelected = resolvedRef.kind !== 'builtin' || resolvedRef.id !== ref.id;
     // 選ばれないコピーは、打った本人の画面から本文が消えたように見える。文脈バーのチップに
     // 印を付けて知らせるため、まだ見ていない印を付けて残す
-    // 組み込みのテキストに保存した読みの直しは、写した先にも持たせる（編集の前後で読みが変わらないように）。
+    // 組み込みのテキストに保存した読みの修正は、写した先にも持たせる（編集の前後で読みが変わらないように）。
     // 編集で現れなくなった表記の直しは、数値に使われない
     // 語ごとの直しは、指定（表記・順番・前後の文字）をそのまま写し、編集した本文に当て直す。見つからない直しは、写した先でも見つからない直しとして残る
     const readingCorrections = library.builtinReadingCorrections?.[ref.id];
@@ -973,7 +1020,7 @@ export function setPersonalSpeedCommand(calibration: PlaybackCalibration | undef
     if (current.personalSpeed.calibration === calibration) return { kind: 'no-op' };
     return {
       kind: 'applied',
-      label: calibration === undefined ? '個人速度を破棄する' : '個人速度を保存する',
+      label: calibration === undefined ? '個人速度を削除する' : '個人速度を保存する',
       changes: { personalSpeed: { calibration } },
     };
   };

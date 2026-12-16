@@ -49,7 +49,7 @@ export interface PaneKeySelection {
   readonly anchor: Element | null;
   /** 図のキーを押した */
   readonly press: (keyId: string, anchor: Element) => void;
-  /** 選択を外す（同じ対象の小窓も閉じる） */
+  /** 選択を解除（同じ対象の小窓も閉じる） */
   readonly clear: () => void;
 }
 

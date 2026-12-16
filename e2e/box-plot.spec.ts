@@ -54,6 +54,6 @@ test('列を押して選んだ配列だけの図が下に出て、その図の�
   await row('layout:jis-kana').click();
   await expect(feature(page).locator('[data-box-plot-focus-row]')).toHaveCount(1);
   await expect(feature(page).locator('[data-box-plot-detail]')).toHaveCount(0);
-  await feature(page).getByRole('button', { name: '選んだ配列を外す' }).click();
+  await feature(page).getByRole('button', { name: '選んだ配列を解除' }).click();
   await expect(feature(page).locator('[data-box-plot-focus-row]')).toHaveCount(0);
 });

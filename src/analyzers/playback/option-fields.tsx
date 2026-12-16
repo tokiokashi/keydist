@@ -92,7 +92,7 @@ export function usePlaybackFields(options: PlaybackOptions, onOptionsChange: (ne
       />
     ),
     sameFingerDelay: <SegmentedOptionField label="同じ指の移動時間を考慮" binding={bindOnOff('sameFingerDelay')} choices={ON_OFF} />,
-    allFingerMovementDelay: <SegmentedOptionField label="全指の移動時間で律速" binding={bindOnOff('allFingerMovementDelay')} choices={ON_OFF} />,
+    allFingerMovementDelay: <SegmentedOptionField label="全指の移動時間を考慮" binding={bindOnOff('allFingerMovementDelay')} choices={ON_OFF} />,
     applyPersonalSpeed: (
       <SegmentedOptionField
         label="個人速度"
@@ -225,8 +225,8 @@ export function usePlaybackFields(options: PlaybackOptions, onOptionsChange: (ne
         hint={options.rateAverage === 'sma' ? '平均の方式がSMAのため、半減時間は使われません。' : undefined}
       />
     ),
-    showChain: <CheckboxOptionField label="Chainの動的表示" binding={bind('showChain')} />,
-    showArpeggio: <CheckboxOptionField label="Arpeggioの動的表示" binding={bind('showArpeggio')} />,
+    showChain: <CheckboxOptionField label="チェーンの動的表示" binding={bind('showChain')} />,
+    showArpeggio: <CheckboxOptionField label="アルペジオの動的表示" binding={bind('showArpeggio')} />,
     showSameFingerMotion: <CheckboxOptionField label="同指移動の動的表示" binding={bind('showSameFingerMotion')} />,
     showFingerPositions: <CheckboxOptionField label="指の位置を表示" binding={bind('showFingerPositions')} />,
     showPlannedKeys: <CheckboxOptionField label="押下予定キーを表示" binding={bind('showPlannedKeys')} />,

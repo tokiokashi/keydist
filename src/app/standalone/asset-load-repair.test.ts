@@ -34,6 +34,7 @@ function open(storage: KeyValueStorage) {
 const REPAIRABLE: { readonly [K in keyof KeydistAssets]: { readonly raw: Record<string, unknown>; readonly root: string } } = {
   setupLibrary: { raw: { setups: 5, overrides: {} }, root: 'setups' },
   fingerAssignments: { raw: { assignments: 5 }, root: 'assignments' },
+  userShapes: { raw: { shapes: 5 }, root: 'shapes' },
   textLibrary: { raw: { texts: 5 }, root: 'texts' },
   standaloneTextSelection: { raw: { ref: { kind: 'builtin', id: 'ない' } }, root: 'ref' },
   standaloneAnalyzerOptions: { raw: { playback: 5 }, root: 'playback' },
