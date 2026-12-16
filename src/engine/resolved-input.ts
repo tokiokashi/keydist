@@ -11,6 +11,7 @@ import { notationExcessFor, type NotationExcess, type ReadingConditions } from '
 import type { SegmentationInput } from '#input/text/segmentation.ts';
 import type { KeystrokeRecord } from '#interpretation/record/keystroke-record.ts';
 import type { NgramTableAsset } from '#interpretation/ngram-table-asset.ts';
+import type { SourceText, TextSetEntry } from '#interpretation/text-set.ts';
 import type { AnalysisTarget, Setup, SetupCatalog, SetupReferenceError } from '#input/setup/index.ts';
 import { isBuiltin, ROMAJI_RULES, tableForRule, type UserRomajiRule } from '#input/romaji/rules.ts';
 import { uncoveredTextPositions, type TracePolicy } from '#trace/generate.ts';
@@ -178,6 +179,11 @@ export interface ResolveEngineInputOptions {
    */
   readonly ngramTable?: NgramTableAsset | undefined;
   /**
+   * 評価に渡すテキストとは別に測るテキストの組（`extractionAssets.textSet`）。組を使うペインだけが渡す。
+   * 読みに直した後・前処理の前の値のまま運び、抽出がメンバーごとに`evaluationInputOf`を通す。
+   */
+  readonly textSet?: readonly TextSetEntry[] | undefined;
+  /**
    * 前処理を通さず、`text` をそのまま評価に渡す。画面に出した文を利用者がそのまま打つ場面（個人速度の示す文）が使う。
    */
   readonly verbatimText?: boolean;
@@ -211,6 +217,57 @@ function withoutRomaji(layout: Layout): Layout {
 export const MAX_EVALUATION_TEXT_LENGTH = 400_000;
 
 const NO_NOTATION_WORDS: readonly NotationWord[] = Object.freeze([]);
+const NO_COMBO_BARRIERS: readonly number[] = Object.freeze([]);
+
+/** 評価に渡すテキストの形を決める、対象を解決した値。 */
+export interface EvaluationTextConditions {
+  readonly language: TextLanguage;
+  readonly keepSymbols: boolean;
+  readonly keepAlphanumerics: boolean;
+  /** ローマ字の表を組み直した後の、Traceを打つ配列 */
+  readonly layout: Layout;
+  /** 前処理を通さず、テキストをそのまま評価に渡す（`ResolveEngineInputOptions.verbatimText`） */
+  readonly verbatim?: boolean;
+}
+
+/** 評価に渡すテキストと、そのテキストの位置へ写した境と語。`ResolvedInput`の同じ名前の項目になる。 */
+export type EvaluationInputResult =
+  | {
+      readonly ok: true;
+      readonly input: { readonly text: string; readonly comboBarriers: readonly number[]; readonly notationWords: readonly NotationWord[] };
+    }
+  | { readonly ok: false; readonly error: Extract<ResolvedInputError, { kind: 'text-too-long' }> };
+
+/**
+ * 読みに直した後のテキストを、対象の条件で評価に渡す形にする（仕様 §4.6の2段目以降の前処理と、コンボを止める境・表記で打つ語の写し）。
+ * 評価に渡すテキスト（`resolveEngineInput`）と、器が別に用意したテキストの組（`AnalyzerSetMember.prepareText`）が、同じこの関数を通る。
+ */
+export function evaluationInputOf(source: SourceText, conditions: EvaluationTextConditions): EvaluationInputResult {
+  const { language, keepSymbols, keepAlphanumerics, layout, verbatim = false } = conditions;
+  const layoutHasChar = (char: string): boolean => layout.canonicalInputs.has(char);
+  // 表記のまま打つ語の候補。漢直の配列をローマ字を経ずに評価する時だけ、評価に渡すテキストの位置と前処理の後の表記へ写す
+  const notationWords =
+    !verbatim && source.notationWords !== undefined && layout.romajiTable === undefined && isKanjiDirectLayout(layout)
+      ? evaluationNotationWords(source.text, source.notationWords, { language, keepSymbols, keepAlphanumerics, layoutHasChar })
+      : NO_NOTATION_WORDS;
+  const text = verbatim
+    ? source.text
+    : prepareEvaluationText(source.text, {
+        language,
+        keepSymbols,
+        keepAlphanumerics,
+        layoutHasChar,
+        uncoveredPositions: (prepared) => uncoveredTextPositions(prepared, layout, notationWords),
+      });
+  if (text.length > MAX_EVALUATION_TEXT_LENGTH) {
+    return { ok: false, error: { kind: 'text-too-long', length: text.length, limit: MAX_EVALUATION_TEXT_LENGTH } };
+  }
+  const comboBarriers =
+    verbatim || source.comboBarriers === undefined
+      ? NO_COMBO_BARRIERS
+      : evaluationBoundaries(source.text, source.comboBarriers, { language, keepSymbols, keepAlphanumerics });
+  return { ok: true, input: { text, comboBarriers, notationWords } };
+}
 
 export function resolveEngineInput(options: ResolveEngineInputOptions): ResolvedInputResult {
   const textResolution = resolveTargetForText(options.target, options.setups, options.catalog, options.userLayouts, options.overrides, options.language);
@@ -328,29 +385,14 @@ export function resolveEngineInput(options: ResolveEngineInputOptions): Resolved
     if (!geometryKeys.has(key)) return { ok: false, error: { kind: 'keys-missing', layout } };
   }
 
-  // 表記のまま打つ語の候補。漢直の配列をローマ字を経ずに評価する時だけ、評価に渡すテキストの位置と前処理の後の表記へ写す
-  const notationWords =
-    options.verbatimText !== true && options.notationWords !== undefined && layout.romajiTable === undefined && isKanjiDirectLayout(layout)
-      ? evaluationNotationWords(options.text, options.notationWords, {
-          language: options.language,
-          keepSymbols: cascade.keepSymbols.value,
-          keepAlphanumerics: cascade.keepAlphanumerics.value,
-          layoutHasChar: (char) => layout.canonicalInputs.has(char),
-        })
-      : NO_NOTATION_WORDS;
-  const evaluationText =
-    options.verbatimText === true
-      ? options.text
-      : prepareEvaluationText(options.text, {
-          language: options.language,
-          keepSymbols: cascade.keepSymbols.value,
-          keepAlphanumerics: cascade.keepAlphanumerics.value,
-          layoutHasChar: (char) => layout.canonicalInputs.has(char),
-          uncoveredPositions: (prepared) => uncoveredTextPositions(prepared, layout, notationWords),
-        });
-  if (evaluationText.length > MAX_EVALUATION_TEXT_LENGTH) {
-    return { ok: false, error: { kind: 'text-too-long', length: evaluationText.length, limit: MAX_EVALUATION_TEXT_LENGTH } };
-  }
+  const evaluation = evaluationInputOf(options, {
+    language: options.language,
+    keepSymbols: cascade.keepSymbols.value,
+    keepAlphanumerics: cascade.keepAlphanumerics.value,
+    layout,
+    verbatim: options.verbatimText === true,
+  });
+  if (!evaluation.ok) return evaluation;
 
   const tracePolicy: TracePolicy = {
     windowSize: cascade.windowSize.value,
@@ -364,7 +406,7 @@ export function resolveEngineInput(options: ResolveEngineInputOptions): Resolved
   return {
     ok: true,
     input: {
-      text: evaluationText,
+      text: evaluation.input.text,
       layout,
       geometry,
       tracePolicy,
@@ -380,19 +422,13 @@ export function resolveEngineInput(options: ResolveEngineInputOptions): Resolved
               keepSymbols: cascade.keepSymbols.value,
               keepAlphanumerics: cascade.keepAlphanumerics.value,
             }),
-      comboBarriers:
-        options.verbatimText === true || options.comboBarriers === undefined
-          ? []
-          : evaluationBoundaries(options.text, options.comboBarriers, {
-              language: options.language,
-              keepSymbols: cascade.keepSymbols.value,
-              keepAlphanumerics: cascade.keepAlphanumerics.value,
-            }),
-      notationWords,
+      comboBarriers: evaluation.input.comboBarriers,
+      notationWords: evaluation.input.notationWords,
       extractionAssets: {
         personalSpeed: options.personalSpeed,
         keystrokeRecord: options.keystrokeRecord,
         ngramTable: options.ngramTable,
+        textSet: options.textSet,
         textLanguage: options.language,
         segmentation:
           options.segmentation === undefined || options.verbatimText === true

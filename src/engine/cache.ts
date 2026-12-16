@@ -16,7 +16,7 @@ import {
   type EngineTraceSummaryResult,
 } from './pipeline.ts';
 import type { EngineSetMemberInput } from './request.ts';
-import type { ResolvedInput } from './resolved-input.ts';
+import { evaluationInputOf, type ResolvedInput } from './resolved-input.ts';
 import { describeResolvedInputError } from './resolved-input-errors.ts';
 import { createTraceRequesterFor } from './trace-requester.ts';
 import { checkKeystrokeRecord } from './keystroke-record-check.ts';
@@ -247,6 +247,15 @@ export function createEngineCache(options: EngineCacheOptions = {}): EngineCache
         const record = input.extractionAssets.keystrokeRecord;
         if (record === undefined || !recordTargetMatches(record, target)) return undefined;
         return remember(`record-check:${record.id}`, () => checkKeystrokeRecord(input, traceResult.trace, record));
+      },
+      prepareText: (source) => {
+        const prepared = evaluationInputOf(source, {
+          language: input.extractionAssets.textLanguage,
+          keepSymbols: input.keepSymbols,
+          keepAlphanumerics: input.keepAlphanumerics,
+          layout: input.layout,
+        });
+        return prepared.ok ? prepared : { ok: false, message: describeResolvedInputError(prepared.error) };
       },
       remember,
     };

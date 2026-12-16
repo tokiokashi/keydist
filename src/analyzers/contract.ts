@@ -14,6 +14,7 @@ import type { KeystrokeRecord } from '#interpretation/record/keystroke-record.ts
 import type { NgramTableAsset } from '#interpretation/ngram-table-asset.ts';
 import type { TableAnalysisSetup } from '#interpretation/ngram-table-analysis.ts';
 import type { RecordCheck } from '#interpretation/record/keystroke-gaps.ts';
+import type { SourceText, TextSetEntry } from '#interpretation/text-set.ts';
 import type { OptionsDefinition, OptionsDisciplineCheck, OptionsDisciplineFixture, OptionsRegistry, OptionsValueMap } from './options.ts';
 
 // `OptionsRegistry`はこのファイルの型なので再exportして、横断テスト
@@ -95,6 +96,11 @@ export interface ExtractionAssets {
    * 評価に渡すテキストとは独立に決まる値で、Traceと構造解析の結果を変えない。
    */
   readonly ngramTable: NgramTableAsset | undefined;
+  /**
+   * 評価に渡すテキストとは別に測るテキストの組（テキスト別の比較）。組を使うペインだけが器から受け取る。無ければ`undefined`。
+   * どれも読みに直した後・前処理の前の値で、抽出が`AnalyzerSetMember.prepareText`でメンバーの条件の前処理を通してから打つ。
+   */
+  readonly textSet: readonly TextSetEntry[] | undefined;
 }
 
 export const DEFAULT_EXTRACTION_ASSETS: ExtractionAssets = {
@@ -103,7 +109,16 @@ export const DEFAULT_EXTRACTION_ASSETS: ExtractionAssets = {
   segmentation: undefined,
   keystrokeRecord: undefined,
   ngramTable: undefined,
+  textSet: undefined,
 };
+
+/** `AnalyzerSetMember.prepareText`の結果。成功した時の`input`は、そのまま`TraceRequester.requestTrace`に渡せる。 */
+export type PreparedText =
+  | {
+      readonly ok: true;
+      readonly input: { readonly text: string; readonly comboBarriers: readonly number[]; readonly notationWords: readonly NotationWord[] };
+    }
+  | { readonly ok: false; readonly message: string };
 
 /** 単一Setup対象の抽出に渡す値。 */
 export interface SingleAnalyzerExtractContext<Options> {
@@ -162,6 +177,12 @@ export interface AnalyzerSetMember {
    * 打鍵の列を作り直す計算なので、engineが持つ。テストの材料は省略できる。
    */
   readonly recordCheck?: () => RecordCheck | undefined;
+  /**
+   * 器が別に用意したテキスト（`ExtractionAssets.textSet`の1本。読みに直した後・前処理の前）を、このメンバーの条件で評価に渡す形にする。
+   * 前処理は、評価に渡すテキストと同じ関数（`engine/resolved-input.ts`の`evaluationInputOf`）で行うので、同じテキストを選んで測った値と一致する。
+   * 前処理の後のテキストが計算を始められる長さを超える時は、失敗の文を返す。engineが組み立てる時は必ず持ち、テストの材料は省略できる。
+   */
+  readonly prepareText?: (source: SourceText) => PreparedText;
   /**
    * このメンバーに対する部分結果を、`key`で覚えて使い回す。覚えていれば`compute`を呼ばずにその値を返し、
    * 無ければ`compute`の値を覚えて返す。`key`はメンバーの中身（テキスト・配列・物理配列・Trace方針・解釈）と
