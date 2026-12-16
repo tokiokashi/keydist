@@ -12,7 +12,9 @@ export type TextLanguage = 'en' | 'ja';
 
 /** 利用者が選んだ時に本文を読み込む組み込みテキスト（`corpus/` の `*.txt`）。一覧は `scripts/generate-eval-texts.ts` が作る。 */
 export interface CorpusEntry {
+  /** 言語をまたいで一意。読み込んだ本文の置き場（`corpus-bodies.ts`）のキーに使う。 */
   readonly sampleId: string;
+  readonly language: TextLanguage;
   readonly name: string;
   readonly fileName: string;
   readonly license: TextLicenseId;
@@ -48,9 +50,13 @@ export const SAMPLE_TEXTS: Record<TextLanguage, Record<string, string>> = {
  * `corpus/` のテキストは約1万字で、既定にしない。
  */
 export const SAMPLE_TEXT_NAMES: Record<TextLanguage, Record<string, string>> = {
-  en: { default: '英文（既定）' },
-  ja: { legacy: '「吾輩は猫である」の冒頭（既定）', ...Object.fromEntries(CORPUS_ENTRIES.map((entry) => [entry.sampleId, entry.name])) },
+  en: { default: '英文（既定）', ...corpusNames('en') },
+  ja: { legacy: '「吾輩は猫である」の冒頭（既定）', ...corpusNames('ja') },
 };
+
+function corpusNames(language: TextLanguage): Record<string, string> {
+  return Object.fromEntries(CORPUS_ENTRIES.filter((entry) => entry.language === language).map((entry) => [entry.sampleId, entry.name]));
+}
 
 /** 最初の表示に含めるサンプルの出典。`corpus/` のテキストの出典は `corpus/catalog.json` にある。 */
 const EAGER_SOURCES: Readonly<Record<string, TextSource>> = {
@@ -98,7 +104,7 @@ const FALLBACK_SAMPLE_ID: Record<TextLanguage, string> = {
 export function sampleText(language: TextLanguage, sampleId: string): string {
   const eager = SAMPLE_TEXTS[language][sampleId];
   if (eager !== undefined) return eager;
-  if (language === 'ja' && CORPUS_BY_ID.has(sampleId)) return corpusBody(sampleId) ?? '';
+  if (CORPUS_BY_ID.get(sampleId)?.language === language) return corpusBody(sampleId) ?? '';
   return SAMPLE_TEXTS[language][FALLBACK_SAMPLE_ID[language]] ?? '';
 }
 
@@ -136,11 +142,11 @@ export function sampleTextEntries(): readonly SampleTextEntry[] {
   );
   const lazy = CORPUS_ENTRIES.map(
     (entry): SampleTextEntry => ({
-      language: 'ja',
+      language: entry.language,
       sampleId: entry.sampleId,
       name: entry.name,
       get text(): string {
-        return sampleText('ja', entry.sampleId);
+        return sampleText(entry.language, entry.sampleId);
       },
       lazy: true,
       source: { license: entry.license, items: entry.items },
