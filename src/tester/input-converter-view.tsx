@@ -1108,7 +1108,6 @@ export function InputConverterView({
                       if (!randomPracticeComplete) return;
                       advanceRandomPractice(randomPracticeMode);
                     }}
-                    placeholder={lookupQuery.length === 0 ? '打った文字が出ます' : undefined}
                   />
                 </div>
                 <p className="input-capture-hint" id="input-capture-help">
