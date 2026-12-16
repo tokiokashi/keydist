@@ -15,6 +15,7 @@ import { PRESET_FILE_FORMAT, PRESET_FILE_MAX_WORKSPACES, parsePresetFile, parseW
 const HOLDINGS: WorkspaceReferenceHoldings = {
   setupLibrary: { setups: [], overrides: emptyCascadeOverrides() },
   userLayouts: [],
+  userShapes: [],
   fingerAssignments: [],
   userRomajiRules: [],
   textLibrary: emptyTextLibrary(),

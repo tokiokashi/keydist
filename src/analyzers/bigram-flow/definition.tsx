@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
 import type { Geometry, GeometrySplit, Key, Point } from '#input/shapes/geometry.ts';
-import { drawnSplitX } from '#input/shapes/drawn-key-spans.ts';
+import { drawnKeyX, drawnPointX } from '#input/shapes/drawn-key-spans.ts';
 import type { Layout } from '#input/layouts/types.ts';
 import { keyboardStandardForGeometryId } from '#input/shapes/key-labels.ts';
 import type { KeyDetails } from '#interpretation/key-detail.ts';
@@ -88,7 +88,7 @@ const FINGER_OPTIONS: readonly { id: FingerClass; label: string }[] = [
 ];
 
 function bounds(keys: readonly Key[], split: GeometrySplit | undefined) {
-  const xs = keys.map((key) => drawnSplitX(key.x, split));
+  const xs = keys.map((key) => drawnKeyX(key, split));
   const ys = keys.map((key) => key.y);
   return {
     minX: Math.min(...xs),
@@ -107,17 +107,24 @@ interface ChartOrigin {
   readonly minX: number;
   readonly minY: number;
   readonly split: GeometrySplit | undefined;
+  /** 打鍵のキーidから、そのキーの列を引く。分割する物理配列の左右を、キーの列で決めるため（`drawnKeyX`）。 */
+  readonly colOf: (keyIds: readonly string[]) => number | undefined;
 }
 
-function chartPoint(point: Point, origin: ChartOrigin) {
+/**
+ * 物理座標を図の座標へ直す。`col`を渡した点はキーの位置なので左右をキーの列で決め、
+ * 渡さない点（物理配列に無いキーを打った打鍵など、キーを引けない点）だけは座標で決める。
+ */
+function chartPoint(point: Point, origin: ChartOrigin, col?: number | undefined) {
+  const x = col === undefined ? drawnPointX(point.x, origin.split) : drawnKeyX({ x: point.x, col }, origin.split);
   return {
-    x: (drawnSplitX(point.x, origin.split) - origin.minX) * KEY_PITCH,
+    x: (x - origin.minX) * KEY_PITCH,
     y: (point.y - origin.minY) * KEY_PITCH,
   };
 }
 
 function edgePath(vector: BigramVector, origin: ChartOrigin): string {
-  return flowEdgePath(chartPoint(vector.from, origin), chartPoint(vector.to, origin));
+  return flowEdgePath(chartPoint(vector.from, origin, origin.colOf(vector.fromKeyIds)), chartPoint(vector.to, origin, origin.colOf(vector.toKeyIds)));
 }
 
 function weightScale(weight: number, maxWeight: number): number {
@@ -217,8 +224,15 @@ function KeyboardFlow({
       minX: keyBounds.minX - fit.originX / KEY_PITCH,
       minY: keyBounds.minY - fit.originY / KEY_PITCH,
       split: geometry.split,
+      colOf: (keyIds) => {
+        for (const keyId of keyIds) {
+          const key = geometry.keys.get(keyId);
+          if (key !== undefined) return key.col;
+        }
+        return undefined;
+      },
     }),
-    [keyBounds, fit, geometry.split],
+    [keyBounds, fit, geometry],
   );
   const [stageRef, stageWidth, labelMaxScale] = useKeyboardFigureSize();
   // 画面上のSVG幅 / ユーザー座標の幅（自作配列を縮めた分も含める）。縮んだ時に線と連打ラベルだけを読める大きさに保つのに使う。
@@ -257,7 +271,7 @@ function KeyboardFlow({
         >
           <g className="flow-key-layer">
             {keys.map((key) => {
-              const point = chartPoint(key, origin);
+              const point = chartPoint(key, origin, key.col);
               const keyClass =
                 key.finger[1] === 'P'
                   ? 'pinky'
@@ -319,8 +333,8 @@ function KeyboardFlow({
 
           <defs>
             {allFlowVectors.map((vector, index) => {
-              const from = chartPoint(vector.from, origin);
-              const to = chartPoint(vector.to, origin);
+              const from = chartPoint(vector.from, origin, origin.colOf(vector.fromKeyIds));
+              const to = chartPoint(vector.to, origin, origin.colOf(vector.toKeyIds));
               const color = FLOW_COLORS[edgeKind(vector, showRollDirection)];
               return (
                 <linearGradient
@@ -373,7 +387,7 @@ function KeyboardFlow({
           {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVGのgは焦点を受けない。規則がSVGの要素を焦点の対象外と判別できない */}
           <g className="flow-overlay-layer" aria-hidden="true">
             {keys.map((key) => {
-              const point = chartPoint(key, origin);
+              const point = chartPoint(key, origin, key.col);
               // 数字の意味は常に「ホバー元 → そのキー」の回数に揃える。
               // ホバー元自身は線が無い（repeatは線から除外済み）ので、repeat回数を出す。
               // 出発の合計はここに出さず、下部の「このキーから出る打鍵」で読ませる。

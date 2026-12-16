@@ -135,7 +135,7 @@ export function completeLeftColumnKeys(assignments: readonly FingerAssignment[])
 /**
  * 自作の指割り当ての手持ちのcodec（版1）。`SetupLibrary`と違い、`SettingsValueMap`等の
  * engine固有の型を一切参照しない（内容は`FingerAssignment`だけの配列）ので、`platform`から
- * 直接importしてよい（`user-geometries-storage.ts`と同じ構図。`setup-library-storage.ts`の
+ * 直接importしてよい（`user-shapes-storage.ts`と同じ構図。`setup-library-storage.ts`の
  * ようにキー定数だけを別出しする必要が無い）。
  */
 export const USER_FINGER_ASSIGNMENTS_CODEC: AssetCodec<readonly FingerAssignment[]> = defineAssetCodec({

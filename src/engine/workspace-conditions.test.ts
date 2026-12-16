@@ -41,6 +41,7 @@ function assetsWithWorkspaces(...ids: string[]): KeydistAssets {
   return {
     setupLibrary,
     fingerAssignments: [],
+    userShapes: [],
     comboSets: [],
     textLibrary: emptyTextLibrary(),
     standaloneTextSelection: initialTextSelection(),
