@@ -82,7 +82,7 @@ export function UserAssetsApp() {
       overrideGroups={overrideGroups}
       onResetOverride={(group, itemId) => dispatch(resetCascadeItemCommand(group.level, itemId, group.workspaceId))}
       onImport={(file, stamp, policies) => {
-        const plan = importUserAssetsCommand(file.bundle, stamp, { userTexts: file.userTexts, shapes: file.shapes, extras: file.extras, policies });
+        const plan = importUserAssetsCommand(file, stamp, policies);
         dispatch(plan.command);
         return plan.entries();
       }}

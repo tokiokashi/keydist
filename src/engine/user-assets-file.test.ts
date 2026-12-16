@@ -360,9 +360,9 @@ test('コマンド: 1回で3つの資産を足し、元に戻すと全部が戻�
     keystrokeRecords: [],
   };
   const history = emptyCommandHistory<KeydistAssets>();
-  const step = applyCommand(assets, history, importUserAssetsCommand(read(HOLDINGS), STAMP).command);
+  const step = applyCommand(assets, history, importUserAssetsCommand(readFile(emptyTextLibrary(), HOLDINGS), STAMP).command);
   assert.deepEqual([step.assets.userLayouts, step.assets.userRomajiRules, step.assets.fingerAssignments], [[LAYOUT], [RULE], [FINGER]]);
-  const again = applyCommand(step.assets, step.history, importUserAssetsCommand(read(HOLDINGS), STAMP).command);
+  const again = applyCommand(step.assets, step.history, importUserAssetsCommand(readFile(emptyTextLibrary(), HOLDINGS), STAMP).command);
   assert.equal(again.outcome.kind, 'no-op');
   assert.equal(again.assets, step.assets);
   const undone = undo(step.assets, step.history);
@@ -414,11 +414,11 @@ test('ファイルに無い規則を指す配列は、手元で規則を指す�
 });
 
 test('読み込みの内訳は、書き込みを決めた突き合わせから作られ、読み取りの間に手元が変わっても食い違わない', () => {
-  const bundle = read(HOLDINGS);
-  const plan = importUserAssetsCommand(bundle, STAMP);
+  const file = readFile(emptyTextLibrary(), HOLDINGS);
+  const plan = importUserAssetsCommand(file, STAMP);
   assert.equal(plan.entries(), undefined);
   // 読み取りの前に見た手元（空）では3件とも足す。実際に適用する時の手元は、別のタブが同じ資産を足した後
-  const stale = mergeUserAssets(EMPTY, bundle, STAMP);
+  const stale = mergeUserAssets(EMPTY, file.bundle, STAMP);
   assert.deepEqual(
     stale.entries.map((entry) => entry.outcome.kind),
     ['added', 'added', 'added'],
@@ -729,10 +729,10 @@ test('Setup: 件数が多すぎるファイルは断る。Setupだけのファ�
 });
 
 test('Setup: コマンドは1回でSetupを足し、元に戻すと戻る。二度目は履歴に積まない', () => {
-  const bundle = read(SETUP_HOLDINGS);
-  const step = applyCommand(emptyAssets(), emptyCommandHistory<KeydistAssets>(), importUserAssetsCommand(bundle, STAMP).command);
+  const file = readFile(emptyTextLibrary(), SETUP_HOLDINGS);
+  const step = applyCommand(emptyAssets(), emptyCommandHistory<KeydistAssets>(), importUserAssetsCommand(file, STAMP).command);
   assert.deepEqual(step.assets.setupLibrary, SETUP_HOLDINGS.setupLibrary);
-  const again = applyCommand(step.assets, step.history, importUserAssetsCommand(bundle, STAMP).command);
+  const again = applyCommand(step.assets, step.history, importUserAssetsCommand(file, STAMP).command);
   assert.equal(again.outcome.kind, 'no-op');
   const undone = undo(step.assets, step.history);
   assert.deepEqual(undone.assets.setupLibrary.setups, []);
@@ -1042,11 +1042,7 @@ test('上限を超えるファイルと件数は、書き出す前に断る', ()
 
 test('インポートのコマンドは、資産とテキストを1回の変更で足し、元に戻すと両方が戻る', () => {
   const parsed = readFile(TEXT_HOLDINGS, HOLDINGS);
-  const step = applyCommand(
-    emptyAssets(),
-    emptyCommandHistory<KeydistAssets>(),
-    importUserAssetsCommand(parsed.bundle, STAMP, { userTexts: parsed.userTexts }).command,
-  );
+  const step = applyCommand(emptyAssets(), emptyCommandHistory<KeydistAssets>(), importUserAssetsCommand(parsed, STAMP).command);
   assert.equal(step.assets.userLayouts.length, 1);
   assert.equal(step.assets.textLibrary.texts.length, 2);
   const undone = undo(step.assets, step.history);

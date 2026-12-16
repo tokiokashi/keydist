@@ -6,10 +6,9 @@ import { stableStringify } from './cache-key.ts';
 import { CONDITIONS_LABEL, mergeConditionLevels } from './user-assets-conditions.ts';
 import { remapPresetValues } from './preset-assets.ts';
 import type { SettingsValueMap } from './settings-items.ts';
-import { EMPTY_USER_ASSETS_EXTRAS, type UserAssetsExtras } from './user-assets-extras.ts';
+import type { UserAssetsExtras } from './user-assets-extras.ts';
 import {
   ASSET_KINDS_WITHOUT_RENAME,
-  EMPTY_USER_TEXTS_BUNDLE,
   importPolicyOf,
   mergeKind,
   mergeUserAssets,
@@ -308,24 +307,10 @@ export function userAssetsImportConflicts(
  * ファイルから読んだ資産と設定を手元へ足す。足すものが無ければ何もしない。
  * すべての種類を1回の変更で書くので、元に戻すと全部が戻る。
  */
-export function importUserAssetsCommand(
-  bundle: UserAssetsBundle,
-  stamp: string,
-  rest: {
-    readonly shapes?: readonly PhysicalShape[];
-    readonly userTexts?: UserTextsBundle;
-    readonly extras?: UserAssetsExtras;
-    readonly policies?: ImportPolicies;
-  } = {},
-): UserAssetsImportPlan {
+export function importUserAssetsCommand(file: UserAssetsFileContents, stamp: string, policies?: ImportPolicies): UserAssetsImportPlan {
   let entries: readonly UserAssetImportEntry[] | undefined;
   const command: Command<KeydistAssets> = (current) => {
-    const merge = mergeUserAssetsFile(
-      current,
-      { bundle, shapes: rest.shapes ?? [], userTexts: rest.userTexts ?? EMPTY_USER_TEXTS_BUNDLE, extras: rest.extras ?? EMPTY_USER_ASSETS_EXTRAS },
-      stamp,
-      rest.policies,
-    );
+    const merge = mergeUserAssetsFile(current, file, stamp, policies);
     entries = merge.entries;
     if (Object.keys(merge.changes).length === 0) return { kind: 'no-op' };
     return { kind: 'applied', label: '資産と設定を読み込む', changes: merge.changes };
