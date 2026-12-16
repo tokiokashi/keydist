@@ -96,3 +96,11 @@ TUT-Codeの出典は、T-Codeと同じ配布物の表のファイル（`tut.tbl`
 面と格子を持たないので、`scripts/generate-kana-fixtures.ts` の対象にしない。
 
 `scripts/gen-secca-table.ts` が、この写しから `src/input/layouts/tables/secca.json` を作る。突き合わせのunit testは `test/secca-source.test.ts`（写しから作り直した表と組み込みの表の一致）と `src/input/layouts/secca.test.ts` である。
+
+## Google日本語入力のローマ字テーブルの写し（`google-ime/`）
+
+`google-ime/` には、組み込みの配列の出典のうち、Google日本語入力のローマ字テーブルのファイルを、バイト列を変えずに置く。
+書き出したテーブルと出典のテーブルで同じ打ち方になる事を、`src/input/layouts/google-ime-romaji-table.test.ts` が確かめる。テストは、ファイルのsha256が配列のmanifestの `source.sha` と同じかも確かめる。
+
+- `tsuki-ex.txt`: 月配列E-Xの `google-moon_ex-001us.txt`（`tsuki-ex.json` の出典）
+- `tsukimisou-extract.txt`: 月見草エキス配列の `g20220908.txt`（`tsukimisou-extract.json` の出典）

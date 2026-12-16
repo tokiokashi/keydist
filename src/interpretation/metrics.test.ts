@@ -395,6 +395,28 @@ test('層別集計とヒートマップのキー押下数は保存則を満た�
   }
 });
 
+test('キーごとの移動距離の和は総移動距離に等しい', () => {
+  const text = SAMPLE_TEXT_JA.replace(/\s+/g, '');
+  for (const layout of LOADED_LAYOUTS_JA) {
+    const m = computeMetrics(generateTrace(text, layout, geometry, opts()), geometry);
+    const sum = [...m.keyDistance.values()].reduce((a, b) => a + b, 0);
+    near(sum, m.totalUnits, `${layout.id} のキーごとの移動距離の和`);
+  }
+});
+
+test('1本の指が複数キーを押す時、移動距離はキーの数で等分して各キーに帰属させる', () => {
+  // a と q はどちらも左小指。指は2キーの間を押し、距離は2キーへ半分ずつ入る
+  const layout = fromKana('test', 'test', { x: [['a', 'q']] });
+  const trace = generateTrace('x', layout, geometry, opts());
+  const press = trace.strokes[0].presses[0];
+  assert.equal(press.keys.length, 2);
+  assert.ok(press.distance > 0);
+  const m = computeMetrics(trace, geometry);
+  near(m.keyDistance.get('a') ?? NaN, press.distance / 2, 'a');
+  near(m.keyDistance.get('q') ?? NaN, press.distance / 2, 'q');
+  near(m.totalUnits, press.distance, '和');
+});
+
 test('層操作キーと出力キーを同時押しの中で分離する', () => {
   const cases = [
     { layoutId: 'naginata-v18', text: 'が', trigger: 'j', output: 'f' },

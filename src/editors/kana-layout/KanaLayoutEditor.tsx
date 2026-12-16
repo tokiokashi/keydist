@@ -8,6 +8,7 @@ import { isKanaFaceUserLayout, type UserLayout } from '#input/layouts/user-layou
 import type { FingerAssignment } from '#input/shapes/geometry.ts';
 import { useHistoryShortcuts } from '#ui/primitives/use-history-shortcuts.ts';
 import { FaceLayoutForm, type FaceLayoutKindFieldsContext } from '../face-layout/FaceLayoutForm.tsx';
+import { GoogleImeTableSection } from './GoogleImeTableSection.tsx';
 import { KANA_LAYOUT_LABEL } from './label.ts';
 import './kana-layout.css';
 
@@ -28,6 +29,8 @@ export interface KanaLayoutEditorProps {
   readonly onUpdate: (id: string, content: FaceLayoutContent) => void;
   /** 書き出したJSONをファイルとして保存する。ブラウザの保存は `editors` が持てないので、appが渡す。 */
   readonly onDownload: (filename: string, text: string) => void;
+  /** 書き出したGoogle日本語入力のローマ字テーブルを、テキストのファイルとして保存する。 */
+  readonly onDownloadTable: (filename: string, text: string) => void;
   /** ローマ字配列の画面へのリンク。ルーターを使えるのは `app` だけなので、`app` が渡す */
   readonly RomajiLayoutLink: ComponentType<{ readonly children: ReactNode }>;
 }
@@ -106,6 +109,7 @@ export function KanaLayoutEditor({
   onCreate,
   onUpdate,
   onDownload,
+  onDownloadTable,
   RomajiLayoutLink,
 }: KanaLayoutEditorProps) {
   useHistoryShortcuts({ canUndo, canRedo, undo: onUndo, redo: onRedo });
@@ -248,6 +252,7 @@ export function KanaLayoutEditor({
             onDownload={onDownload}
             renderAfterFaces={(context) => <CompositionFields {...context} />}
             renderAfterHome={(context) => <CoverageSection {...context} />}
+            renderAfterJson={(context) => <GoogleImeTableSection {...context} onDownload={onDownloadTable} />}
           />
         </>
       )}

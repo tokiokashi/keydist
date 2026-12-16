@@ -19,3 +19,17 @@
   padding-left: 1.2rem;
   font-size: 0.9rem;
 }
+
+.kana-layout-table-standard {
+  justify-self: start;
+}
+
+.kana-layout-table-field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.kana-layout-table-field > .face-layout-label-row {
+  justify-self: start;
+}
