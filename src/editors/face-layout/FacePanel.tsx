@@ -267,6 +267,7 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange, 
             onChange={() => {
               setOperation('swap');
               setSwapFrom(undefined);
+              setSwapAnnouncement('');
             }}
           />
           キーの入れ替え
