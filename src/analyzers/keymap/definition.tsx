@@ -88,6 +88,7 @@ function ComboDiagram({ layout, geometry, item }: { readonly layout: Layout; rea
     <PhysicalKeyboard
       ariaLabel={`コンボの配列図: ${item.label}`}
       geometryId={geometry.id}
+      split={geometry.split}
       keys={keys}
       keyViews={views}
       showSecondary={false}
@@ -243,6 +244,7 @@ function KeyPatternSection({
         <PhysicalKeyboard
           ariaLabel="出る文字を調べるキーの選択"
           geometryId={geometry.id}
+          split={geometry.split}
           keys={keys}
           keyViews={views}
           showSecondary={false}

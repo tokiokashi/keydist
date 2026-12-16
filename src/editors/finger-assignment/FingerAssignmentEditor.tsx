@@ -25,6 +25,7 @@ import {
   makeFingerAssignment,
   type Finger,
   type FingerAssignment,
+  type GeometrySplit,
   type Key,
   type NonThumb,
   type PhysicalShape,
@@ -78,7 +79,7 @@ function boardOf(
   shape: PhysicalShape,
   assignment: FingerAssignment,
   fallback: FingerAssignment,
-): { readonly keys: readonly Key[]; readonly views: ReadonlyMap<string, PhysicalKeyboardKeyView> } {
+): { readonly keys: readonly Key[]; readonly views: ReadonlyMap<string, PhysicalKeyboardKeyView>; readonly split: GeometrySplit | undefined } {
   // 図の座標を出すためだけの割り当て。決まっていないキーは既定の指で埋め、ホームが物理配列に無い指は既定のホームにする
   const known = new Set(shapeKeyIds(shape));
   const baseFinger = { ...fallback.baseFinger, ...assignment.baseFinger };
@@ -107,7 +108,7 @@ function boardOf(
       selected: false,
     });
   }
-  return { keys, views };
+  return { keys, views, split: geometry.split };
 }
 
 /** 測れなくなる・意図と違う可能性のある点の文。 */
@@ -414,6 +415,7 @@ export function FingerAssignmentEditor({
                 keys={board.keys}
                 keyViews={keyViews}
                 geometryId={shape.id}
+                split={board.split}
                 ariaLabel={`${assignment.name}の指の割り当て`}
                 unit={46}
                 operable
