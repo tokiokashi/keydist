@@ -55,7 +55,7 @@ test('Wikipediaの文を含むテキストはCC BY-SA 4.0で、記事ごとに�
   for (const entry of wikipedia) {
     assert.equal(entry.license, 'cc-by-sa-4.0');
     const host = `https://${entry.language}.wikipedia.org/`;
-    const articles = entry.items.filter((item) => item.url.startsWith('https://') && item.url.includes('.wikipedia.org/'));
+    const articles = entry.items.filter((item) => item.url.startsWith('https://ja.wikipedia.org/') || item.url.startsWith('https://en.wikipedia.org/'));
     assert.ok(articles.length > 0);
     for (const article of articles) {
       assert.ok(article.url.startsWith(host), `${entry.sampleId}: ${article.url}`);

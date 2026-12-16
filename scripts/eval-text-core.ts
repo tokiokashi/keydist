@@ -214,10 +214,11 @@ const MIN_PARAGRAPH_CHARS_EN = 80;
 const MARKUP_RESIDUE_EN = /[\\{}|<>=^~]/;
 
 /**
- * 語が欠けた跡の印。記事の書式の部品を展開した時に語が欠けると、句読点や閉じ括弧の前に空白が残るか、空白の括弧が残る。
+ * 語が欠けた跡の印。記事の書式の部品を展開した時に語が欠けると、句読点や閉じ括弧の前に空白が残るか、空白の括弧が残るか、
+ * 冠詞の直後に動詞や前置詞が続く（`A is called a cyclist`）。
  * この跡を含む段落は外す。
  */
-const GAP_RESIDUE_EN = /\s[,.;:)]|\(\s|\(\)|\(\s*[,;]/;
+const GAP_RESIDUE_EN = /\s[,.;:)]|\(\s|\(\)|\(\s*[,;]|\b(?:[Aa]n?|[Tt]he) (?:is|are|was|were|has|have|had|of|and|or|in)\b/;
 
 /**
  * Wikipedia英語版の記事の本文から、地の文の段落を選ぶ。
