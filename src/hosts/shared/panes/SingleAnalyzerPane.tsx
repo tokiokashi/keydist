@@ -256,7 +256,7 @@ export function SingleAnalyzerPane<Options, Extracted>({
       picker: (
         <TargetSelection
           mode="single"
-          label="比べる配列"
+          label="比較先の配列"
           groups={compareChoiceGroups}
           selected={compareTarget === undefined || !known ? [] : [compareTarget]}
           summary={

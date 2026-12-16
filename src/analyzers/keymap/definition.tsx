@@ -262,7 +262,7 @@ function KeyPatternSection({
 
 const FACE_PRESENCE_NOTE: Readonly<Record<FaceDiff['presence'], string | undefined>> = {
   both: undefined,
-  'own-only': '比べる配列に無い面',
+  'own-only': '比較先に無い面',
   'other-only': 'この配列に無い面',
 };
 
@@ -292,7 +292,7 @@ function FaceDiffFigure({
                 ? {
                     highlighted: true,
                     secondaryLegend: cell?.other ?? '',
-                    description: `この配列は「${cell?.own ?? 'なし'}」、比べる配列は「${cell?.other ?? 'なし'}」`,
+                    description: `この配列は「${cell?.own ?? 'なし'}」、比較先の配列は「${cell?.other ?? 'なし'}」`,
                   }
                 : {}),
             },
@@ -323,7 +323,7 @@ function FaceDiffFigure({
 }
 
 /**
- * 比べる配列を選ぶと、面ごとに、出力が違うキーを強調する。違うキーの数は1つの値にまとめない。
+ * 比較先の配列を選ぶと、面ごとに、出力が違うキーを強調する。違うキーの数は1つの値にまとめない。
  * 比べるのは面の出力だけで、コンボと順次打鍵の定義は含めない。
  */
 function LayoutDiffSection({
@@ -353,10 +353,10 @@ function LayoutDiffSection({
         <h3 id="keymap-diff-heading">配列の違い</h3>
         {comparison.picker}
         <button type="button" onClick={comparison.clear} disabled={comparison.clear === undefined}>
-          比べるのをやめる
+          比較を解除
         </button>
       </div>
-      {state.status === 'missing' ? <p className="keymap-empty">比べる配列が見つかりません。選び直してください。</p> : null}
+      {state.status === 'missing' ? <p className="keymap-empty">比較先の配列が見つかりません。</p> : null}
       {state.status === 'failed' ? <p className="keymap-empty">{state.message}</p> : null}
       {ready === undefined ? null : (
         <>

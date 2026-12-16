@@ -16,7 +16,7 @@ export const keymapOptions = defineOptions({
     default: '',
     affects: 'view',
     url: { name: 'cmp', encode: (value) => value, decode: (raw) => raw },
-    label: '比べる配列',
+    label: '比較先の配列',
   }),
 });
 
