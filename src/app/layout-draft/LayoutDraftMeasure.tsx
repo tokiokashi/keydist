@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ComparisonBody, type ComparisonRowContext } from '#analyzers/comparison/definition.tsx';
 import { comparisonDefinition, type ComparisonExtracted, type ComparisonRow } from '#analyzers/comparison/extract.ts';
 import { DEFAULT_COMPARISON_OPTIONS, type ComparisonOptions } from '#analyzers/comparison/options.ts';
+import { COMPARISON_PANE_META } from '#analyzers/comparison/pane-meta.ts';
 import { TextLanguageProvider } from '#analyzers/text-language-context.tsx';
 import type { ExtractionRequestState } from '#engine/engine-requests.ts';
 import type { EngineSetMemberInput } from '#engine/request.ts';
@@ -131,7 +132,7 @@ export function LayoutDraftMeasure({ env, request }: LayoutDraftMeasureProps) {
         <span>テキスト: {text.name}</span>
         {shapeName === undefined ? null : <span>物理配列: {shapeName}</span>}
         {conditions === undefined ? null : <span>条件: {conditions}</span>}
-        <Link to="/analyzer/comparison">比較表</Link>
+        <Link to="/analyzer/comparison">{COMPARISON_PANE_META.name}</Link>
       </p>
       {evaluation.state.kind === 'failed' ? (
         <p className="face-layout-warning" role="status" data-layout-draft-measure-reading="failed">
