@@ -1,0 +1,117 @@
+/* 物理配列の画面。読み物の幅は指の割り当ての画面と同じに抑えて中央に置く */
+.physical-shape {
+  max-width: 50rem;
+  margin-inline: auto;
+}
+
+.physical-shape-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.physical-shape h1 {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+}
+
+.physical-shape h2 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.physical-shape-note {
+  margin: 0 0 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.physical-shape-toolbar,
+.physical-shape-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.physical-shape button {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.physical-shape button:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+.physical-shape button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.physical-shape label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.physical-shape-name {
+  max-width: 20rem;
+  margin-top: 0.5rem;
+}
+
+.physical-shape select,
+.physical-shape input[type='text'] {
+  min-width: 0;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.physical-shape .info-button {
+  padding: 0;
+  border-color: transparent;
+}
+
+.physical-shape .info-button:hover,
+.physical-shape .info-button:focus-visible {
+  border-color: var(--border);
+}
+
+/* 値の表。画面が広い時は2列に並べ、狭い時は1列に落とす */
+.physical-shape-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.physical-shape-fields .option-group {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+/* 1つの親指のキーの列と高さを、間を空けずに続けて並べる */
+.physical-shape-thumb {
+  display: contents;
+}
+
+/* 段と列のずれは、1行に1つだと縦に伸びるので、幅に合わせて折り返す */
+.physical-shape-stagger .option-group-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  align-items: start;
+  gap: 0.25rem 0.75rem;
+}

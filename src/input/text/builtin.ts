@@ -17,7 +17,7 @@ export interface BuiltinText {
   /** 組み込みは言語が固定で、利用者が手動で上書きできる入れ物を持たない。 */
   readonly language: TextLanguage;
   /** 選んだ時に本文を読み込む時の、読み込み先。最初の表示に含める本文は無い。 */
-  readonly lazyBody?: { readonly sampleId: string; readonly fileName: string };
+  readonly lazyBody?: { readonly sampleId: string; readonly fileName: string; readonly language: TextLanguage };
   readonly source: TextSource;
 }
 
@@ -36,7 +36,7 @@ export const BUILTIN_TEXTS: readonly BuiltinText[] = sampleTextEntries().map((en
       return entry.text;
     },
     language: entry.language,
-    ...(corpus === undefined ? {} : { lazyBody: { sampleId: corpus.sampleId, fileName: corpus.fileName } }),
+    ...(corpus === undefined ? {} : { lazyBody: { sampleId: corpus.sampleId, fileName: corpus.fileName, language: corpus.language } }),
     source: entry.source,
   };
 });

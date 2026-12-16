@@ -52,6 +52,7 @@ function newSession(): Session {
     assets: {
       setupLibrary,
       fingerAssignments: [],
+      userShapes: [],
       comboSets: [],
       textLibrary: emptyTextLibrary(),
       standaloneTextSelection: initialTextSelection(),

@@ -5,6 +5,7 @@ import { TEXT_LIBRARY_CODEC } from '#input/text/library-codec.ts';
 import { initialTextSelection } from '#input/text/selection.ts';
 import { STANDALONE_TEXT_SELECTION_CODEC } from '#input/text/selection-codec.ts';
 import { completeLeftColumnKeys, USER_FINGER_ASSIGNMENTS_CODEC } from '#input/shapes/user-finger-assignments.ts';
+import { USER_SHAPES_CODEC } from '#input/shapes/user-geometries.ts';
 import { USER_LAYOUTS_CODEC } from '#input/layouts/user-layouts.ts';
 import { USER_ROMAJI_RULES_CODEC } from '#input/romaji/user-rules-codec.ts';
 import { COMBO_SETS_CODEC } from '#input/combo-set/combo-set.ts';
@@ -15,6 +16,7 @@ import type { KeydistAssets } from '#engine/commands.ts';
 import { SETUP_LIBRARY_CODEC } from '#engine/setup-codec.ts';
 import { SETUP_LIBRARY_STORAGE_KEY } from '#platform/assets/setup-library-storage.ts';
 import { USER_FINGER_ASSIGNMENTS_STORAGE_KEY } from '#platform/assets/user-finger-assignments-storage.ts';
+import { USER_SHAPES_STORAGE_KEY } from '#platform/assets/user-shapes-storage.ts';
 import { TEXT_LIBRARY_STORAGE_KEY } from '#platform/assets/text-library-storage.ts';
 import { STANDALONE_TEXT_SELECTION_STORAGE_KEY } from '#platform/assets/standalone-text-selection-storage.ts';
 import { STANDALONE_ANALYZER_OPTIONS_STORAGE_KEY } from '#platform/assets/standalone-analyzer-options-storage.ts';
@@ -91,6 +93,11 @@ export const ASSET_STORAGE_SPECS: { readonly [K in keyof KeydistAssets]: AssetSt
     codec: USER_FINGER_ASSIGNMENTS_CODEC,
     initial: () => [],
     repair: completeLeftColumnKeys,
+  },
+  userShapes: {
+    storageKey: USER_SHAPES_STORAGE_KEY,
+    codec: USER_SHAPES_CODEC,
+    initial: () => [],
   },
   textLibrary: {
     storageKey: TEXT_LIBRARY_STORAGE_KEY,

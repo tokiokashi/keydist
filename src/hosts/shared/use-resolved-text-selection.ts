@@ -44,17 +44,18 @@ export function useResolvedTextSelection(
   const lazyBody = resolved?.isBuiltin === true ? builtinTextById(resolved.ref.id)?.lazyBody : undefined;
   const sampleId = lazyBody?.sampleId;
   const fileName = lazyBody?.fileName;
+  const language = lazyBody?.language;
 
   useEffect(() => {
-    if (sampleId === undefined || fileName === undefined || loader === undefined) return;
+    if (sampleId === undefined || fileName === undefined || language === undefined || loader === undefined) return;
     if (corpusBodyStatus(sampleId) === 'loaded') return;
-    void requestCorpusBody(sampleId, fileName, loader);
-  }, [sampleId, fileName, loader]);
+    void requestCorpusBody(sampleId, fileName, language, loader);
+  }, [sampleId, fileName, language, loader]);
 
   const retry = () => {
-    if (sampleId === undefined || fileName === undefined || loader === undefined) return;
+    if (sampleId === undefined || fileName === undefined || language === undefined || loader === undefined) return;
     if (corpusBodyStatus(sampleId) !== 'failed') return;
-    void requestCorpusBody(sampleId, fileName, loader);
+    void requestCorpusBody(sampleId, fileName, language, loader);
   };
   if (sampleId === undefined) return { resolved, body: 'ready', retry };
   const status = corpusBodyStatus(sampleId);

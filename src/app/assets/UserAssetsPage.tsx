@@ -30,6 +30,7 @@ import {
   userComboSetRows,
   userFingerAssignmentRows,
   userLayoutRows,
+  userShapeRows,
   userRomajiRuleRows,
   userSetupRows,
   type UserAssetRow,
@@ -45,6 +46,7 @@ export interface UserAssetsPageProps {
     KeydistAssets,
     | 'userLayouts'
     | 'userRomajiRules'
+    | 'userShapes'
     | 'fingerAssignments'
     | 'comboSets'
     | 'setupLibrary'
@@ -64,6 +66,7 @@ export interface UserAssetsPageProps {
   readonly onRedo: () => void;
   readonly onDeleteLayout: (id: string) => void;
   readonly onDeleteRomajiRule: (id: string) => void;
+  readonly onDeleteShape: (id: string) => void;
   readonly onDeleteFingerAssignment: (id: string) => void;
   readonly onDeleteComboSet: (id: string) => void;
   readonly onDeleteSetup: (id: string) => void;
@@ -103,7 +106,7 @@ function newStamp(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-type UserAssetKind = 'layout' | 'romaji-rule' | 'finger-assignment' | 'combo-set' | 'setup';
+type UserAssetKind = 'layout' | 'romaji-rule' | 'physical-shape' | 'finger-assignment' | 'combo-set' | 'setup';
 
 interface AssetSectionProps {
   readonly title: string;
@@ -322,6 +325,7 @@ export function UserAssetsPage({
   onRedo,
   onDeleteLayout,
   onDeleteRomajiRule,
+  onDeleteShape,
   onDeleteFingerAssignment,
   onDeleteComboSet,
   onDeleteSetup,
@@ -344,6 +348,7 @@ export function UserAssetsPage({
   const hasAssets =
     assets.userLayouts.length +
       assets.userRomajiRules.length +
+      assets.userShapes.length +
       assets.fingerAssignments.length +
       assets.comboSets.length +
       assets.setupLibrary.setups.length +
@@ -423,7 +428,7 @@ export function UserAssetsPage({
       setImportResult({ summary: parsed.message, lines: [], details: parsed.details });
       return;
     }
-    const contents: UserAssetsFileContents = { bundle: parsed.bundle, userTexts: parsed.userTexts, extras: parsed.extras };
+    const contents: UserAssetsFileContents = { bundle: parsed.bundle, shapes: parsed.shapes, userTexts: parsed.userTexts, extras: parsed.extras };
     const stamp = newStamp();
     const dropped = parsed.dropped.map((diagnostic) => `${diagnostic.path}: ${diagnostic.message}`);
     // 手元と重なる資産があれば、読み込み方を選んでもらう。重なりが無ければそのまま読み込む
@@ -462,6 +467,7 @@ export function UserAssetsPage({
   };
   const layouts = userLayoutRows(assets.userLayouts, assets.userRomajiRules);
   const rules = userRomajiRuleRows(assets.userLayouts, assets.userRomajiRules);
+  const shapes = userShapeRows(assets.userShapes);
   const fingerAssignments = userFingerAssignmentRows(assets.fingerAssignments);
   const comboSets = userComboSetRows(assets.comboSets, assets.userRomajiRules);
   const setups = userSetupRows(setupItems);
@@ -550,6 +556,16 @@ export function UserAssetsPage({
             }}
           />
           <AssetSection
+            title="物理配列"
+            kind="physical-shape"
+            emptyText="自作の物理配列はありません。"
+            rows={shapes}
+            onDelete={(row, button) => {
+              opener.current = button;
+              setPending({ kind: 'physical-shape', row });
+            }}
+          />
+          <AssetSection
             title="指の割り当て"
             kind="finger-assignment"
             emptyText="自作の指の割り当てはありません。"
@@ -626,6 +642,7 @@ export function UserAssetsPage({
             }
             if (pending.kind === 'layout') onDeleteLayout(pending.row.id);
             else if (pending.kind === 'romaji-rule') onDeleteRomajiRule(pending.row.id);
+            else if (pending.kind === 'physical-shape') onDeleteShape(pending.row.id);
             else if (pending.kind === 'finger-assignment') onDeleteFingerAssignment(pending.row.id);
             else if (pending.kind === 'combo-set') onDeleteComboSet(pending.row.id);
             else onDeleteSetup(pending.row.id);
