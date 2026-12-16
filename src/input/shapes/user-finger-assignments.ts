@@ -13,7 +13,7 @@ import {
 import { ALL_FINGERS, FINGERS, LEFT_COLUMN_KEYS, type Finger, type FingerAssignment, type NonThumb } from './geometry.ts';
 
 /**
- * 自作の指割り当て。
+ * 自作の指の割り当て。
  *
  * `FingerAssignment` はカスケードの項目（`fingerAssignmentId`。`engine/finger-assignment.ts`）
  * が指す実体で、組み込み（`default` / `jis-default`）と自作の両方がここに集まる。
@@ -76,7 +76,7 @@ const userFingerAssignmentSchema = v.pipe(
 ) satisfies v.BaseSchema<unknown, FingerAssignment, v.BaseIssue<unknown>>;
 
 /**
- * `raw`から自作の指割り当ての配列を読み取る。壊れた要素・id重複は捨てて診断を積む
+ * `raw`から自作の指の割り当ての配列を読み取る。壊れた要素・id重複は捨てて診断を積む
  * （`input/setup/codec.ts`の`decodeSetups`と同じ「壊れた要素だけ捨てて残りを読む」方針）。
  */
 export function decodeUserFingerAssignments(raw: unknown, path: string, diagnostics: CodecDiagnostic[]): FingerAssignment[] {
@@ -133,7 +133,7 @@ export function completeLeftColumnKeys(assignments: readonly FingerAssignment[])
 }
 
 /**
- * 自作の指割り当ての手持ちのcodec（版1）。`SetupLibrary`と違い、`SettingsValueMap`等の
+ * 自作の指の割り当ての手持ちのcodec（版1）。`SetupLibrary`と違い、`SettingsValueMap`等の
  * engine固有の型を一切参照しない（内容は`FingerAssignment`だけの配列）ので、`platform`から
  * 直接importしてよい（`user-shapes-storage.ts`と同じ構図。`setup-library-storage.ts`の
  * ようにキー定数だけを別出しする必要が無い）。
@@ -149,7 +149,7 @@ export const USER_FINGER_ASSIGNMENTS_CODEC: AssetCodec<readonly FingerAssignment
 });
 
 /**
- * 自作の指割り当ての手持ちを操作する純関数。
+ * 自作の指の割り当ての手持ちを操作する純関数。
  * `input/setup/collection.ts`（Setupの作成・複製・削除・改名）と同じ規約に揃える:
  * **変化が無ければ同一の配列参照を返す**。コマンド層（`engine/commands.ts`）はこの参照の
  * 一致でno-opを判定するため、`filter`/`map`が対象が無くても新しい配列を作ってしまう問題を
@@ -195,7 +195,7 @@ export function duplicateUserFingerAssignment(
  * Setupの削除（`input/setup/collection.ts`の`deleteSetup`）がカスケードの`setup`レベルを
  * 一緒に消すのとは事情が違う: Setupのidはカスケードの**レベルそのもの**
  * （`overrides.setup[id]`）を指すため、Setup本体を消すと対応するレベルが永久に参照不能な
- * ゴミとして残る。一方、指割り当てのidはカスケードの**項目の値**（`global`/`shape`/…
+ * ゴミとして残る。一方、指の割り当てのidはカスケードの**項目の値**（`global`/`shape`/…
  * どのレベルの`fingerAssignmentId`にも入りうる文字列）でしかなく、削除後にそれを指す上書きが
  * あっても`resolveFingerAssignment`が解決のたびに検査し、見つからなければ診断付きで
  * 既定へfallbackする（`engine/finger-assignment.ts`）。つまり「参照が壊れている」という

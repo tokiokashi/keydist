@@ -3,7 +3,7 @@ import { waitForHydration } from './hydration-helper.ts';
 
 /**
  * コンボの組の画面のE2E。コンボの展開と計算への反映はunit testが持つので、
- * ここでは画面の配線を見る: 組を作ってコンボを足すと保存先に入り、Setupで選ぶと参照が保存される。
+ * ここでは画面の配線を見る: 組を作ってコンボを追加と保存先に入り、Setupで選ぶと参照が保存される。
  */
 
 interface StoredComboSets {

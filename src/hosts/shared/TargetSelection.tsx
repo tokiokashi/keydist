@@ -172,7 +172,7 @@ export function TargetSelection({
   const visibleGroups = filterTargetChoiceGroups(groups, query, kindFilter);
   // 一覧に出ている候補のうち、まだ選んでいないもの（一覧の順。同じ対象が複数の区分に出ても1回だけ）。
   const unselectedVisible = useMemo(() => unselectedVisibleTargets(visibleGroups, selectedKeys), [visibleGroups, selectedKeys]);
-  // 一覧に出ていて、選んでいる対象（キーの集合）。「表示中を全部外す」はこれだけを外す。
+  // 一覧に出ていて、選んでいる対象（キーの集合）。「表示中をすべて解除」はこれだけを外す。
   const selectedVisible = useMemo(() => selectedVisibleTargetKeys(visibleGroups, selectedKeys), [visibleGroups, selectedKeys]);
 
   // 全部の名前が入るかを実寸で測る。測る用の要素（見えない・全文）と、ボタンが使える幅を比べる。
@@ -452,10 +452,10 @@ export function TargetSelection({
                   <b>{selected.length}</b>件を選択中
                 </span>
                 <button type="button" onClick={selectAllVisible} disabled={unselectedVisible.length === 0}>
-                  表示中を全部選ぶ
+                  表示中をすべて選択
                 </button>
                 <button type="button" onClick={clearVisible} disabled={selectedVisible.size === 0}>
-                  表示中を全部外す
+                  表示中をすべて解除
                 </button>
               </>
             ) : (

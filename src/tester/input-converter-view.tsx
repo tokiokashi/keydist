@@ -812,7 +812,7 @@ export function InputConverterView({
         </header>
 
         <div className="input-workspace" style={{ '--input-sidebar-width': `${splitPercent}%` } as CSSProperties}>
-          <aside className="input-sidebar" aria-label="入力テスト設定とカンペ">
+          <aside className="input-sidebar" aria-label="入力テスト設定と早見表">
             <WorkspacePanel
               ariaLabel="Settings"
               className={settingsOpen ? 'input-settings-panel input-settings-panel-open' : 'input-settings-panel'}
@@ -955,14 +955,14 @@ export function InputConverterView({
 
                     return (
                       <WorkspacePanel
-                        ariaLabel={`「${title}」個別カンペ`}
+                        ariaLabel={`「${title}」個別の早見表`}
                         className="input-layer-card"
                         dockAriaLabel={`「${title}」を元に戻す`}
-                        dockedHeaderAriaLabel={`「${title}」カンペをクリックまたはドラッグして小窓表示`}
-                        floatingHeaderAriaLabel={`「${title}」カンペを移動`}
+                        dockedHeaderAriaLabel={`「${title}」早見表をクリックまたはドラッグして小窓表示`}
+                        floatingHeaderAriaLabel={`「${title}」早見表を移動`}
                         id={layerGuideCardPanelId(definition.id)}
                         key={definition.id}
-                        resizeAriaLabel={`「${title}」カンペのサイズを変更`}
+                        resizeAriaLabel={`「${title}」早見表のサイズを変更`}
                         renderHeader={() => (
                           <h3>
                             {title}
@@ -998,7 +998,7 @@ export function InputConverterView({
 
           {/* biome-ignore lint/a11y/useSemanticElements: 焦点を受けて矢印キーで動かす分割バーなので、操作できないhrには替えられない */}
           <div
-            aria-label="カンペと入力領域の幅を調整"
+            aria-label="早見表と入力領域の幅を調整"
             aria-orientation="vertical"
             aria-valuemax={MAX_SPLIT_PERCENT}
             aria-valuemin={MIN_SPLIT_PERCENT}
@@ -1065,7 +1065,7 @@ export function InputConverterView({
                     {randomPracticeMode !== null ? (
                       <span className="input-random-practice-status" data-complete={randomPracticeComplete || undefined} role="status">
                         {randomPracticeComplete
-                          ? `${randomPracticeMode === 'word' ? '単語' : '文章'}モード · 完成！ Enterで次へ`
+                          ? `${randomPracticeMode === 'word' ? '単語' : '文章'}モード · 打ち終わりました。Enterで次へ進みます`
                           : `${randomPracticeMode === 'word' ? '単語' : '文章'}モード · 打ち切ったらEnterで次へ`}
                       </span>
                     ) : null}
@@ -1159,7 +1159,7 @@ export function InputConverterView({
                           setShowLayerGuide(event.target.checked);
                         }}
                       />
-                      レイヤーカンペ
+                      レイヤーの早見表
                     </label>
                     <label>
                       <input type="checkbox" checked={showLayerKeys} onChange={(event) => setShowLayerKeys(event.target.checked)} />
@@ -1204,7 +1204,7 @@ export function InputConverterView({
                         ) : (
                           selectedBindingCodes.map((code) => (
                             <button
-                              aria-label={`${keyLabel(bindingTargetKey)}の割り当てから実キー${codeLabel(code)}を外す`}
+                              aria-label={`${keyLabel(bindingTargetKey)}の割り当てから実キー${codeLabel(code)}を解除`}
                               className="input-binding-chip"
                               key={code}
                               onClick={() => updateBindingOverrides(unassignBrowserKeyCode(bindingOverrides, code))}
@@ -1232,7 +1232,7 @@ export function InputConverterView({
                         }}
                         type="button"
                       >
-                        すべて既定に戻す
+                        すべて初期化
                       </button>
                       <button
                         className="input-binding-close"

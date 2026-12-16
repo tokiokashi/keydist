@@ -22,7 +22,7 @@ export interface ReadingChipProps {
   /** 表記の読みを直す（`reading`がundefinedなら辞書の読みに戻す）。書き込みは呼び出し側がコマンドで行う */
   readonly onCorrect: (ref: TextRef, surface: string, reading: string | undefined) => void;
   /**
-   * 語ごとの読みの直しを差し替える。`remove`の指定の直しをすべて消し、`add`があれば足す。
+   * 語ごとの読みの修正を差し替える。`remove`の指定の直しをすべて消し、`add`があれば足す。
    * 語の読みを直す・直しを消す・見つからない直しを付け直す・消すの、どれもこれで行う。
    */
   readonly onCorrectWord: (ref: TextRef, remove: readonly WordAnchor[], add: WordReadingCorrection | undefined) => void;
@@ -172,8 +172,8 @@ function ReadingEditor({ evaluation, source, targets, setups, catalog, overrides
         漢字を含む語の読みです。直すと、このテキストの同じ表記の語すべてに当たります。同じ表記が複数ある語は、場所ごとにも直せます。
       </p>
       {evaluation.wordCorrections.unfound.length > 0 ? (
-        <section className="reading-unfound" role="status" data-reading-unfound="true" aria-label="見つからない読みの直し">
-          <p className="reading-editor-note">本文の編集で語が変わり、見つからない読みの直しがあります。数値には使っていません。</p>
+        <section className="reading-unfound" role="status" data-reading-unfound="true" aria-label="見つからない読みの修正">
+          <p className="reading-editor-note">本文の編集で語が変わり、見つからない読みの修正があります。数値には使っていません。</p>
           <ul className="reading-editor-list">
             {evaluation.wordCorrections.unfound.map((entry) => (
               <UnfoundCorrectionRow
@@ -428,7 +428,7 @@ function ReadingPlaces({ id, surface, surfaceCorrection, candidates, places, onC
                   })
                 }
                 onClear={() => onCorrectWord(place.stored === undefined ? [] : [place.stored], undefined)}
-                clearLabel="この語の直しを消す"
+                clearLabel="この語の修正を削除"
               />
             </li>
           );
@@ -486,7 +486,7 @@ function UnfoundCorrectionRow({ entry, places, onCorrectWord }: UnfoundCorrectio
           <span className="reading-editor-note">同じ表記の語がありません。</span>
         )}
         <button type="button" onClick={() => onCorrectWord([entry], undefined)}>
-          消す
+          削除
         </button>
       </div>
     </li>

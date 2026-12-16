@@ -16,7 +16,7 @@ import type { AnalyzerSettingsProps, SingleAnalyzerPaneParts, SingleBodyProps } 
 import './keymap-view.css';
 
 /**
- * キーマップ。キーを選んで出る文字を調べる図・配列が持つ修飾・コンボの一覧と配列図を、配列の定義から並べる。
+ * キーマップ。出力される文字を検索する図・配列が持つ修飾・コンボの一覧と配列図を、配列の定義から並べる。
  * テキストを打った結果は使わない。優劣を示す強調・順位は出さない。
  */
 
@@ -154,7 +154,7 @@ function ComboSection({ layout, geometry }: { readonly layout: Layout; readonly 
 }
 
 /**
- * キーを選んで出る文字を調べる図。キーを1つずつ選ぶと、続けて押せるキーが枠で、あと1キーで決まるキーには出る文字が出る。
+ * 出力される文字を検索する図。キーを1つずつ選ぶと、続けて押せるキーが枠で、あと1キーで決まるキーには出る文字が出る。
  * 3キー以上を同時に押すコンボも、選んでいくと出る文字までたどれる。シフトのキーを選べば、そのレイヤーで出る文字が出る。
  *
  * 何も選んでいない間は、トリガーになるキーを細い実線の枠で示す（レイヤーはその色、まとめられた側のレイヤーは目立たない1色、コンボは選択の色）。
@@ -211,11 +211,11 @@ function KeyPatternSection({
     <section className="keymap-section" aria-labelledby="keymap-pattern-heading">
       <LayerDetailHeading
         layout={layout}
-        figureName="キーを選んで出る文字を調べる図"
+        figureName="出力される文字を検索する図"
         headingClassName="keymap-heading"
         binding={bindOption(options, DEFAULT_KEYMAP_OPTIONS, onOptionsChange, 'layerDetail')}
       >
-        <h3 id="keymap-pattern-heading">キーを選んで出る文字を調べる</h3>
+        <h3 id="keymap-pattern-heading">出力される文字を検索</h3>
       </LayerDetailHeading>
       <div className="keymap-pattern" data-keymap-pattern>
         <div className="keymap-pattern-controls">
@@ -223,7 +223,7 @@ function KeyPatternSection({
             {view.message}
           </p>
           <button type="button" onClick={clear} disabled={selected.length === 0}>
-            選択を外す
+            選択を解除
           </button>
         </div>
         {triggers.legend.length > 0 ? (
@@ -242,7 +242,7 @@ function KeyPatternSection({
           </fieldset>
         ) : null}
         <PhysicalKeyboard
-          ariaLabel="出る文字を調べるキーの選択"
+          ariaLabel="出力される文字を検索するキー"
           geometryId={geometry.id}
           split={geometry.split}
           keys={keys}

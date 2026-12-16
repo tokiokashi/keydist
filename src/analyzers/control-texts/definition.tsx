@@ -33,9 +33,9 @@ function formatValue(column: ControlColumnId, value: number): string {
 }
 
 const ROW_KIND_TITLE: Readonly<Record<'actual' | ControlTextKind, string>> = {
-  actual: '評価に渡したテキストをそのまま測った値',
-  shuffled: `評価に渡したテキストのまとまりの並びを入れ替えたテキストを、種${CONTROL_SEED_RANGE_TEXT}で測った値の平均と母標準偏差`,
-  uniform: `評価に渡したテキストに出たまとまりの種類を同じ確率で引いて並べたテキストを、種${CONTROL_SEED_RANGE_TEXT}で測った値の平均と母標準偏差`,
+  actual: '計算に使ったテキストをそのまま測った値',
+  shuffled: `計算に使ったテキストのまとまりの並びを入れ替えたテキストを、種${CONTROL_SEED_RANGE_TEXT}で測った値の平均と母標準偏差`,
+  uniform: `計算に使ったテキストに出たまとまりの種類を同じ確率で引いて並べたテキストを、種${CONTROL_SEED_RANGE_TEXT}で測った値の平均と母標準偏差`,
 };
 
 interface ValueCells {

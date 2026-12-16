@@ -89,7 +89,7 @@ test('境はTraceのキーに入る。同じテキストでも境が違えば別
   assert.notEqual(traceKeyOf(measure('はやく', [2]).input), traceKeyOf(measure('はやく', []).input));
 });
 
-test('語の列から境を求め、利用者の読みの直しで読みの長さが変わっても語尾の手前に置く', () => {
+test('語の列から境を求め、利用者の読みの修正で読みの長さが変わっても語尾の手前に置く', () => {
   const token: ReadingToken = { surface: '早く', byteStart: 0, byteEnd: 6, reading: 'ハヤク', isUnknown: false, stemLength: 1 };
   assert.deepEqual(comboBarriersInReading('早く', [token]), [2]);
   // 読みを1字長い直しにしても、語尾 く の手前

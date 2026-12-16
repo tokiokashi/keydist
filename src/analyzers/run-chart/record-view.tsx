@@ -89,7 +89,7 @@ function RecordOrigin({ origin, texts }: { readonly origin: RunChartRecordOrigin
     ['テキスト', `${origin.textName}（${origin.textChars.toLocaleString('ja-JP')}字）`],
     ['範囲', `${recordRangeLabel(origin.range.start, origin.range.end)}（${origin.typedStrokes.toLocaleString('ja-JP')}打）`],
     ['記録した日時', recordedAtLabel(origin.recordedAt)],
-    ['アプリの版', `${origin.appVersion}（モデルの版 ${origin.modelVersion}）`],
+    ['アプリのバージョン', `${origin.appVersion}（モデルのバージョン ${origin.modelVersion}）`],
     ...(texts?.rows.map((row): readonly [string, string] => [row.label, row.value]) ?? []),
   ];
   return (
@@ -197,7 +197,7 @@ function PhraseGapTable({ record, segmentation }: { readonly record: ReadyRecord
         {segmentation === 'unsupported'
           ? '文節の区切りは日本語のテキストでだけ使えるので、文節の区切りの直後の表を出しません。'
           : segmentation === 'failed'
-            ? '文節の分割器を読み込めなかったので、文節の区切りの直後の表を出しません。'
+            ? '文節の区切りに使うデータを読み込めなかったので、文節の区切りの直後の表を出しません。'
             : '文節の区切りを用意しています。'}
       </p>
     );

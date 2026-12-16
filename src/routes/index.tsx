@@ -135,7 +135,7 @@ function Home() {
             <div className="top-sample-workspaces">
               {SAMPLE_KINDS.map((kind) => (
                 <button key={kind} type="button" className="top-sample-workspace" onClick={() => createSample(kind)}>
-                  {sampleLabel(kind)}を作る
+                  {sampleLabel(kind)}を新規作成
                 </button>
               ))}
             </div>

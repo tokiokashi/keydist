@@ -86,7 +86,7 @@ interface RunChartFigureProps {
   readonly windowChars: number;
   readonly model: RunChartModel;
   readonly jump: PlaybackJump | undefined;
-  /** 図に重ねる区切りの位置（評価に渡したテキストの文字位置）。 */
+  /** 図に重ねる区切りの位置（計算に使ったテキストの文字位置）。 */
   readonly boundaries: readonly number[];
 }
 
@@ -365,13 +365,13 @@ export function RunChartBody({
           既定と違う設定で計算しています。{SEGMENTATION_LABELS[extracted.segmentation]}
           の区切りを図に重ね、区切り方ごとの表を出しています（既定は区切りなし）。
           {segmentation === 'unsupported' ? '文節の区切りは日本語のテキストでだけ使えるので、区切りなしで描いています。' : ''}
-          {segmentation === 'failed' ? '文節の分割器を読み込めなかったので、区切りなしで描いています。' : ''}
+          {segmentation === 'failed' ? '文節の区切りに使うデータを読み込めなかったので、区切りなしで描いています。' : ''}
         </p>
       ) : null}
 
       {model === undefined ? (
         rows.length > 0 ? (
-          <p className="run-chart-empty">打鍵するデータがありません。</p>
+          <p className="run-chart-empty">打てる文字がありません。</p>
         ) : null
       ) : (
         <>

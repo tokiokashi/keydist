@@ -2,7 +2,7 @@ import { expect, PAGE_TAG, test, type Page } from './fixtures.ts';
 
 /**
  * キーマップのE2E。行数や中身はunit test（`layout-breakdown.test.ts`・`key-pattern-selection.test.ts`）で固定しているので、
- * ここでは画面の配線（キーを選んで出る文字を調べる図・修飾・コンボの表と配列図・該当が無い時の文）だけを見る。
+ * ここでは画面の配線（出力される文字を検索する図・修飾・コンボの表と配列図・該当が無い時の文）だけを見る。
  */
 
 async function selectLayout(page: Page, layoutId: string) {
@@ -21,7 +21,7 @@ async function selectLayout(page: Page, layoutId: string) {
 
 const feature = (page: Page) => page.locator('[data-react-feature="keymap"]');
 
-test('キーを選んで出る文字を調べる: キーボードでキーを選ぶと出る文字が候補に出て、Escapeで選択が外れる', { tag: PAGE_TAG }, async ({ page }) => {
+test('出力される文字を検索: キーボードでキーを選ぶと出る文字が候補に出て、Escapeで選択が外れる', { tag: PAGE_TAG }, async ({ page }) => {
   await selectLayout(page, 'qwerty');
   await page.goto('/analyzer/keymap');
   await expect(feature(page)).toBeVisible({ timeout: 10_000 });

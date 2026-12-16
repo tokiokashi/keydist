@@ -15,7 +15,7 @@ export const Route = createFileRoute('/analyzer/layer-combo-presses')({
       { title: `${LAYER_COMBO_PRESSES_PANE_META.name} | keydist` },
       {
         name: 'description',
-        content: '配列やSetupを1つ選んで、同じテキストを打った時のキー数を、レイヤーとコンボごとに表で見ます。',
+        content: '配列やSetupを1つ選んで、選んだテキストを打った時のキー数を、レイヤーとコンボごとに表で見ます。',
       },
     ],
   }),

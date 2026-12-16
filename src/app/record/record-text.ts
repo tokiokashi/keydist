@@ -5,7 +5,7 @@ import type { KeystrokeRecord } from '#interpretation/record/keystroke-record.ts
 
 export const RECORD_PAGE_NAME = '打鍵の記録';
 
-export const RECORD_PAGE_DESCRIPTION = '評価に渡したテキストの範囲を打って、打鍵の間隔を記録します。記録はこのブラウザに保存します。';
+export const RECORD_PAGE_DESCRIPTION = '計算に使ったテキストの範囲を打って、打鍵の間隔を記録します。記録はこのブラウザに保存します。';
 
 /** 範囲を打てない理由。 */
 export function unmeasurableText(reason: RecordUnmeasurable | 'no-range'): string {

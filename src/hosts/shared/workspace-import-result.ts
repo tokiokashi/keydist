@@ -14,7 +14,7 @@ export interface WorkspaceImportResultText {
 const MISSING_NOUNS: Readonly<Record<WorkspaceMissingKind, string>> = {
   layout: '配列',
   setup: 'Setup',
-  'finger-assignment': '指の割当',
+  'finger-assignment': '指の割り当て',
   'romaji-rule': 'ローマ字規則',
   shape: '物理配列',
   text: '自作のテキスト',

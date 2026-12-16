@@ -29,9 +29,9 @@ import { applyResultText, changedGlobalItemCount, deletedResultText, isSavableNa
 
 /**
  * 条件のモーダルの上部に置くプリセットの節（閉じたまま開く折りたたみ）。
- * 保存・流し込み・名前の変更・削除はすべてコマンド（文脈バーの元に戻す/やり直すが効く）。
+ * 保存・適用・名前の変更・削除はすべてコマンド（文脈バーの元に戻す/やり直すが効く）。
  *
- * モーダルは背後の文脈バーを操作できなくするので、保存・流し込み・削除の直後は
+ * モーダルは背後の文脈バーを操作できなくするので、保存・適用・削除の直後は
  * 結果の行を出し、そこに元に戻すを置く。結果の行は、その後に条件やプリセットが
  * 変わったら（元に戻す・行の編集など）消す。古い結果に「元に戻す」が残ると、
  * 別の操作を戻してしまうため。
@@ -65,9 +65,9 @@ function newStamp(): string {
 
 export function PresetSection({ editor }: { readonly editor: ConditionEditorContext }) {
   const { overrides, presetLibrary, dispatch } = editor;
-  // 保存・流し込みの先は、モーダルが開いた時の編集先と同じレベル（WorkspaceのペインはWorkspace、単体ページは全体、
+  // 保存・適用の先は、モーダルが開いた時の編集先と同じレベル（WorkspaceのペインはWorkspace、単体ページは全体、
   // Setupの編集画面はそのSetup）。Workspaceの中の操作が、他の画面の全体の値を書き換えないようにする。
-  // Setupのレベルでは、Setupのレベルに置ける項目だけを保存・流し込みの対象にする。
+  // Setupのレベルでは、Setupのレベルに置ける項目だけを保存・適用の対象にする。
   const level = editor.setup !== undefined ? setupLevel(editor.setup.id) : editor.workspace === undefined ? GLOBAL_LEVEL : WORKSPACE_LEVEL;
   const scopeLabel = editor.setup !== undefined ? 'Setup' : editor.workspace === undefined ? '全体' : 'Workspace';
   const rows = useMemo(() => presetRows(presetLibrary, overrides, level), [presetLibrary, overrides, level]);
@@ -235,7 +235,7 @@ export function PresetSection({ editor }: { readonly editor: ConditionEditorCont
                       onChange={(event) => setRenaming({ id: row.id, draft: event.target.value })}
                       onKeyDown={(event) => {
                         if (event.key !== 'Escape') return;
-                        // モーダルごと閉じず、名前の入力だけをやめる
+                        // モーダルごと閉じず、名前の入力だけをキャンセル
                         event.preventDefault();
                         event.stopPropagation();
                         setRenaming(undefined);
@@ -259,8 +259,8 @@ export function PresetSection({ editor }: { readonly editor: ConditionEditorCont
                   <>
                     <span className="condition-preset-name">{row.name}</span>
                     {row.sameAsCurrent ? <span className="condition-preset-same">今の値と同じ</span> : null}
-                    <button type="button" className="condition-preset-apply" aria-label={`「${row.name}」の値を流し込む`} onClick={() => apply(row.id)}>
-                      流し込む
+                    <button type="button" className="condition-preset-apply" aria-label={`「${row.name}」の値を適用する`} onClick={() => apply(row.id)}>
+                      適用する
                     </button>
                     <PaneMenu
                       paneName={row.name}

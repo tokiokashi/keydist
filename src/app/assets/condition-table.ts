@@ -67,7 +67,7 @@ function unusableUserLayouts(
 }
 
 /**
- * 手持ちの配列・物理配列・規則・指の割当の名前。上書きの一覧と表で同じ名前を出すために1か所で作る。
+ * 手持ちの配列・物理配列・規則・指の割り当ての名前。上書きの一覧と表で同じ名前を出すために1か所で作る。
  * 計算に使えない自作の配列も手持ちの配列なので、名前で出す。
  */
 export function conditionValueNames(
@@ -202,8 +202,8 @@ function resolveWithoutTarget(overrides: SettingsCascadeOverrides, catalog: Pane
 
 /**
  * 適用範囲の行を求める。解決は`resolveSettings`に任せ、渡す入力だけを適用範囲ごとに組む。
- * - 全体: 全体のレベルだけの上書きで解決する（指の割当の既定は全体の既定の物理配列から決まる）
- * - Workspace: 全体と、そのWorkspaceのレベルの上書きで解決する（指の割当の既定はWorkspaceの既定の物理配列から）
+ * - 全体: 全体のレベルだけの上書きで解決する（指の割り当ての既定は全体の既定の物理配列から決まる）
+ * - Workspace: 全体と、そのWorkspaceのレベルの上書きで解決する（指の割り当ての既定はWorkspaceの既定の物理配列から）
  * - 配列: Workspaceを含めず、全体と配列のレベルから決まる既定の物理配列と、Setupと同じ決め方の打ち方（日本語のテキスト）で解決する
  * - Setup: `/setup`と同じ
  */

@@ -56,7 +56,7 @@ export interface FingerAssignmentEditorProps {
   readonly ready: boolean;
   /** キーを描く土台にする組み込みの物理配列。 */
   readonly shapes: readonly PhysicalShape[];
-  /** 物理配列の規格の既定の指の割り当て。新規作成の元と、既定へ戻す操作の置き換え先になる。 */
+  /** 物理配列の規格の既定の指の割り当て。新規作成の元と、初期化操作の置き換え先になる。 */
   readonly defaultAssignmentOf: (shapeId: string) => FingerAssignment;
   readonly canUndo: boolean;
   readonly canRedo: boolean;

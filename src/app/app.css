@@ -281,7 +281,7 @@ h1 {
 }
 
 @media (min-width: 901px) {
-  /* Testerは画面の高さに収め、カンペの欄の中でスクロールさせる。シェルの本体の残りを使う。 */
+  /* Testerは画面の高さに収め、早見表の欄の中でスクロールさせる。シェルの本体の残りを使う。 */
   body:has(.input-feature) {
     height: 100dvh;
     overflow: hidden;

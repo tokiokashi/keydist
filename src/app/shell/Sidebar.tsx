@@ -218,7 +218,7 @@ export function Sidebar({ pinned, onPinnedChange, onNavigate }: SidebarProps) {
           type="button"
           className="sidebar-icon-button sidebar-pin"
           aria-label="サイドバーを固定"
-          title={pinned ? '固定を外す' : '固定する'}
+          title={pinned ? '固定を解除' : '固定する'}
           aria-pressed={pinned}
           onClick={() => onPinnedChange(!pinned)}
         >

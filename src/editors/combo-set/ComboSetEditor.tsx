@@ -36,7 +36,7 @@ function ruleLabel(ruleId: string, userRomajiRules: readonly UserRomajiRule[]): 
 /** 押すキーの表示。`s + t`の形。 */
 const keysText = (keys: readonly string[]): string => keys.join(' + ');
 
-/** コンボを足す行。入力中の値は行の中だけで持ち、足した時に親へ渡す。 */
+/** コンボを追加行。入力中の値は行の中だけで持ち、足した時に親へ渡す。 */
 function AddCombo({
   table,
   disabled,
@@ -93,7 +93,7 @@ function AddCombo({
         />
       </label>
       <button type="submit" data-combo-set-add-submit disabled={disabled || keys.trim() === '' || kana.trim() === ''}>
-        コンボを足す
+        コンボを追加
       </button>
       {problem === undefined ? null : (
         <span className="combo-set-invalid" role="alert">
@@ -199,7 +199,7 @@ export function ComboSetEditor({
               )}
               <label>
                 基準の綴り
-                <select aria-label="作る組の基準の綴り" value={createRuleId} onChange={(event) => setNewRuleId(event.currentTarget.value)}>
+                <select aria-label="新規作成する組の基準の綴り" value={createRuleId} onChange={(event) => setNewRuleId(event.currentTarget.value)}>
                   {rules.map((rule) => (
                     <option key={rule.id} value={rule.id}>
                       {rule.name}
@@ -270,7 +270,7 @@ export function ComboSetEditor({
                   ))}
                 </tbody>
               </table>
-              <h3>コンボを足す</h3>
+              <h3>コンボの追加</h3>
               <AddCombo key={comboSet.id} table={table} disabled={!label.found} onAdd={add} />
             </section>
           )}

@@ -87,7 +87,7 @@ export interface ResolvedInput {
 export type ResolvedInputError =
   | { readonly kind: 'reference'; readonly errors: readonly SetupReferenceError[] }
   | { readonly kind: 'incompatible-text'; readonly layout: Layout; readonly language: TextLanguage }
-  /** `buildGeometry`が投げた例外を値へ変換したもの（例: 自作物理配列の行数と指割り当てが噛み合わない）。 */
+  /** `buildGeometry`が投げた例外を値へ変換したもの（例: 自作物理配列の行数と指の割り当てが噛み合わない）。 */
   | { readonly kind: 'geometry'; readonly message: string }
   /**
    * 配列が打鍵に使うキーを、物理配列が全部は持たない（例: JISかな配列をJISのキーが無い物理配列で測る）。
@@ -122,7 +122,7 @@ export interface ResolveEngineInputOptions {
   readonly userLayouts: ReadonlyMap<string, UserLayout>;
   readonly customRomajiRules?: readonly UserRomajiRule[] | undefined;
   /**
-   * 自作の指割り当ての手持ち（`input/shapes/user-finger-assignments.ts`）。id →実体。
+   * 自作の指の割り当ての手持ち（`input/shapes/user-finger-assignments.ts`）。id →実体。
    * `customRomajiRules`と同じ理由（SetupCatalogのような固定カタログを持たず、
    * 呼び出し側がその時点の手持ちを都度渡す）で省略可能にし、既定は空。
    */
