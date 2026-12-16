@@ -150,16 +150,19 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange, 
       const isTrigger = face.trigger.includes(key.id);
       // 出力を書けるのは面の上のキーと左端の列の3つのキーだけ。親指とShiftは、出力の操作の間は押せない
       const noOutput = operation === 'output' && !isFaceOutputKey(key.id);
+      // 入れ替えは、出力を書けるキーどうしか、親指・Shiftどうしに限る。出力を書けないキーへ出力が移ると保存できなくなる
+      const unswappable = operation === 'swap' && swapFrom !== undefined && isFaceOutputKey(swapFrom) !== isFaceOutputKey(key.id);
       result.set(key.id, {
         legend: face.outputs[key.id] ?? '',
         secondaryLegend: keyLabel(key.id, standard),
         trigger: isTrigger,
         selected: operation === 'output' ? selectedKey === key.id : operation === 'swap' && swapFrom === key.id,
         home: homeKeys.has(key.id),
-        disabled: noOutput,
+        disabled: noOutput || unswappable,
         description:
-          [isTrigger ? '切り替えのキー' : undefined, noOutput ? '出力を書けないキー' : undefined].filter((text) => text !== undefined).join('。') ||
-          undefined,
+          [isTrigger ? '切り替えのキー' : undefined, noOutput ? '出力を書けないキー' : undefined, unswappable ? '入れ替えられないキー' : undefined]
+            .filter((text) => text !== undefined)
+            .join('。') || undefined,
       });
     }
     return result;
