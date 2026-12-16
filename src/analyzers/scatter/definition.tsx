@@ -442,7 +442,6 @@ function FigureView({ figure, language, pinned, hovered, onHover, onLeave, onTog
                 ref={readoutsRef}
                 className="scatter-readouts"
                 data-scatter-readouts=""
-                data-pinned={pinned !== undefined || undefined}
                 aria-live="off"
               >
                 {READOUT_SLOTS.slice(0, slotCount).map((slot, index) => {

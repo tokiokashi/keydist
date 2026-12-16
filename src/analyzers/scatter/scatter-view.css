@@ -217,6 +217,7 @@
 
 .scatter-readout-slot > .scatter-readout {
   grid-area: 1 / 1;
+  align-self: start;
 }
 
 .scatter-readout-sizer {
