@@ -58,6 +58,36 @@ export function heatmapTableModel({
 }
 
 /**
+ * 移動距離の表。行は押下数の表と同じ（図に描くキー全部）で、移動距離は図のツールチップと同じ値（`distanceOf`）、
+ * 割合は総移動距離（`totalDistance`）に対するもの。
+ */
+export function heatmapDistanceTableModel({
+  title,
+  drawnKeys,
+  legends,
+  standard,
+  distanceOf,
+  totalDistance,
+}: HeatmapTableSource & {
+  readonly distanceOf: (keyId: string) => number;
+  readonly totalDistance: number;
+}): FigureTableModel {
+  return {
+    caption: heatmapCaptionOf(title, 'distance'),
+    rowHeader: 'キー',
+    columns: ['移動距離（u）', '総移動距離に対する割合'],
+    rows: heatmapKeysInReadingOrder(drawnKeys).map(({ key, unused }) => {
+      const distance = unused ? 0 : distanceOf(key.id);
+      return {
+        key: key.id,
+        header: keyName(key.id, unused ? undefined : legends.get(key.id), standard),
+        cells: [distance.toFixed(1), shareText(distance, totalDistance) || NO_SHARE_TEXT],
+      };
+    }),
+  };
+}
+
+/**
  * 2打鍵の線の表。行は図に描く線（前のキー→後のキー）で、列は線の太さの元になっている回数。
  * 図に描く線と同じ集合・同じ順（回数の多い順）。端のキーが図に描かれない組は、図と同じく含めない。
  */

@@ -21,6 +21,12 @@ export interface HeatmapExtracted {
   readonly keyCounts: ReadonlyMap<string, number>;
   /** `keyCounts` の最大値。キーが無ければ0 */
   readonly maxCount: number;
+  /** キーid → 移動距離 [u]（仕様 §11.10の `D_k`） */
+  readonly keyDistance: ReadonlyMap<string, number>;
+  /** `keyDistance` の最大値。キーが無ければ0 */
+  readonly maxDistance: number;
+  /** 総移動距離 [u]。`keyDistance` の和 */
+  readonly totalDistance: number;
   /** キーの詳細。ツールチップと、キーを選んだ時の小窓が読む */
   readonly keyDetails: KeyDetails;
   /**
@@ -43,6 +49,9 @@ export function computeHeatmapExtraction({
     presses: metrics.presses,
     keyCounts: metrics.keyCounts,
     maxCount: Math.max(0, ...metrics.keyCounts.values()),
+    keyDistance: metrics.keyDistance,
+    maxDistance: Math.max(0, ...metrics.keyDistance.values()),
+    totalDistance: [...metrics.keyDistance.values()].reduce((sum, value) => sum + value, 0),
     keyDetails,
     flowLines: {
       actual: keyboardFlowLines(trace.strokes, 'actual'),
@@ -74,6 +83,15 @@ export function sharedMaxCount(maxCounts: readonly number[]): number {
 }
 
 /**
+ * 移動距離の色の尺度の最大値。押下数と同じ組の最大値を取る。距離は1未満にもなるので、押下数のように1で下げない。
+ * 全部0（または図が無い）なら1にする。
+ */
+export function sharedMaxDistance(maxDistances: readonly number[]): number {
+  const max = Math.max(0, ...maxDistances);
+  return max > 0 ? max : 1;
+}
+
+/**
  * 格子の図の全部で共通にする、線の太さの尺度の最大値（組数）。各図の線の組数の最大値を渡す。
  * 計算できた図だけを渡し、線が無い（または図が無い）なら1にする。
  */
@@ -84,6 +102,8 @@ export function sharedMaxFlowWeight(maxWeights: readonly number[]): number {
 /** 色の尺度と線の太さの尺度の最大値。 */
 export interface HeatmapScales {
   readonly maxCount: number;
+  /** 表示項目が移動距離の時の最大値 */
+  readonly maxDistance: number;
   readonly flowMaxWeight: number;
 }
 
@@ -103,10 +123,12 @@ export function heatmapScales(
   return {
     top: {
       maxCount: sharedMaxCount([top.maxCount]),
+      maxDistance: sharedMaxDistance([top.maxDistance]),
       flowMaxWeight: sharedMaxFlowWeight([top.flowLines[flowSource].maxWeight]),
     },
     set: {
       maxCount: sharedMaxCount(ready.map((extracted) => extracted.maxCount)),
+      maxDistance: sharedMaxDistance(ready.map((extracted) => extracted.maxDistance)),
       flowMaxWeight: sharedMaxFlowWeight(ready.map((extracted) => extracted.flowLines[flowSource].maxWeight)),
     },
   };

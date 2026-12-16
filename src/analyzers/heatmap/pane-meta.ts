@@ -6,7 +6,8 @@ import { WIDE_RECOMMENDED_WIDTH_REM } from '../recommended-width.ts';
  */
 export const HEATMAP_PANE_META = {
   name: 'ヒートマップ',
-  description: '選んだテキストを打った時の、キーごとの押した回数を、全部のレイヤーを合わせた配列図に色で出します。色は押した回数に比例します。',
+  description:
+    '選んだテキストを打った時の、キーごとの押した回数かキーごとの移動距離を、全部のレイヤーを合わせた配列図に色で出します。色は表示項目の値に比例します。',
 } as const;
 
 /**
