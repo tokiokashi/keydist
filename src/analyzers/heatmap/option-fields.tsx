@@ -9,7 +9,7 @@ export function useHeatmapFields(options: HeatmapOptions, onOptionsChange: (next
   return {
     quantity: (
       <SegmentedOptionField
-        label="色にする量"
+        label="表示項目"
         binding={bindOption(options, DEFAULT_HEATMAP_OPTIONS, onOptionsChange, 'quantity')}
         choices={[
           { value: 'presses', label: '押下数' },

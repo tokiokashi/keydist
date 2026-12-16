@@ -64,7 +64,7 @@ test('線の表示と線の組は表示だけの設定で、抽出のキーに�
   assert.equal(key(true, 'within-hand'), key(false, 'actual'));
 });
 
-test('色にする量の既定は押下数で、共有リンクと保存に読み書きでき、既定ならURLに出ない。未知の量は押下数に戻す。抽出のキーに入らない', () => {
+test('表示項目の既定は押下数で、共有リンクと保存に読み書きでき、既定ならURLに出ない。未知の項目は押下数に戻す。抽出のキーに入らない', () => {
   assert.equal(heatmapOptions.defaultOptions.quantity, 'presses');
   assert.equal(heatmapOptions.encodeOptionsToUrl(heatmapOptions.defaultOptions).has('quantity'), false);
   const params = heatmapOptions.encodeOptionsToUrl({ ...heatmapOptions.defaultOptions, quantity: 'distance' });

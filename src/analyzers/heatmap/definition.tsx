@@ -162,7 +162,7 @@ export function HeatmapBody({
   const tableSwitch = <FigureTableSwitch pressed={asTable} onToggle={() => setAsTable((current) => !current)} target={quantityName} />;
   const flowSource = options.flowLineSource;
   const byDistance = options.quantity === 'distance';
-  /** 図に渡す、色にする量・尺度の最大値・距離の指定。色にする量が押下数なら距離の指定は渡さない */
+  /** 図に渡す、表示項目・尺度の最大値・距離の指定。表示項目が押下数なら距離の指定は渡さない */
   const quantityProps = (figureExtracted: HeatmapExtracted, maxes: HeatmapScales) =>
     byDistance
       ? { colorCounts: figureExtracted.keyDistance, maxCount: maxes.maxDistance, distance: { totalDistance: figureExtracted.totalDistance } }

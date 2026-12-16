@@ -102,7 +102,7 @@ export function sharedMaxFlowWeight(maxWeights: readonly number[]): number {
 /** 色の尺度と線の太さの尺度の最大値。 */
 export interface HeatmapScales {
   readonly maxCount: number;
-  /** 色にする量が移動距離の時の最大値 */
+  /** 表示項目が移動距離の時の最大値 */
   readonly maxDistance: number;
   readonly flowMaxWeight: number;
 }

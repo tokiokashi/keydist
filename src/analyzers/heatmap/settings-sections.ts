@@ -16,7 +16,7 @@ export interface HeatmapSettingsGroup {
 export const HEATMAP_WINDOW_GROUPS: readonly HeatmapSettingsGroup[] = [];
 
 export const HEATMAP_FIGURE_GROUPS: readonly HeatmapSettingsGroup[] = [
-  { id: 'quantity', title: '色にする量', keys: ['quantity'] },
+  { id: 'quantity', title: '表示項目', keys: ['quantity'] },
   { id: 'drawStyle', title: '描き方', keys: ['drawStyle'] },
   { id: 'palette', title: '配色', keys: ['palette'] },
   { id: 'flowLines', title: '2打鍵の線', keys: ['flowLines', 'flowLineSource'] },

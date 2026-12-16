@@ -68,8 +68,8 @@ export interface HeatmapDiagramProps {
   /** 色の尺度の最大値 */
   readonly maxCount: number;
   /**
-   * 色にする量が移動距離の時に渡す。ツールチップの1行目を移動距離にし、`totalDistance` を割合の分母にする。
-   * 省くと、色にする量は押下数。
+   * 表示項目が移動距離の時に渡す。ツールチップの1行目を移動距離にし、`totalDistance` を割合の分母にする。
+   * 省くと、表示項目は押下数。
    */
   readonly distance?: { readonly totalDistance: number };
   readonly scale: HeatmapColorScale;
