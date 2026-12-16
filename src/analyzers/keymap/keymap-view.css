@@ -108,3 +108,33 @@
   border: 2px solid var(--trigger-color);
   border-radius: 4px;
 }
+
+.keymap-diff-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin: 0 0 0.4rem;
+}
+
+.keymap-diff-heading-row h3 {
+  margin: 0;
+}
+
+.keymap-diff-face {
+  margin: 0 0 0.8rem;
+}
+
+.keymap-diff-face figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.keymap-diff-note {
+  color: var(--text-muted);
+  font-weight: 400;
+}
