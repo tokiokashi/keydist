@@ -139,7 +139,7 @@ test('全体の値を変えると要約と出どころに出て、元に戻す/�
   assert.equal(viewOf(session, 'qwerty').triggerText, 'すべて既定値');
 });
 
-test('すべて既定値に戻す（全体）: 押せるのは上書きがある時だけで、全体の上書きをまとめて消し、元に戻す1回で戻る', () => {
+test('すべて初期化（全体）: 押せるのは上書きがある時だけで、全体の上書きをまとめて消し、元に戻す1回で戻る', () => {
   const session = newSession();
   const plan = () => resetAllPlan(session.assets.setupLibrary.overrides, [], undefined, undefined);
   assert.equal(plan().disabled, true);
@@ -266,7 +266,7 @@ test('この配列だけ別にする: 配列のレベルへ書き、全体は既
   assert.equal(back.rowOf('windowSize').originLabel, '上書き: 全体');
 });
 
-test('すべて既定値に戻す（配列）: 配列の上書きだけがある時も押せて、今の配列を消し、元に戻す1回で戻る', () => {
+test('すべて初期化（配列）: 配列の上書きだけがある時も押せて、今の配列を消し、元に戻す1回で戻る', () => {
   const session = newSession();
   const plan = () => resetAllPlan(session.assets.setupLibrary.overrides, [], 'qwerty', undefined);
   assert.equal(plan().disabled, true);

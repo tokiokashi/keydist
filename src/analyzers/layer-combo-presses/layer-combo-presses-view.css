@@ -10,12 +10,6 @@
   font-weight: 600;
 }
 
-.layer-combo-presses-empty {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
-
 /* 行が多い表は、表の中でスクロールさせる。 */
 .layer-combo-presses-table-scroll {
   max-height: 20rem;

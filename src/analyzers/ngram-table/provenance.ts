@@ -62,7 +62,7 @@ function tableProvenanceItems(asset: NgramTableAsset, options: NgramTableOptions
   } else {
     items.push({ label: '文節の区切り', value: '利用者の指定' });
   }
-  // 選んだテキストの読みの辞書は、ペインが読みの変換の項目として別に出す（読みの直しと一緒に）
+  // 選んだテキストの読みの辞書は、ペインが読みの変換の項目として別に出す（読みの修正と一緒に）
   if (source.reading !== null && source.kind === 'corpus') {
     const { dictionary } = source.reading;
     items.push({ label: '読みの辞書', value: `${dictionary.name}（${dictionary.version}）` });

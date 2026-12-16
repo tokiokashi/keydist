@@ -73,7 +73,7 @@ function TextTable({ text }: { readonly text: NonNullable<BunsetsuStatsExtracted
         </caption>
         <tbody>
           <tr>
-            <th scope="row">評価に渡したテキストのかな数</th>
+            <th scope="row">計算に使ったテキストのかな数</th>
             <td>{countText(table.charCount)}</td>
           </tr>
           <tr>
@@ -394,7 +394,7 @@ export function BunsetsuStatsBody({ extracted, order, rowContext, segmentation, 
       ) : null}
       {segmentation === 'failed' ? (
         <p className="bunsetsu-stats-notice" data-bunsetsu-stats-unavailable="failed">
-          文節の分割器を読み込めなかったので、値を出しません。
+          文節の区切りに使うデータを読み込めなかったので、値を出しません。
         </p>
       ) : null}
 

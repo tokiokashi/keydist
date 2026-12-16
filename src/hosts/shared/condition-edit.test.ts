@@ -154,7 +154,7 @@ test('overrideWinsNotices: 配列の推奨が全体に勝つ行は、既定値�
   assert.match(notices.get('romajiRuleId')!, /^この配列の推奨（大西式）が優先されるため/);
 });
 
-test('すべて既定値に戻す: 行のある項目の全体の上書きを1コマンドで消す。元に戻すの1回で全部戻る', () => {
+test('すべて初期化: 行のある項目の全体の上書きを1コマンドで消す。元に戻すの1回で全部戻る', () => {
   let assets = emptyAssets();
   let history = emptyCommandHistory<KeydistAssets>();
   for (const command of [
@@ -199,7 +199,7 @@ test('文脈バーのチップの命令: 既定と同じ物理配列を選び直
   assert.equal(globalOverrideOf(back.assets.setupLibrary.overrides, 'defaultShapeId'), undefined);
 });
 
-test('すべて既定値に戻す: 既定の物理配列の全体の上書きも消す', () => {
+test('すべて初期化: 既定の物理配列の全体の上書きも消す', () => {
   const step = applyCommand(
     emptyAssets(),
     emptyCommandHistory<KeydistAssets>(),
@@ -271,7 +271,7 @@ test('promoteToGlobalCommand: 全体の既定と同じ値なら全体の上書�
   assert.equal(nothing.outcome.kind, 'no-op');
 });
 
-test('すべて既定値に戻す: 全体と今の配列の上書きを1コマンドで消し、他の配列の上書きは残す。元に戻す1回で全部戻る', () => {
+test('すべて初期化: 全体と今の配列の上書きを1コマンドで消し、他の配列の上書きは残す。元に戻す1回で全部戻る', () => {
   let assets = emptyAssets();
   let history = emptyCommandHistory<KeydistAssets>();
   for (const command of [
@@ -347,7 +347,7 @@ test('文脈バーのチップの命令: 配列のレベルの値があっても
   assert.equal(layoutOverrideOf(chip.assets.setupLibrary.overrides, 'naginata-v18', 'defaultShapeId'), 'ortholinear');
 });
 
-test('すべて既定値に戻す: 今の配列の既定の物理配列の上書きも消す', () => {
+test('すべて初期化: 今の配列の既定の物理配列の上書きも消す', () => {
   const own = applyCommand(
     emptyAssets(),
     emptyCommandHistory<KeydistAssets>(),

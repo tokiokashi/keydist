@@ -90,7 +90,7 @@ test('presentation trigger colorは層ごとのヒートマップのlayer series
   assert.ok((colors.get('d') ?? 0) >= 1);
 });
 
-test('薙刀式のcompactカンペはSandS 1面とsemantic group labelへ畳む', () => {
+test('薙刀式のcompact早見表はSandS 1面とsemantic group labelへ畳む', () => {
   assert.deepEqual(
     compactLayerGuideDefinitions(NAGINATA_V18).map((definition) => definition.label),
     ['SandS'],

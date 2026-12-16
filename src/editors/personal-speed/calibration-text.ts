@@ -74,7 +74,7 @@ export const MEASUREMENT_SENTENCE_BREAKS: readonly (readonly number[])[] = MEASU
 
 /** 打鍵の上乗せの種類の名前。 */
 export const OVERHEAD_KIND_LABEL: Readonly<Record<OverheadKind, string>> = {
-  arpeggio: 'Arpeggio全体',
+  arpeggio: 'アルペジオ全体',
   'arpeggio-within': 'Arpeggioのかなの中',
   'arpeggio-boundary': 'Arpeggioのかなの境目',
   chain: 'Chain全体',

@@ -13,7 +13,7 @@ import { presentationLayersOf } from '../heatmap-figure.ts';
 import { canToggleLayerDetail, compactPresentationOf, type LayerDetail } from '../layer-detail.ts';
 
 /**
- * キーを選んで出る文字を調べる図で、トリガーになるキーを色で示すための材料（純粋な計算）。
+ * 出力される文字を検索する図で、トリガーになるキーを色で示すための材料（純粋な計算）。
  *
  * レイヤーの色は、ヒートマップ（レイヤー）のシフトキーの枠と同じく、配列の全レイヤーから
  * `layerShiftStyles` で1回だけ決めた番号を使う（まとめ方に依らず番号は変わらない）。

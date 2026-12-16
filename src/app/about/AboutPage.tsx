@@ -46,7 +46,7 @@ export function AboutPage() {
       </section>
 
       <section>
-        <h2>距離モデルが落とした次元</h2>
+        <h2>数値に入っていないもの</h2>
         <p>このモデルは配列の性質を数値で眺めるためのもので、実際のタイピングの再現ではありません。次のものは数値に入っていません。</p>
         <ul>
           {DROPPED_DIMENSIONS.map((text) => (

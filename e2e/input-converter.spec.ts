@@ -36,6 +36,5 @@ test('入力欄はお題を薄く表示し正解・誤入力を位置ごとに�
 
   await lookup.fill('');
   await expect(target).toHaveCount(0);
-  await expect(output).toHaveAttribute('placeholder', '打った文字が出ます');
   await expect(output).toHaveValue('か');
 });

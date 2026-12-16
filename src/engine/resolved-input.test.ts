@@ -108,7 +108,7 @@ test('テキスト不一致: かな配列に英語テキストは値でincompati
   assert.equal(result.error.kind, 'incompatible-text');
 });
 
-test('指割り当て: 既定はDEFAULT_FINGER_ASSIGNMENT、setupレベルの上書きでJIS既定へ切り替わる', () => {
+test('指の割り当て: 既定はDEFAULT_FINGER_ASSIGNMENT、setupレベルの上書きでJIS既定へ切り替わる', () => {
   const defaultResult = resolveEngineInput({
     target: { kind: 'setup', setupId: setupFor('qwerty').id },
     setups: new Map([[setupFor('qwerty').id, setupFor('qwerty')]]),
@@ -140,7 +140,7 @@ test('指割り当て: 既定はDEFAULT_FINGER_ASSIGNMENT、setupレベルの上
   }
 });
 
-test('自作の指割り当て: customFingerAssignmentsの手持ちから解決する', () => {
+test('自作の指の割り当て: customFingerAssignmentsの手持ちから解決する', () => {
   const custom = { ...DEFAULT_FINGER_ASSIGNMENT, id: 'finger-custom', name: '自作運指' };
   const write = setSettingsOverride(EMPTY_SETTINGS_OVERRIDES, { kind: 'setup', setupId: 'setup-1' }, 'fingerAssignmentId', custom.id);
   assert.ok(write.ok);
@@ -162,7 +162,7 @@ test('自作の指割り当て: customFingerAssignmentsの手持ちから解決�
   assert.equal(result.input.cascade.fingerAssignmentId.diagnostics.length, 0);
 });
 
-test('自作の指割り当て: 存在しないidは既定へfallbackし、診断を積む（手持ちが空のケース）', () => {
+test('自作の指の割り当て: 存在しないidは既定へfallbackし、診断を積む（手持ちが空のケース）', () => {
   const write = setSettingsOverride(EMPTY_SETTINGS_OVERRIDES, { kind: 'setup', setupId: 'setup-1' }, 'fingerAssignmentId', 'finger-deleted');
   assert.ok(write.ok);
   if (!write.ok) return;
@@ -186,7 +186,7 @@ test('自作の指割り当て: 存在しないidは既定へfallbackし、診�
   assert.equal(result.input.cascade.fingerAssignmentId.diagnostics[0]!.kind, 'invalid-fallback');
 });
 
-test('自作の指割り当て: 中身が変わるとTraceのキーが変わる（Geometryを丸ごとキーにしているため）', () => {
+test('自作の指の割り当て: 中身が変わるとTraceのキーが変わる（Geometryを丸ごとキーにしているため）', () => {
   const customA = { ...DEFAULT_FINGER_ASSIGNMENT, id: 'finger-x', name: 'A', baseFinger: { ...DEFAULT_FINGER_ASSIGNMENT.baseFinger } };
   assert.notEqual(customA.baseFinger.q, 'RP', '前提: qは既定でLPを担当する（列固定の既定）');
   const customB = assignKeyFinger(customA, 'q', 'RP');
@@ -221,7 +221,7 @@ test('自作の指割り当て: 中身が変わるとTraceのキーが変わる�
   assert.notEqual(traceKeyOf(resultA.input), traceKeyOf(resultB.input));
 });
 
-test('自作の指割り当て: 組み込みdefaultと同じ中身（keyFinger/homeKey）を作ると同じ数値が出る', () => {
+test('自作の指の割り当て: 組み込みdefaultと同じ中身（keyFinger/homeKey）を作ると同じ数値が出る', () => {
   // idと名前だけ変え、中身（keyFinger/homeKey）はDEFAULT_FINGER_ASSIGNMENTと完全に同じにする。
   // 数値そのものはassignment.id・nameを見ない（generateTraceはgeometry.keys/homesしか見ない）ので、
   // 「中身が同じなら同じ数値」が実行して確かめられるはず（AGENTS.md「数値は必ず実行して出す」）。
@@ -266,11 +266,11 @@ test('自作の指割り当て: 組み込みdefaultと同じ中身（keyFinger/h
   assert.notEqual(customResult.input.geometry.assignment.id, builtinResult.input.geometry.assignment.id, '前提: idそのものは違う');
 });
 
-test('物理配列エラー: 指割り当てが噛み合わない自作物理配列は値でgeometry失敗を返す', () => {
+test('物理配列エラー: 指の割り当てが噛み合わない自作物理配列は値でgeometry失敗を返す', () => {
   const brokenShape: PhysicalShape = {
     ...PHYSICAL_SHAPES['row-staggered'],
     id: 'shape-broken',
-    // 最下段だけ既定の指割り当てが持たない列数まで広げる。
+    // 最下段だけ既定の指の割り当てが持たない列数まで広げる。
     rowWidths: [12, 12, 11, 14],
   };
   const catalog = {
