@@ -9,7 +9,7 @@ import type { StructureExtracted } from './extract.ts';
 /** 割合（0〜1）を百分率で出す。 */
 export const formatRate = (value: number): string => `${(value * 100).toFixed(1)}%`;
 
-/** 構造の要素の行。覆う割合は、要素に入るアクションの数 / 全アクション数。 */
+/** 構造の要素の行。アクションの割合は、要素に入るアクションの数 / 全アクション数。 */
 export interface ElementRow {
   readonly id: 'long-roll' | 'two-roll' | 'arpeggio' | 'redirect';
   readonly label: string;
@@ -63,7 +63,7 @@ export function elementTableModel(rows: readonly ElementRow[]): FigureTableModel
   return {
     caption: '構造の要素の数と割合',
     rowHeader: '要素',
-    columns: ['件数', 'アクションに占める割合', 'アクション数'],
+    columns: ['件数', 'アクションの割合', 'アクション数'],
     rows: rows.map((row) => ({
       key: row.id,
       header: row.rateLabel,

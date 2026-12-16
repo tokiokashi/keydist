@@ -31,9 +31,9 @@ const TRANSITION_TITLE = 'Chainの中の遷移';
 const ELEMENT_READING =
   'Chainは、同じ手が続けて使われるアクションの区間を、条件の「チェーンの区切り」で切った区間です。Roll・Arpeggio・RedirectはChainをまたぎません。' +
   'LongRollは、指の並びが小指から人差し指へ、またはその逆へ、同じ向きに3アクション以上続く区間です。TwoRollは、LongRollに入らない同じ向きの2アクションの組です。' +
-  'Arpeggioは、Rollに条件の「アルペジオ」を当てた区間で、既定では親指を含むRollを除きます。Redirectは、3アクションの中で指の並びの向きが真ん中のアクションで反転する所です。' +
-  '割合は、全アクションのうち、その要素に入るアクションの数です。同じアクションが2つの区間に入っても1回だけ数えます。Redirectの割合は、真ん中の折り返しのアクションだけを数えます。' +
-  'LongRollの最後のアクションが逆向きのTwoRollの最初のアクションになることがあります。そのアクションは1回だけ数えるので、Rollが覆う割合はLongRollとTwoRollの割合の和以下になります。';
+  'Arpeggioは、Rollのうち条件の「アルペジオ」に合う区間で、既定では親指を含むRollを除きます。Redirectは、3アクションの中で指の並びの向きが真ん中のアクションで反転する所です。' +
+  '割合はその要素に入るアクションの数を全アクション数で割った値です。同じアクションが2つの区間に入っても1回だけ数えます。Redirectの割合は、真ん中の折り返しのアクションだけを数えます。' +
+  'LongRollの最後のアクションが逆向きのTwoRollの最初のアクションになることがあります。そのアクションは1回だけ数えるので、Rollのアクションの割合はLongRollとTwoRollの割合の和以下になります。';
 
 const TRANSITION_READING =
   'Chainの中の隣り合う2アクションを、指の並びで向きに分けます。小指から人差し指・親指へ向かう遷移が内向き、その逆が外向きです。' +
@@ -66,7 +66,7 @@ function Values({ rows }: { readonly rows: readonly { readonly id: string; reado
 function ElementFigure({ rows }: { readonly rows: readonly ElementRow[] }) {
   return (
     <figure className="structure-elements" data-structure-figure="elements">
-      <figcaption>アクションに占める割合</figcaption>
+      <figcaption>アクションの割合</figcaption>
       <div className="structure-element-rows">
         {rows.map((row) => (
           <div key={row.id} className="structure-element-row" data-structure-element={row.id} title={`${row.rateLabel}: ${row.strokes}アクション`}>
@@ -130,7 +130,6 @@ export function StructureBody({ extracted }: SingleBodyProps<StructureExtracted,
   const { aggregate } = extracted;
   const elements = elementRowsOf(extracted);
   const segments = transitionSegmentsOf(extracted);
-  const empty = aggregate.strokeCount === 0;
   return (
     <div className="structure-feature" data-react-feature="structure">
       <section className="structure-section">
@@ -142,11 +141,11 @@ export function StructureBody({ extracted }: SingleBodyProps<StructureExtracted,
         <Values
           rows={[
             { id: 'strokes', label: 'アクション', text: formatActionCount(aggregate.strokeCount) },
-            { id: 'any-roll', label: 'Rollが覆う割合', text: empty ? '—' : formatRate(aggregate.roll.anyRoll.rate) },
+            { id: 'any-roll', label: 'Rollのアクションの割合', text: formatRate(aggregate.roll.anyRoll.rate) },
             {
               id: 'arpeggio-mean',
               label: 'Arpeggioの平均の長さ',
-              text: aggregate.arpeggio.spans === 0 ? '—' : `${aggregate.arpeggio.meanSpanLength.toFixed(2)}アクション`,
+              text: aggregate.arpeggio.spans === 0 ? '該当なし' : `${aggregate.arpeggio.meanSpanLength.toFixed(2)}アクション`,
             },
           ]}
         />

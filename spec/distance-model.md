@@ -2302,16 +2302,16 @@ Strokeがトリガーとして挙げたキーをトリガーとして数え、�
 **11.14 打鍵の構造の量**
 
 §10.2〜§10.6の構造の区間・出来事と集計から、次の量を出す。新しい判定は足さず、どれも構造解析の結果の数と、その数どうしの割り算だけで決まる。優劣は付けず、量どうしを足し合わせた値も作らない。
-画面ではStrokeを「アクション」と呼ぶ。分母の全Stroke数は、§10.6の集計の `strokeCount` である。覆う割合と折り返しのアクションの割合は、全Strokeが0件なら0とする。
+画面ではStrokeを「アクション」と呼ぶ。分母の全Stroke数は、§10.6の集計の `strokeCount` である。アクションの割合と折り返しのアクションの割合は、全Strokeが0件なら0とする。
 
 - **LongRollの件数**: §10.4のLongRollの区間の数。0件なら0
-- **LongRollが覆う割合**: §10.6の `roll.longRoll` のcoverage × 100（%）
+- **LongRollのアクションの割合**: §10.6の `roll.longRoll` のcoverage × 100（%）
 - **TwoRollの件数**: §10.4のTwoRollの組の数。0件なら0
-- **TwoRollが覆う割合**: §10.6の `roll.twoRoll` のcoverage × 100（%）
-- **Rollが覆う割合**: §10.6の `roll.anyRoll` のcoverage × 100（%）。LongRollとTwoRollは遷移を共有しないが、§10.4のとおり同じStrokeを含むことがある。そのStrokeは1回だけ数えるので、Rollが覆う割合は2つの割合の和以下になる
+- **TwoRollのアクションの割合**: §10.6の `roll.twoRoll` のcoverage × 100（%）
+- **Rollのアクションの割合**: §10.6の `roll.anyRoll` のcoverage × 100（%）。LongRollとTwoRollは遷移を共有しないが、§10.4のとおり同じStrokeを含むことがある。そのStrokeは1回だけ数えるので、Rollのアクションの割合は2つの割合の和以下になる
 - **Arpeggioの件数**: §10.5のArpeggioSpanの数。重なるSpanも1件ずつ数える
 - **Arpeggioの平均の長さ**: ArpeggioSpanの長さ（Stroke数）の平均。Spanが0件の時は値が無い
-- **Arpeggioが覆う割合**: §10.6の `arpeggio.coverage` × 100（%）
+- **Arpeggioのアクションの割合**: §10.6の `arpeggio.coverage` × 100（%）
 - **Redirectの件数**: §10.3のRedirectEventの数
 - **折り返しのアクションの割合**: §10.6の `redirect.pivots` のcoverage × 100（%）。RedirectEventのpivotのStrokeだけを分子に数える。区間全体を数えるRollやArpeggioの割合とは数える範囲が違う
 - **Chainの中の遷移**: §10.2のHandTransitionの数と、§10.6の `directionalTransitions` の内訳。内訳は次の5つで、合計がHandTransitionの数に等しい。内訳の割合は、それぞれの数 / HandTransitionの数 × 100（%）。HandTransitionが0件なら0
@@ -2321,8 +2321,8 @@ Strokeがトリガーとして挙げたキーをトリガーとして数え、�
   - 混在: 2種類以上の向きの候補を持つ
   - 向きなし: 候補を持たない
 
-Arpeggioが覆う割合は、`ArpeggioInterpretation` が既定の時、Rollが覆う割合を超えない。既定のArpeggioSpanは、親指を含むものを除いたLongRollとTwoRollそのものだからである。
-親指を含むRollが無ければ、2つの割合は一致する。既定と違う解釈では、Arpeggioの件数・平均の長さ・覆う割合だけが動く。
+Arpeggioのアクションの割合は、`ArpeggioInterpretation` が既定の時、Rollのアクションの割合を超えない。既定のArpeggioSpanは、親指を含むものを除いたLongRollとTwoRollそのものだからである。
+親指を含むRollが無ければ、2つの割合は一致する。既定と違う解釈では、Arpeggioの件数・平均の長さ・アクションの割合だけが動く。
 
 §10.2のSFB event（`sfb`）は、独立の量として出さない。§11.7の同指連続回数と同じ名前になるが、Chainの中だけを数え、同じキーの連打も含む別の量だからである。
 既定のチェーンの区切り（`breakOnSameFinger`）では、§11.7が数える親指以外の同指の移動でChainが切れる。そのため既定で同じ指の遷移に残るのは、同じキーの連打と親指の遷移である。
