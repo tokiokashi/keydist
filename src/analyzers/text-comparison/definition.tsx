@@ -54,8 +54,8 @@ const FALLBACK_WIDTH = 640;
 const FALLBACK_CONTEXT = { label: '—', fullName: '', color: 'var(--text-muted)', mark: targetMark(0) };
 
 const FAILURE_TEXT = {
-  body: '本文を取得できなかったので、値を出していないテキスト',
-  reading: '読みに直せなかったので、値を出していないテキスト',
+  body: '本文の取得に失敗したテキスト',
+  reading: '読みへの変換に失敗したテキスト',
 } as const;
 
 function TextComparisonChart({

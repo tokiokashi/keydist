@@ -101,7 +101,7 @@ export function SetAnalyzerPane<Options, Extracted, RowContext>({
   const textSetEntries = textSetState.status === 'ready' ? textSetState.entries : undefined;
   const textSetLoading = usesTextSet && textSetEntries === undefined;
   const textSetPreparing =
-    textSetState.status === 'loading' ? (textSetState.stage === 'body' ? 'テキストの本文を読み込み中…' : 'テキストを読みに直しています…') : undefined;
+    textSetState.status === 'loading' ? (textSetState.stage === 'body' ? 'テキストの本文を読み込み中…' : 'テキストの読みへの変換中…') : undefined;
   const resolvedText = usesTable || usesTextSet ? MINIMAL_PANE_TEXT : env.resolvedText;
   const readingState = usesTable ? (fromText ? env.reading : undefined) : usesTextSet ? undefined : env.reading;
   // 辞書を読み込めなかったテキストは、読みに直せなかった漢字で走りを切って表を作る。読めなかった旨は条件の要約に出す。
