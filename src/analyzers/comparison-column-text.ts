@@ -274,7 +274,7 @@ function buildColumnText(language: TextLanguage, script: KanaScript): Readonly<R
     },
     comboHits: {
       label: 'コンボ命中回数',
-      description: 'テキストを打つ間に、コンボが命中した延べの回数。同じコンボが何度命中しても、その回数だけ数えます。',
+      description: 'テキストを打つ間に、コンボが命中した延べの回数。同じコンボが複数回命中した時は、その回数を合わせて数えます。',
     },
     alternationCoverage: {
       label: '交互打鍵の連続の割合',
