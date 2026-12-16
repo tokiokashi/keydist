@@ -5,7 +5,7 @@ import type { AnalyzerSettingsProps, SingleAnalyzerPaneParts } from '../pane-par
 import { playbackDefinition, type PlaybackExtracted } from './extract.ts';
 import { DEFAULT_PLAYBACK_OPTIONS, playbackOptions, type PlaybackOptions } from './options.ts';
 import { usePlaybackFields } from './option-fields.tsx';
-import { PLAYBACK_PANE_META } from './pane-meta.ts';
+import { PLAYBACK_PANE_META, PLAYBACK_STANDALONE_SET_TARGETS_WIDTH_REM } from './pane-meta.ts';
 import { PlaybackBody } from './playback-view.tsx';
 import { PLAYBACK_WINDOW_GROUPS, type PlaybackSettingsGroupId } from './settings-sections.ts';
 
@@ -66,6 +66,8 @@ export const playbackAnalyzer = {
   conditionExtraIds: ['chainInterpretation', 'arpeggioInterpretation'],
   // Run Chartの図で押された文字位置へ移る
   acceptsPlaybackSeek: true,
+  // 個別画面で、主の配列の下に他の配列の再生を並べる
+  standaloneSetTargets: { recommendedWidthRem: PLAYBACK_STANDALONE_SET_TARGETS_WIDTH_REM },
   // 文節の区切りの待機が0でない間だけ、区切りを分割器から受け取る
   usesSegmentation: (options) => options.bunsetsuWaitMs > 0,
 } satisfies SingleAnalyzerPaneParts<PlaybackOptions, PlaybackExtracted>;

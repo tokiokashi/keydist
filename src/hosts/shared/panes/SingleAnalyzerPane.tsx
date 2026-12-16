@@ -135,11 +135,16 @@ export function SingleAnalyzerPane<Options, Extracted>({
       besideTargets.map((beside) => ({
         key: analysisTargetKey(beside),
         target: beside,
-        resolution: resolvePaneInput(beside, setupsById, catalog, overrides, resolvedText),
+        resolution: resolvePaneInput(beside, setupsById, catalog, overrides, resolvedText, segmentationInput),
       })),
-    [besideTargets, setupsById, catalog, overrides, resolvedText],
+    [besideTargets, setupsById, catalog, overrides, resolvedText, segmentationInput],
   );
-  const besideExtractions = useTargetExtractions(cache, analyzer.definition, options, readingLoading ? NO_BESIDE_MEMBERS : besideMembers);
+  const besideExtractions = useTargetExtractions(
+    cache,
+    analyzer.definition,
+    options,
+    readingLoading || segmentationLoading ? NO_BESIDE_MEMBERS : besideMembers,
+  );
   // 表示名は、画面に並ぶ集合（Singleの対象と並べる対象）に対して計算する
   // 集合を選ぶ操作の中の名前も、ここで引く（Singleの対象は集合に入っていても、同じ画面に並ぶ集合の一員として名付ける）
   const besideNamed = useMemo(() => {

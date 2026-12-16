@@ -45,3 +45,43 @@ test('1ステップ進む・戻る・シークができ、再生位置が表示�
   await expect(feature(page).locator('[data-playback-action="forward"]')).toBeDisabled();
   await expect(feature(page).locator('[data-playback-action="toggle"]')).toBeDisabled();
 });
+
+const SINGLE_KEY = 'keydist:single-target-selection';
+const MULTI_KEY = 'keydist:multi-target-selection';
+
+test('並べた配列も、主の配列の再生・一時停止・停止で同時に動く', { tag: PAGE_TAG }, async ({ page }) => {
+  await page.addInitScript(
+    ([singleKey, multiKey]) => {
+      localStorage.setItem(singleKey, JSON.stringify({ version: 1, target: { kind: 'layout', layoutId: 'qwerty' } }));
+      localStorage.setItem(
+        multiKey,
+        JSON.stringify({
+          version: 1,
+          targets: ['dvorak', 'colemak-dh'].map((layoutId) => ({ kind: 'layout', layoutId })),
+          colorSlots: {},
+        }),
+      );
+    },
+    [SINGLE_KEY, MULTI_KEY] as const,
+  );
+  await openPlayback(page);
+  const cells = feature(page).locator('[data-playback-set-target]');
+  await expect(cells).toHaveCount(2);
+  await expect(cells.locator('.playback-keyboard')).toHaveCount(2, { timeout: 10_000 });
+  const cellPositions = async () =>
+    (await cells.locator('[data-playback-set-position]').allTextContents()).map((text) => Number(/^(\d+) /.exec(text.trim())![1]));
+  expect(await cellPositions()).toEqual([0, 0]);
+
+  await feature(page).locator('[data-playback-action="toggle"]').click();
+  await expect.poll(async () => (await cellPositions()).every((value) => value > 0)).toBe(true);
+  expect((await readPosition(page))[0]).toBeGreaterThan(0);
+
+  await feature(page).locator('[data-playback-action="toggle"]').click();
+  const paused = await cellPositions();
+  await page.waitForTimeout(300);
+  expect(await cellPositions()).toEqual(paused);
+
+  await feature(page).locator('[data-playback-action="stop"]').click();
+  expect(await cellPositions()).toEqual([0, 0]);
+  expect((await readPosition(page))[0]).toBe(0);
+});
