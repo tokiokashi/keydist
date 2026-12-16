@@ -35,6 +35,7 @@ export function KanaLayoutApp() {
       onCreate={(id, content) => dispatch(createUserFaceLayoutCommand(() => id, content))}
       onUpdate={(id, content) => dispatch(updateUserFaceLayoutCommand(id, content))}
       onDownload={downloadJson}
+      onDownloadTable={downloadText}
       RomajiLayoutLink={RomajiLayoutLink}
       renderDraftMeasure={(request) => <LayoutDraftMeasure env={measureEnv} request={request} />}
     />

@@ -12,7 +12,7 @@ import { heatmapDrawnKeys } from '../heatmap-keys.ts';
 import { keyDetailTooltip, keyName } from '../key-detail-view.ts';
 import { computeHeatmapExtraction } from './extract.ts';
 import { HEATMAP_FLOW_SOURCE_LABELS } from './options.ts';
-import { heatmapFlowTableModel, heatmapTableModel } from './table-model.ts';
+import { heatmapDistanceTableModel, heatmapFlowTableModel, heatmapTableModel } from './table-model.ts';
 
 const geometry = buildGeometry('row-staggered');
 
@@ -75,4 +75,20 @@ test('2打鍵の線の表(qwerty・asas): 回数は線の太さの元の組数�
     table.rows.map((row) => row.key),
     heatmapFlowSegments(vectors, centers).map((segment) => segment.vector.id),
   );
+});
+
+test('移動距離の表(qwerty・aAa): 移動距離と割合は図のツールチップと同じ値で、行は押下数の表と同じ', () => {
+  const { extracted, source } = setup('aAa');
+  const table = heatmapDistanceTableModel({ ...source, distanceOf: (id) => extracted.keyDistance.get(id) ?? 0, totalDistance: extracted.totalDistance });
+  const presses = heatmapTableModel({ ...source, detailOf: (id) => extracted.keyDetails.merged.get(id), totalPresses: extracted.presses });
+  assert.equal(table.caption, '移動距離');
+  assert.deepEqual(
+    table.rows.map((row) => row.key),
+    presses.rows.map((row) => row.key),
+  );
+  const row = (id: string) => table.rows.find((item) => item.key === id)!;
+  const shift = extracted.keyDistance.get('shift-r') ?? 0;
+  assert.ok(shift > 0);
+  assert.deepEqual(row('shift-r').cells, [shift.toFixed(1), `${((shift / extracted.totalDistance) * 100).toFixed(1)}%`]);
+  assert.deepEqual(row('q').cells, ['0.0', '0.0%']);
 });

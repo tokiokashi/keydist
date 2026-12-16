@@ -30,10 +30,12 @@ export interface FaceLayoutFormProps {
   readonly renderAfterHome?: (context: FaceLayoutKindFieldsContext) => ReactNode;
   /** 保存のボタンの次に出す、下書きを測る欄。保存を止める誤りがある間は、保存する中身の代わりに `undefined` を渡す */
   readonly renderMeasure?: (content: FaceLayoutContent | undefined) => ReactNode;
+  /** JSONの貼り付けと書き出しの次に出す、種類ごとの欄 */
+  readonly renderAfterJson?: (context: FaceLayoutKindFieldsContext) => ReactNode;
 }
 
 /** 書き出すファイルの名前が空の時の既定。 */
-const DEFAULT_FILE_NAME = { kana: 'かな配列', alpha: 'ローマ字配列' } as const;
+export const DEFAULT_FILE_NAME = { kana: 'かな配列', alpha: 'ローマ字配列' } as const;
 
 /**
  * 面で定義する配列の編集欄。名前・面・ホームキー・JSONの貼り付けと書き出しは、かなの種類と英字の種類で共通で、
@@ -48,6 +50,7 @@ export function FaceLayoutForm({
   renderAfterFaces,
   renderAfterHome,
   renderMeasure,
+  renderAfterJson,
 }: FaceLayoutFormProps) {
   const [draft, setDraft] = useState<FaceLayoutDraft>(initial);
   const [faceIndex, setFaceIndex] = useState(0);
@@ -290,6 +293,8 @@ export function FaceLayoutForm({
           {copyResult === 'failed' ? <span className="face-layout-warning">コピーできませんでした。上の欄から選んでコピーしてください</span> : null}
         </div>
       </details>
+
+      {renderAfterJson?.({ draft, setDraft, check })}
 
       <div className="face-layout-actions">
         <button type="submit" data-face-submit disabled={blocked || (!isNew && !dirty)}>

@@ -131,7 +131,7 @@ const keyName = (key: string): string => `${physicalKeyDisplayLabel(key)}（${ke
 const quotedString = (value: unknown): string | undefined => (typeof value === 'string' ? `「${value}」` : undefined);
 
 /** 面の名前。利用者は面を並びの順で数える。 */
-const faceLabel = (index: number): string => `面${index + 1}`;
+export const faceLabel = (index: number): string => `面${index + 1}`;
 
 type Parsed<T> = { readonly ok: true; readonly value: T } | { readonly ok: false };
 

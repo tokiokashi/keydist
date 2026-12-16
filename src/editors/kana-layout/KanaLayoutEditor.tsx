@@ -9,6 +9,7 @@ import { isKanaFaceUserLayout, type UserLayout } from '#input/layouts/user-layou
 import type { FingerAssignment } from '#input/shapes/geometry.ts';
 import { useHistoryShortcuts } from '#ui/primitives/use-history-shortcuts.ts';
 import { FaceLayoutForm, type FaceLayoutKindFieldsContext } from '../face-layout/FaceLayoutForm.tsx';
+import { GoogleImeTableSection } from './GoogleImeTableSection.tsx';
 import { KANA_LAYOUT_LABEL } from './label.ts';
 import './kana-layout.css';
 
@@ -29,6 +30,8 @@ export interface KanaLayoutEditorProps {
   readonly onUpdate: (id: string, content: FaceLayoutContent) => void;
   /** 書き出したJSONをファイルとして保存する。ブラウザの保存は `editors` が持てないので、appが渡す。 */
   readonly onDownload: (filename: string, text: string) => void;
+  /** 書き出したGoogle日本語入力のローマ字テーブルを、テキストのファイルとして保存する。 */
+  readonly onDownloadTable: (filename: string, text: string) => void;
   /** ローマ字配列の画面へのリンク。ルーターを使えるのは `app` だけなので、`app` が渡す */
   readonly RomajiLayoutLink: ComponentType<{ readonly children: ReactNode }>;
   /** 下書きを保存済みの版と並べて測る欄。条件の解決と計算は `editors` が持てないので、`app` が渡す */
@@ -109,6 +112,7 @@ export function KanaLayoutEditor({
   onCreate,
   onUpdate,
   onDownload,
+  onDownloadTable,
   RomajiLayoutLink,
   renderDraftMeasure,
 }: KanaLayoutEditorProps) {
@@ -255,6 +259,7 @@ export function KanaLayoutEditor({
             renderMeasure={(content) =>
               renderDraftMeasure({ savedLayoutId: layout?.id, draft: content === undefined ? undefined : { form: 'face', content } })
             }
+            renderAfterJson={(context) => <GoogleImeTableSection {...context} onDownload={onDownloadTable} />}
           />
         </>
       )}
