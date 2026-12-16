@@ -41,6 +41,7 @@ function assets(overrides: SettingsCascadeOverrides = emptyCascadeOverrides()): 
   return {
     setupLibrary,
     fingerAssignments: [],
+    userShapes: [],
     comboSets: [],
     textLibrary: emptyTextLibrary(),
     standaloneTextSelection: initialTextSelection(),

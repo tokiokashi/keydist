@@ -23,6 +23,7 @@ import { importWorkspacesCommand, mergeWorkspaces, missingWorkspaceReferences, t
 const HOLDINGS: WorkspaceReferenceHoldings = {
   setupLibrary: { setups: [], overrides: emptyCascadeOverrides() },
   userLayouts: [],
+  userShapes: [],
   fingerAssignments: [],
   userRomajiRules: [],
   textLibrary: emptyTextLibrary(),
