@@ -232,11 +232,11 @@ export function PhysicalShapeEditor({
                       <>
                         <NumberOptionField
                           label="右手が始まる列"
-                          binding={resettable(shape.splitAt, Math.min(DEFAULT_SPLIT_AT, columnCount), '既定値', (next) =>
-                            commit(setSplitAt(shape, next)),
+                          binding={resettable(shape.splitAt + 1, Math.min(DEFAULT_SPLIT_AT, columnCount) + 1, '既定値', (next) =>
+                            commit(setSplitAt(shape, next - 1)),
                           )}
-                          min={0}
-                          max={columnCount}
+                          min={1}
+                          max={columnCount + 1}
                           step={1}
                           integer
                           unit="列目"
@@ -292,9 +292,9 @@ export function PhysicalShapeEditor({
                       <div className="physical-shape-thumb" key={thumb.id}>
                         <NumberOptionField
                           label={`${physicalKeyDisplayLabel(thumb.id, standard)}の列`}
-                          binding={plain(thumb.col, (next) => commit(setThumbPosition(shape, thumb.id, { col: next })))}
-                          min={-SHAPE_LIMITS.thumbCol}
-                          max={SHAPE_LIMITS.thumbCol}
+                          binding={plain(thumb.col + 1, (next) => commit(setThumbPosition(shape, thumb.id, { col: next - 1 })))}
+                          min={-SHAPE_LIMITS.thumbCol + 1}
+                          max={SHAPE_LIMITS.thumbCol + 1}
                           step={STAGGER_STEP}
                           unit="列目"
                         />
