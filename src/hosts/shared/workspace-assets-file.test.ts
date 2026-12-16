@@ -472,7 +472,7 @@ test('テキスト同梱: テキストの無い手元へ読み込むと、同じ
     ['おはよう'],
   );
   assert.deepEqual(plan.entries()?.[0]?.missing, []);
-  assert.ok(workspaceImportResultText(plan.entries()!, [], plan.assetEntries()).summary.includes('同梱の資産1件を足しました'));
+  assert.ok(workspaceImportResultText(plan.entries()!, [], plan.assetEntries()).summary.includes('同梱のデータ1件を追加しました'));
 });
 
 test('テキスト同梱: 同じidで本文の違うテキストが手元にあれば、手元を残して別のidで足し、Workspaceはそちらを指す', () => {
