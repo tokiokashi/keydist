@@ -29,12 +29,14 @@ const NO_LINE_COLUMNS: ReadonlySet<ComparisonColumnId> = new Set<ComparisonColum
   'actionsPerUnit',
 ]);
 
-/** 左右の手で全体を分ける割合の列。50%が左右の均等の位置になるのはこの2列だけ。 */
-const HAND_SHARE_COLUMNS: readonly ComparisonColumnId[] = ['rightHandPressShare', 'rightHandDistanceShare'];
+/** 左右の手で全体を分ける割合の列。50%が左右の均等の位置になるのはこの3列だけ。 */
+const HAND_SHARE_COLUMNS = ['rightHandPressShare', 'rightHandDistanceShare', 'rightHandActionShare'] as const satisfies readonly ComparisonColumnId[];
+
+export type HandShareColumn = (typeof HAND_SHARE_COLUMNS)[number];
 
 /** 50%が左右の均等の位置になる列か。 */
-export function isHandShareColumn(column: ComparisonColumnId): boolean {
-  return HAND_SHARE_COLUMNS.includes(column);
+export function isHandShareColumn(column: ComparisonColumnId): column is HandShareColumn {
+  return (HAND_SHARE_COLUMNS as readonly ComparisonColumnId[]).includes(column);
 }
 
 /**
@@ -52,6 +54,7 @@ export const SCATTER_PRESET_IDS = [
   'hand',
   'handRates',
   'handShare',
+  'handActionRhythm',
   'free',
 ] as const;
 export type ScatterPresetId = (typeof SCATTER_PRESET_IDS)[number];
@@ -82,6 +85,7 @@ export const SCATTER_PRESET_AXES: Readonly<Record<Exclude<ScatterPresetId, 'free
   hand: { x: 'handSwitches', y: 'handContinuations' },
   handRates: { x: 'sameHandContinuationRate', y: 'sameFingerRate' },
   handShare: { x: 'rightHandPressShare', y: 'rightHandDistanceShare' },
+  handActionRhythm: { x: 'rightHandActionShare', y: 'sameHandContinuationRate' },
   movedPress: { x: 'movedPressShare', y: 'perMovedPressUnits' },
   charsPerAction: { x: 'textCharsPerAction', y: 'actionsPerUnit' },
   textDistance: { x: 'actionsPerTextChar', y: 'meanPerStroke' },
@@ -104,6 +108,7 @@ export function scatterPresetLabels(language: TextLanguage): Readonly<Record<Sca
     hand: label('hand'),
     handRates: label('handRates'),
     handShare: label('handShare'),
+    handActionRhythm: label('handActionRhythm'),
     movedPress: label('movedPress'),
     textDistance: label('textDistance'),
     charsPerAction: `コスパ（${axisPlotTitle(SCATTER_PRESET_AXES.charsPerAction.x, language)}）と${axisName(SCATTER_PRESET_AXES.charsPerAction.y, language)}`,
@@ -122,6 +127,7 @@ export function scatterPresetDescriptions(language: TextLanguage): Readonly<Reco
     hand: `${n('handSwitches')}と${n('handContinuations')}から、${n('sameHandContinuationRate')}がどう決まるかを見ます。`,
     handRates: `${n('sameHandContinuationRate')}と${n('sameFingerRate')}を並べて、手と指の続き方を見ます。`,
     handShare: `${n('rightHandPressShare')}と${n('rightHandDistanceShare')}で、右手が受け持つ割合を押すキーの数と距離の2つで比べます。左右の偏りを見る図です。`,
+    handActionRhythm: `${n('rightHandActionShare')}と${n('sameHandContinuationRate')}で、左右の手がアクションを受け持つ偏りと、手が交互に動くか同じ手が続くかを並べて見ます。`,
     movedPress: `${n('movedPressShare')}と${n('perMovedPressUnits')}から、${n('perPressUnits')}がどう決まるかを見ます。`,
     charsPerAction: `${n('textCharsPerAction')}と${n('actionsPerUnit')}から、${n('textCharsPerUnit')}がどう決まるかを見ます。大きいほど手間が少ない向きの2軸で、既定の図の逆の向きです。`,
     textDistance: `${n('unitsPerTextChar')}を、${n('actionsPerTextChar')}と${n('meanPerStroke')}に分けて見ます。`,

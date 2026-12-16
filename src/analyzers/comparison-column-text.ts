@@ -27,6 +27,7 @@ export const COMPARISON_COLUMN_IDS = [
   'adjacentStdDev',
   'rightHandDistanceShare',
   'rightHandPressShare',
+  'rightHandActionShare',
   'movedPressShare',
   'perMovedPressUnits',
   'textCharsPerAction',
@@ -92,6 +93,7 @@ export const COMPARISON_COLUMN_GROUP: Readonly<Record<ComparisonColumnId, Compar
   adjacentStdDev: GROUP.finger,
   rightHandDistanceShare: GROUP.hands,
   rightHandPressShare: GROUP.hands,
+  rightHandActionShare: GROUP.hands,
   sameHandContinuationRate: GROUP.hands,
   handSwitches: GROUP.hands,
   handContinuations: GROUP.hands,
@@ -198,6 +200,11 @@ function buildColumnText(language: TextLanguage, script: KanaScript): Readonly<R
     rightHandPressShare: {
       label: '右手キー率',
       description: '右手（親指を含む5本）が押したキーの数を、押した全部のキーの数で割った割合（%）。左手は100%から引いた値。',
+    },
+    rightHandActionShare: {
+      label: '右手アクション率',
+      description:
+        '左右の手がアクションに加わった延べの回数のうち、右手の割合（%）。両手で押すアクションは左右の両方に1回ずつ数えます。親指以外のキーを押すアクションは親指を手に数えず、親指だけを押すアクションは親指の手で数えます。左手は100%から引いた値。',
     },
     movedPressShare: {
       label: '移動ありキー率',
@@ -330,6 +337,7 @@ export const COMPARISON_COLUMN_FORMAT: Readonly<Record<ComparisonColumnId, (valu
   adjacentStdDev: fixed(3),
   rightHandDistanceShare: percent,
   rightHandPressShare: percent,
+  rightHandActionShare: percent,
   movedPressShare: percent,
   perMovedPressUnits: fixed(3),
   textCharsPerAction: fixed(3),

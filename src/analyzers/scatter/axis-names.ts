@@ -81,6 +81,7 @@ const SPECS: Readonly<Record<ComparisonColumnId, AxisNameSpec>> = {
   adjacentStdDev: { name: () => '隣り合う指の間隔のばらつき', unit: 'u' },
   rightHandDistanceShare: { unit: '%' },
   rightHandPressShare: { unit: '%' },
+  rightHandActionShare: { unit: '%' },
   movedPressShare: { unit: '%' },
   perMovedPressUnits: { name: () => '移動を伴う押下1回の移動距離', unit: 'u', axisLabel: columnLabel('perMovedPressUnits') },
   textCharsPerAction: { name: (_k, language) => `1アクションで打てる${textCharPrefixOf(language)}文字数`, axisLabel: columnLabel('textCharsPerAction') },

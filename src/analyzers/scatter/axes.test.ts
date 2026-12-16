@@ -70,6 +70,7 @@ const IDENTITY_COLUMNS: readonly ComparisonColumnId[] = [
   'sameHandContinuationRate',
   'rightHandPressShare',
   'rightHandDistanceShare',
+  'rightHandActionShare',
   'movedPressShare',
   'perMovedPressUnits',
   'textCharsPerAction',
@@ -146,8 +147,8 @@ test('組み込みの全配列: 用意する組み合わせのうち線を引く
   for (const [preset, axes] of Object.entries(SCATTER_PRESET_AXES) as Array<
     [keyof typeof SCATTER_PRESET_AXES, (typeof SCATTER_PRESET_AXES)[keyof typeof SCATTER_PRESET_AXES]]
   >) {
-    if (preset === 'handShare' || preset === 'handRates') {
-      // 左右のキーと距離の割合、同じ手が続く割合と同指率は、恒等式で結ばれる3つ目の量が無く、線を引かない
+    if (preset === 'handShare' || preset === 'handActionRhythm' || preset === 'handRates') {
+      // 左右の割合の2つの組、同じ手が続く割合と同指率は、恒等式で結ばれる3つ目の量が無く、線を引かない
       assert.equal(scatterContour(axes.x, axes.y, 100, 'ja'), undefined);
       continue;
     }
@@ -447,7 +448,20 @@ test('組み込みの全配列: コスパ×アクション/uが文字/uと、コ
 test('組み合わせの一覧の並び: 見る量のまとまりで並び、既定の組み合わせが先頭で、自由選択が最後', () => {
   assert.deepEqual(
     [...SCATTER_PRESET_IDS],
-    ['distance', 'textDistance', 'charsPerAction', 'press', 'perPress', 'movedPress', 'sameFinger', 'hand', 'handRates', 'handShare', 'free'],
+    [
+      'distance',
+      'textDistance',
+      'charsPerAction',
+      'press',
+      'perPress',
+      'movedPress',
+      'sameFinger',
+      'hand',
+      'handRates',
+      'handShare',
+      'handActionRhythm',
+      'free',
+    ],
   );
 });
 
@@ -580,6 +594,7 @@ test('細い線の量: 用意した組み合わせは、移動ありキーの割
       ['hand', true],
       ['handRates', undefined],
       ['handShare', undefined],
+      ['handActionRhythm', undefined],
     ],
   );
   // 自由選択: 線の量が他の列から導かれる組でも、同じ規則で決まる
@@ -611,8 +626,8 @@ test('同じ手が続く割合と同指率の組: 軸は横が同じ手が続く
   assert.equal(isHandShareColumn('sameFingerRate'), false);
 });
 
-test('50%の線を引く列: 右手距離率と右手キー率だけ', () => {
-  assert.deepEqual(COMPARISON_COLUMN_IDS.filter(isHandShareColumn), ['rightHandDistanceShare', 'rightHandPressShare']);
+test('50%の線を引く列: 右手距離率と右手キー率と右手アクション率だけ', () => {
+  assert.deepEqual(COMPARISON_COLUMN_IDS.filter(isHandShareColumn), ['rightHandDistanceShare', 'rightHandPressShare', 'rightHandActionShare']);
 });
 
 /** 線の量が、点から決まる軸の範囲の中で0以下の値を取るか。格子の上で値を走査して確かめる。 */

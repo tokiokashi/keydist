@@ -251,6 +251,15 @@ test('50%の線の説明: 軸の片方だけが右手の割合の時は、その
   }
 });
 
+test('50%の線の説明: 右手アクション率を含む2軸では、区画をアクションで読み、同じキーから作った値とは言わない', () => {
+  const notes = scatterQuantityHelp({ x: 'rightHandPressShare', y: 'rightHandActionShare' }, undefined, 'ja').help.notes;
+  assert.ok(notes.some((note) => note.includes('右上は押すキーの数もアクションも右手寄り')));
+  assert.ok(notes.some((note) => note.includes('右手アクション率は左右の手がアクションに加わった延べの回数のうち右手の割合')));
+  assert.ok(!notes.some((note) => note.includes('同じキーを右手と左手に分けて')));
+  const onY = scatterQuantityHelp({ x: 'perCharUnits', y: 'rightHandActionShare' }, undefined, 'ja').help.notes;
+  assert.ok(onY.some((note) => note.startsWith('縦軸の50%の位置に線を引いています。')));
+});
+
 test('図の下のキャプション: 縦軸の量と横軸の量の関係を、軸の名前から単位を除いた言葉で言い切る', () => {
   assert.equal(scatterCaption(SCATTER_PRESET_AXES.distance, 'ja'), '1アクションの移動距離 vs. 1カナ換算のアクション数');
   assert.equal(scatterCaption(SCATTER_PRESET_AXES.handShare, 'ja'), '右手距離率 vs. 右手キー率');

@@ -19,7 +19,13 @@ function bothHandPairShare(handRhythm: HandRhythmAggregate): number {
   return pairs === 0 ? 0 : (handRhythm.bothHandPairs / pairs) * 100;
 }
 
-/** `Metrics`と`Trace`から全列を読み出す純関数。Bigramの組の種類数の2列とHand Rhythmの9列だけ`Trace`から数え、他の列は`Metrics`を写す。 */
+/** 右手が加わったアクションの割合（%）。分母は左右の手が加わった延べの回数で、両手のアクションは左右の両方に数える。分母が0なら0。 */
+function rightHandActionShare(handRhythm: HandRhythmAggregate): number {
+  const { left, right } = handRhythm.strokesByHand;
+  return left + right === 0 ? 0 : (right / (left + right)) * 100;
+}
+
+/** `Metrics`と`Trace`から全列を読み出す純関数。Bigramの組の種類数の2列とHand Rhythmの10列だけ`Trace`から数え、他の列は`Metrics`を写す。 */
 export function computeComparisonRowValues(metrics: Metrics, trace: Trace): ComparisonRowValues {
   const bigrams = countBigramCombinations(trace);
   // Hand Rhythmの値は`Trace`だけで決まる。集計が持つ条件のスナップショットには、`Trace`を生成したTrigger realizationとAction realizationのPolicyを渡す。
@@ -43,6 +49,7 @@ export function computeComparisonRowValues(metrics: Metrics, trace: Trace): Comp
     adjacentStdDev,
     rightHandDistanceShare: rightHandShare(metrics.perFinger),
     rightHandPressShare: rightHandShare(metrics.perFingerPresses),
+    rightHandActionShare: rightHandActionShare(handRhythm),
     movedPressShare: metrics.movedPressShare,
     perMovedPressUnits: metrics.perMovedPressUnits,
     // 分母が0の時は比が定まらない。0を当てはめず、表では「—」、散布図では点を描かない。

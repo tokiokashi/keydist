@@ -74,6 +74,7 @@ test('computeComparisonRowValues: interpretation/metrics.tsを同条件で直接
   const {
     rightHandDistanceShare,
     rightHandPressShare,
+    rightHandActionShare,
     movedPressShare,
     perMovedPressUnits,
     textCharsPerAction,
@@ -133,6 +134,7 @@ test('computeComparisonRowValues: interpretation/metrics.tsを同条件で直接
   assert.equal(alternationCoverage, handRhythm.alternation.coverage.rate * 100);
   assert.equal(sameHandContinuationRate, handRhythm.continuationRate * 100);
   assert.equal(handSwitches, handRhythm.switches);
+  assert.equal(rightHandActionShare, (handRhythm.strokesByHand.right / (handRhythm.strokesByHand.left + handRhythm.strokesByHand.right)) * 100);
   assert.equal(handContinuations, handRhythm.continuations);
   assert.equal(bothHandPairShare, 0);
   assert.equal(bothHandStrokes, 0);
@@ -255,6 +257,27 @@ test('右手の割合: 指ごとの距離のAnalyzerの右手の小計と同じ�
     const row = computeComparisonRowValues(metrics, cache.getTrace(resolution.input).trace);
     assert.ok(Math.abs(row.rightHandDistanceShare - right.distanceShare * 100) < 1e-9, text);
     assert.ok(Math.abs(row.rightHandPressShare - right.pressShare * 100) < 1e-9, text);
+  }
+});
+
+test('右手アクション率: 層キーも同時押しも使わない打鍵では、右手キー率と一致する', () => {
+  for (const text of ['hello world', 'the quick brown fox jumps over the lazy dog', 'asdf']) {
+    const setup: Setup = { id: 'setup-a', number: 1, layoutId: 'qwerty', shapeId: 'row-staggered' };
+    const resolution = resolveEngineInput({
+      target: { kind: 'setup', setupId: setup.id },
+      setups: new Map([[setup.id, setup]]),
+      catalog: CATALOG,
+      userLayouts: new Map(),
+      overrides: EMPTY_SETTINGS_OVERRIDES,
+      text,
+      language: 'en',
+    });
+    assert.ok(resolution.ok);
+    if (!resolution.ok) return;
+    const cache = createEngineCache();
+    const { metrics } = cache.getInterpretation(resolution.input);
+    const row = computeComparisonRowValues(metrics, cache.getTrace(resolution.input).trace);
+    assert.ok(Math.abs(row.rightHandActionShare - row.rightHandPressShare) < 1e-9, text);
   }
 });
 

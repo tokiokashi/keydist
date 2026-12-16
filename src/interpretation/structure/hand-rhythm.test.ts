@@ -102,6 +102,19 @@ test('両手の同時出力と両手の混在を分け、両手を含む組も�
   assert.equal(aggregate.continuationRate, 4 / 6);
 });
 
+test('手ごとのStrokeの数: 両手のStrokeは左右に1つずつ数え、手の集合が空のStrokeは数えない', () => {
+  const { aggregate } = analyzeHandRhythm([
+    stroke(L('LI')),
+    stroke(L('LM')),
+    stroke(L('LI'), R('RI')), // 両手: 左右に1つずつ
+    stroke(R('RI')),
+    stroke(L('LI'), R('RT')), // 親指を外すので左手だけ
+    stroke(R('RT')), // 親指だけなので右手
+    stroke(), // 押下が無いので数えない
+  ]);
+  assert.deepEqual(aggregate.strokesByHand, { left: 4, right: 3 });
+});
+
 test('左手→両手→右手は、左手→両手が切り替え0.5・継続0.5、両手→右手が継続1', () => {
   const result = analyzeHandRhythm([stroke(L()), stroke(L('LM'), R()), stroke(R('RM'))]);
   assert.deepEqual(weightsOf(result), [
