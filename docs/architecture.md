@@ -362,7 +362,7 @@ Workspaceで並べたペインは、同じキー（Analyzerと見る量。例: `
 
 ### テキスト別の比較（同梱のテキストを1本ずつ測った値を並べる、もう1つのMulti）
 
-同梱の日本語のテキストのうち、混合を除く13本（青空文庫の4作品とWikipediaの9分野）を1本ずつ、配列・Setupごとに同じ条件で測った値を並べるMulti（`analyzers/text-comparison/`）。横軸にテキスト、縦軸に選んだ量を取って配列ごとに点を線でつなぐ図と、行が配列・列がテキストの表を出す。判断は `docs/adr/0042-text-set-prepared-by-host.md`。距離モデルは変えない。
+同梱の日本語のテキストのうち、混合を除く13本（青空文庫の4作品とWikipediaの9分野）を1本ずつ、配列・Setupごとに同じ条件で測った値を並べるMulti（`analyzers/text-comparison/`）。横軸にテキスト、縦軸に選んだ量を取って配列ごとに点を線でつなぐ図と、行が配列・列がテキストの表を出す。判断は `docs/adr/0043-text-set-prepared-by-host.md`。距離モデルは変えない。
 
 - **テキストの組は器が用意する。** Analyzerは測るテキストの組を `SetAnalyzerPaneParts.textSet`（組み込みのテキストの並び）で宣言する。器（`hosts/shared/text-set.ts` の `useTextSet`）は、本文を `CorpusBodyLoaderContext` で取得し、`ReadingSource` で読みに直し、`TextLibrary` が持つ組み込みのテキストの読みの直し（表記ごと・語ごと）を当てる。評価に渡すテキストと同じ関数（`evaluationText`）で、記号の区切り（`comboBarriers`）と読みに置き換えた語（`notationWords`）を付けた `SourceText` を作る。組は `resolveEngineInput` の `textSet` から `ExtractionAssets.textSet` に載り、Workerへは他の資産と同じく構造化複製で渡る。テキストを解析した結果はモジュールの中に持ち、同じ本文を2つのペインで解析し直さない
 - **用意が済むまで依頼を出さない。** 13本の全部が値を出せるか失敗かに決まるまで、ペインは本文を取得中か読みに直している間の文（`PaneFrame` の `preparing`）だけを出し、途中の値を出さない。本文を取得できなかったテキストと読みに直せなかったテキストは、その列だけ値を出さず、列の名前と、図の上のまとめた知らせで示す。取得に失敗した本文は他の画面と同じく試し直さない
