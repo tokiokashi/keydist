@@ -1443,9 +1443,12 @@ start Strokeがpivotでも除外しない。この非対称は「直後に反転
 という分類規則であり、Timing / Calibration判定ではない。
 
 ```
-LongRoll ∩ TwoRoll = ∅
+LongRollの遷移 ∩ TwoRollの遷移 = ∅
 AnyRoll = LongRoll ∪ TwoRoll
 ```
+
+排他なのは遷移の集合で、Strokeの集合ではない。LongRollの最後のStrokeが、逆向きのTwoRollの最初のStrokeになることがある。
+AnyRollのStrokeは2つのStrokeの和集合で、§10.6のcoverageは重なったStrokeを1回だけ数える。
 
 Stroke spanから対応Transitionを得る変換は共通helperへ集約し、後段が個別に
 off-by-one変換を実装しない。
@@ -2308,7 +2311,7 @@ Strokeがトリガーとして挙げたキーをトリガーとして数え、�
 - **LongRollが覆う割合**: §10.6の `roll.longRoll` のcoverage × 100（%）
 - **TwoRollの件数**: §10.4のTwoRollの組の数。0件なら0
 - **TwoRollが覆う割合**: §10.6の `roll.twoRoll` のcoverage × 100（%）
-- **Rollが覆う割合**: §10.6の `roll.anyRoll` のcoverage × 100（%）。LongRollとTwoRollは遷移を共有しないが、LongRollの最後のStrokeが逆向きのTwoRollの最初のStrokeになることがある。そのStrokeは1回だけ数えるので、Rollが覆う割合は2つの割合の和以下になる
+- **Rollが覆う割合**: §10.6の `roll.anyRoll` のcoverage × 100（%）。LongRollとTwoRollは遷移を共有しないが、§10.4のとおり同じStrokeを含むことがある。そのStrokeは1回だけ数えるので、Rollが覆う割合は2つの割合の和以下になる
 - **Arpeggioの件数**: §10.5のArpeggioSpanの数。重なるSpanも1件ずつ数える
 - **Arpeggioの平均の長さ**: ArpeggioSpanの長さ（Stroke数）の平均。Spanが0件の時は値が無い
 - **Arpeggioが覆う割合**: §10.6の `arpeggio.coverage` × 100（%）
