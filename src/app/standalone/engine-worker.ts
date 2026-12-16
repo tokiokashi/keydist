@@ -4,6 +4,7 @@ import type { EngineWorkerRequest, EngineWorkerResponse } from '#engine/worker-p
 import { bigramFlowDefinition } from '#analyzers/bigram-flow/extract.ts';
 import { fingerDistanceDefinition } from '#analyzers/finger-distance/extract.ts';
 import { handRhythmDefinition } from '#analyzers/hand-rhythm/extract.ts';
+import { structureDefinition } from '#analyzers/structure/extract.ts';
 import { heatmapDefinition } from '#analyzers/heatmap/extract.ts';
 import { heatmapLayersDefinition } from '#analyzers/heatmap-layers/extract.ts';
 import { keymapDefinition } from '#analyzers/keymap/extract.ts';
@@ -33,6 +34,7 @@ const handle = createEngineWorkerHandler(createEngineCache(), {
     bigramFlowDefinition,
     fingerDistanceDefinition,
     handRhythmDefinition,
+    structureDefinition,
     heatmapDefinition,
     heatmapLayersDefinition,
     layerComboPressesDefinition,

@@ -1440,9 +1440,12 @@ start Strokeがpivotでも除外しない。この非対称は「直後に反転
 という分類規則であり、Timing / Calibration判定ではない。
 
 ```
-LongRoll ∩ TwoRoll = ∅
+LongRollの遷移 ∩ TwoRollの遷移 = ∅
 AnyRoll = LongRoll ∪ TwoRoll
 ```
+
+排他なのは遷移の集合で、Strokeの集合ではない。LongRollの最後のStrokeが、逆向きのTwoRollの最初のStrokeになることがある。
+AnyRollのStrokeは2つのStrokeの和集合で、§10.6のcoverageは重なったStrokeを1回だけ数える。
 
 Stroke spanから対応Transitionを得る変換は共通helperへ集約し、後段が個別に
 off-by-one変換を実装しない。
@@ -2323,6 +2326,39 @@ Strokeがトリガーとして挙げたキーをトリガーとして数え、�
 §11.2の右手のキーの割合は押下を数えるので、同時押しで1アクションに押すキーの数が手によって違うと、押下の偏りとアクションの偏りは一致しない。
 親指の扱いは§11.2の右手のキーの割合と同じなので、親指シフトで押す親指は、どちらの割合にも入らない。各Strokeで数えるキーが1つなら、右手アクション率は右手のキーの割合と一致する。
 値は `Trace` だけで決まり、`Trace` を変える条件（距離と同じ条件、§12.3）を変えると値も変わる。
+
+**11.14 打鍵の構造の量**
+
+§10.2〜§10.6の構造の区間・出来事と集計から、次の量を出す。新しい判定は足さず、どれも構造解析の結果の数と、その数どうしの割り算だけで決まる。優劣は付けず、量どうしを足し合わせた値も作らない。
+画面ではStrokeを「アクション」と呼ぶ。分母の全Stroke数は、§10.6の集計の `strokeCount` である。アクションの割合と折り返しのアクションの割合は、全Strokeが0件なら0とする。
+
+- **LongRollの件数**: §10.4のLongRollの区間の数。0件なら0
+- **LongRollのアクションの割合**: §10.6の `roll.longRoll` のcoverage × 100（%）
+- **TwoRollの件数**: §10.4のTwoRollの組の数。0件なら0
+- **TwoRollのアクションの割合**: §10.6の `roll.twoRoll` のcoverage × 100（%）
+- **Rollのアクションの割合**: §10.6の `roll.anyRoll` のcoverage × 100（%）。LongRollとTwoRollは遷移を共有しないが、§10.4のとおり同じStrokeを含むことがある。そのStrokeは1回だけ数えるので、Rollのアクションの割合は2つの割合の和以下になる
+- **Arpeggioの件数**: §10.5のArpeggioSpanの数。重なるSpanも1件ずつ数える
+- **Arpeggioの平均の長さ**: ArpeggioSpanの長さ（Stroke数）の平均。Spanが0件の時は値が無い
+- **Arpeggioのアクションの割合**: §10.6の `arpeggio.coverage` × 100（%）
+- **Redirectの件数**: §10.3のRedirectEventの数
+- **折り返しのアクションの割合**: §10.6の `redirect.pivots` のcoverage × 100（%）。RedirectEventのpivotのStrokeだけを分子に数える。区間全体を数えるRollやArpeggioの割合とは数える範囲が違う
+- **Chainの中の遷移**: §10.2のHandTransitionの数と、§10.6の `directionalTransitions` の内訳。内訳は次の5つで、合計がHandTransitionの数に等しい。内訳の割合は、それぞれの数 / HandTransitionの数 × 100（%）。HandTransitionが0件なら0
+  - 内向き: 候補の向きが全部inward
+  - 外向き: 候補の向きが全部outward
+  - 同じ指: 候補の向きが全部same
+  - 混在: 2種類以上の向きの候補を持つ
+  - 向きなし: 候補を持たない
+
+Arpeggioのアクションの割合は、`ArpeggioInterpretation` が既定の時、Rollのアクションの割合を超えない。既定のArpeggioSpanは、親指を含むものを除いたLongRollとTwoRollそのものだからである。
+親指を含むRollが無ければ、2つの割合は一致する。既定と違う解釈では、Arpeggioの件数・平均の長さ・アクションの割合だけが動く。
+
+§10.2のSFB event（`sfb`）は、独立の量として出さない。§11.7の同指連続回数と同じ名前になるが、Chainの中だけを数え、同じキーの連打も含む別の量だからである。
+既定のチェーンの区切り（`breakOnSameFinger`）では、§11.7が数える親指以外の同指の移動でChainが切れる。そのため既定で同じ指の遷移に残るのは、同じキーの連打と親指の遷移である。
+sameの候補を含むHandTransitionは、内訳の同じ指か混在に入る。
+
+Chainの中の遷移の内向き・外向きは、Bigram Flowの内向き・外向きと、向きの決め方が同じで、数える範囲が違う。どちらも§10.2のfinger rankで向きを決めるが、Bigram FlowはChainの境界で区切らない。
+
+値は `Trace` と、解釈の `ChainInterpretation` / `ArpeggioInterpretation` で決まる。条件（§12.3）のチェーンの区切りとアルペジオを変えると、Traceと距離は変わらずに、これらの値だけが変わる。
 
 ## 12. 数値の性質
 

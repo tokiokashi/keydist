@@ -39,3 +39,6 @@ export function inputUnitNoteOf(language: TextLanguage, script: KanaScript = 'hi
 export function textCharPrefixOf(language: TextLanguage): string {
   return language === 'ja' ? '変換後の' : '';
 }
+
+/** アクションの数を単位付きで出す。 */
+export const formatActionCount = (count: number): string => `${count}アクション`;

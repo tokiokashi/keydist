@@ -1,0 +1,160 @@
+.structure-feature {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.structure-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.4rem;
+}
+
+.structure-heading h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.structure-values {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 1.2rem;
+  margin: 0 0 0.6rem;
+  max-width: 32rem;
+  font-size: 0.8rem;
+}
+
+/* 項目の組を1つの行として扱う。dlの直下のdivで、値は右に寄せず読み順どおり並べる */
+.structure-item {
+  display: contents;
+}
+
+.structure-item dt {
+  color: var(--text-muted);
+}
+
+.structure-item dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-elements,
+.structure-transitions {
+  margin: 0;
+  max-width: 32rem;
+}
+
+.structure-elements figcaption,
+.structure-transitions figcaption {
+  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.structure-element-row {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr) 3.6em 4em;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 1.4rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 棒の長さは0〜100%の割合そのもの。全部の行で同じ目盛りにし、行どうしを長さで比べられるようにする */
+.structure-element-track {
+  display: block;
+  height: 0.7rem;
+  background: var(--surface-muted);
+  border-radius: 2px;
+}
+
+/* 棒は値の大きさを示すだけの中立な1色。最大や最小を強調しない。 */
+.structure-element-fill {
+  display: block;
+  height: 100%;
+  min-width: 1px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.structure-element-label {
+  white-space: nowrap;
+}
+
+.structure-element-rate {
+  text-align: right;
+}
+
+.structure-element-count {
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.structure-transition-bar {
+  display: flex;
+  height: 0.9rem;
+  background: var(--surface-muted);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.structure-transition-segment {
+  display: block;
+  height: 100%;
+  min-width: 1px;
+}
+
+.structure-transition-legend {
+  display: grid;
+  grid-template-columns: max-content max-content max-content max-content;
+  gap: 0.15rem 0.6rem;
+  align-items: center;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-transition-legend li {
+  display: contents;
+}
+
+.structure-transition-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+}
+
+.structure-transition-count,
+.structure-transition-share {
+  text-align: right;
+}
+
+.structure-transition-share {
+  color: var(--text-muted);
+}
+
+/* 内向き・外向きはBigram Flowと同じ系統の色（緑・紫）、同じ指は打鍵再生の同指と同じ系統の赤にする */
+.structure-transition-inward {
+  background: var(--series-3);
+}
+
+.structure-transition-outward {
+  background: var(--series-7);
+}
+
+.structure-transition-same {
+  background: var(--series-8);
+}
+
+.structure-transition-mixed {
+  background: var(--series-4);
+}
+
+.structure-transition-empty {
+  background: var(--text-muted);
+}
