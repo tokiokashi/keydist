@@ -364,11 +364,6 @@ function LayoutDiffSection({
             // biome-ignore lint/suspicious/noArrayIndexKey: 面は配置から作り直す一覧で、並べ替えず、同じ名前の面が並びうる
             <FaceDiffFigure key={`${diff.label}-${index}`} diff={diff} keys={keys} geometry={geometry} />
           ))}
-          {changed.length === 0 ? (
-            <p className="keymap-empty" role="status">
-              出力が違うキーはありません。
-            </p>
-          ) : null}
           {same.length === 0 ? null : (
             <p className="keymap-empty" data-keymap-diff-same>
               違いが無い面: {same.map((diff) => diff.label).join('、')}
