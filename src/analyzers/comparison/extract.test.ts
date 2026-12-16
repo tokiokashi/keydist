@@ -237,7 +237,7 @@ test('Hand Rhythmの列: 打鍵が無い入力では、割合と件数が0で、
   assert.ok(Number.isNaN(row.alternationMaxLength));
 });
 
-test('右手の割合: 指ごとの距離のAnalyzerの右手の小計と同じ値（%）になる', () => {
+test('右手距離率: 指ごとの距離のAnalyzerの右手の小計と同じ値（%）になる', () => {
   for (const text of ['hello world', 'the quick brown fox jumps over the lazy dog', 'asdf']) {
     const setup: Setup = { id: 'setup-a', number: 1, layoutId: 'qwerty', shapeId: 'row-staggered' };
     const resolution = resolveEngineInput({
@@ -256,7 +256,6 @@ test('右手の割合: 指ごとの距離のAnalyzerの右手の小計と同じ�
     const right = computeFingerDistanceExtraction(metrics).hands.right;
     const row = computeComparisonRowValues(metrics, cache.getTrace(resolution.input).trace);
     assert.ok(Math.abs(row.rightHandDistanceShare - right.distanceShare * 100) < 1e-9, text);
-    assert.ok(Math.abs(row.rightHandPressShare - right.pressShare * 100) < 1e-9, text);
   }
 });
 
@@ -281,7 +280,7 @@ test('右手アクション率: 層キーも同時押しも使わない打鍵で
   }
 });
 
-test('右手の割合: 右手だけ・左手だけ・0の入力で、親指を右手に数え、0除算しない', () => {
+test('右手距離率: 右手だけ・左手だけ・0の入力で、親指を右手に数え、0除算しない', () => {
   const zero = Object.fromEntries(ALL_FINGERS.map((finger) => [finger, 0])) as Record<Finger, number>;
   const setup: Setup = { id: 'setup-a', number: 1, layoutId: 'qwerty', shapeId: 'row-staggered' };
   const resolution = resolveEngineInput({
@@ -304,19 +303,15 @@ test('右手の割合: 右手だけ・左手だけ・0の入力で、親指を�
 
   const none = row(zero, zero);
   assert.equal(none.rightHandDistanceShare, 0);
-  assert.equal(none.rightHandPressShare, 0);
 
   const thumb = row(only(['RT']), only(['RT']));
   assert.equal(thumb.rightHandDistanceShare, 100);
-  assert.equal(thumb.rightHandPressShare, 100);
 
   const left = row(only(['LT', 'LI']), only(['LP']));
   assert.equal(left.rightHandDistanceShare, 0);
-  assert.equal(left.rightHandPressShare, 0);
 
   const mixed = row(only(['LI', 'RI', 'RM']), only(['LI', 'RI', 'RT', 'LM']));
   assert.ok(Math.abs(mixed.rightHandDistanceShare - (2 / 3) * 100) < 1e-9);
-  assert.equal(mixed.rightHandPressShare, 50);
 });
 
 test('computeComparisonExtraction: 解決できたメンバーはok行、失敗はfailed行になる（行を消さない）', () => {

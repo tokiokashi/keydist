@@ -154,7 +154,7 @@ test('computeMemberSeries: 既定のNの点は、一覧の全指標でメンバ�
         sameFinger: metrics.sameFinger,
         sameFingerRate: sameFingerRate(metrics.sameFinger, metrics.strokes),
         rightHandDistanceShare: rightHandShare(metrics.perFinger),
-        rightHandPressShare: rightHandShare(metrics.perFingerPresses),
+        rightHandPressShare: comparison.rightHandPressShare,
         adjacentMean: comparison.adjacentMean,
         adjacentStdDev: comparison.adjacentStdDev,
       },

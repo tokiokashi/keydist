@@ -188,13 +188,13 @@ test('移動ありキーの割合と移動を伴う押下1回の移動距離: �
   );
 });
 
-test('左右のキーと距離の割合: 50%の線と4つの区画、2軸が同じキーから作られていることを書く', () => {
+test('左右のキーと距離の割合: 50%の線と4つの区画、親指の数え方で2軸がずれることを書く', () => {
   const axes = SCATTER_PRESET_AXES.handShare;
   const { help } = scatterQuantityHelp(axes, scatterContour(axes.x, axes.y, INPUT_CHARS, 'ja'), 'ja');
   assert.deepEqual(help.notes, [
     '横軸と縦軸の50%の位置に線を引いています。右手と左手が半分ずつになる、左右が均等の位置です。50%が軸の範囲の外にある時は引きません。',
     '50%の線で図が4つの区画に分かれます。右上は押すキーの数も距離も右手寄り、左下はどちらも左手寄り、左上は押すキーの数は左手が多いのに距離は右手が多く、右下は押すキーの数は右手が多いのに距離は左手が多い区画です。',
-    '右手キー率は押したキーの数のうち右手の割合、右手距離率は移動距離のうち右手のキーの分の割合で、どちらも同じキーを右手と左手に分けて数えた値から作っています。',
+    '右手キー率は押したキーの数のうち右手の割合、右手距離率は移動距離のうち右手のキーの分の割合です。右手キー率は親指以外のキーと同時に押した親指のキーを数えず、右手距離率は全部のキーの移動を数えるので、親指シフトの配列では親指の分だけ2つの割合がずれます。',
   ]);
   // 自由選択で2軸を入れ替えると、左上と右下の説明が入れ替わる
   const swapped = scatterQuantityHelp({ x: axes.y, y: axes.x }, scatterContour(axes.y, axes.x, INPUT_CHARS, 'ja'), 'ja').help.notes;
@@ -234,13 +234,13 @@ test('同じ手が続く割合と同指率: 線を引かず、数え方と分母
   assert.doesNotMatch(`${note}${scatterPresetDescriptions('ja').handRates}`, /速|打ちやす|良い|悪い|入る|入れ子|独立/u);
 });
 
-test('50%の線の説明: 軸の片方だけが右手の割合の時は、その軸の線だけを書き、区画と同じキーから作られた説明は出さない', () => {
+test('50%の線の説明: 軸の片方だけが右手の割合の時は、その軸の線だけを書き、区画と2軸の数え方の説明は出さない', () => {
   const onX = scatterQuantityHelp({ x: 'rightHandPressShare', y: 'perCharUnits' }, undefined, 'ja').help.notes;
   assert.equal(onX.length, 2);
   assert.ok(onX[0]!.startsWith('横軸の50%の位置に線を引いています。'));
   const onY = scatterQuantityHelp({ x: 'perCharUnits', y: 'rightHandDistanceShare' }, undefined, 'ja').help.notes;
   assert.ok(onY[0]!.startsWith('縦軸の50%の位置に線を引いています。'));
-  for (const notes of [onX, onY]) assert.ok(!notes.some((note) => note.includes('区画') || note.includes('同じキーを右手と左手に分けて')));
+  for (const notes of [onX, onY]) assert.ok(!notes.some((note) => note.includes('区画') || note.includes('親指の分だけ2つの割合がずれます')));
   // ほかの割合の列は50%が左右の均等の位置ではないので、説明しない
   for (const column of ['sameFingerRate', 'sameHandContinuationRate', 'movedPressShare', 'bothHandPairShare', 'alternationCoverage'] as const) {
     assert.deepEqual(
@@ -255,7 +255,7 @@ test('50%の線の説明: 右手アクション率を含む2軸では、区画�
   const notes = scatterQuantityHelp({ x: 'rightHandPressShare', y: 'rightHandActionShare' }, undefined, 'ja').help.notes;
   assert.ok(notes.some((note) => note.includes('右上は押すキーの数もアクションも右手寄り')));
   assert.ok(notes.some((note) => note.includes('右手アクション率は左右の手がアクションに加わった延べの回数のうち右手の割合')));
-  assert.ok(!notes.some((note) => note.includes('同じキーを右手と左手に分けて')));
+  assert.ok(!notes.some((note) => note.includes('親指の分だけ2つの割合がずれます')));
   const onY = scatterQuantityHelp({ x: 'perCharUnits', y: 'rightHandActionShare' }, undefined, 'ja').help.notes;
   assert.ok(onY.some((note) => note.startsWith('縦軸の50%の位置に線を引いています。')));
 });

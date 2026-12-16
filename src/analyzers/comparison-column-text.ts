@@ -199,7 +199,8 @@ function buildColumnText(language: TextLanguage, script: KanaScript): Readonly<R
     },
     rightHandPressShare: {
       label: '右手キー率',
-      description: '右手（親指を含む5本）が押したキーの数を、押した全部のキーの数で割った割合（%）。左手は100%から引いた値。',
+      description:
+        '右手（親指を含む5本）が押したキーの数を、押した全部のキーの数で割った割合（%）。親指以外のキーと同時に押した親指のキーは数えず、親指だけを押した時は数えます。左手は100%から引いた値。',
     },
     rightHandActionShare: {
       label: '右手アクション率',
