@@ -147,8 +147,8 @@ test('組み込みの全配列: 用意する組み合わせのうち線を引く
   for (const [preset, axes] of Object.entries(SCATTER_PRESET_AXES) as Array<
     [keyof typeof SCATTER_PRESET_AXES, (typeof SCATTER_PRESET_AXES)[keyof typeof SCATTER_PRESET_AXES]]
   >) {
-    if (preset === 'handShare' || preset === 'handRates') {
-      // 左右のキーと距離の割合、同じ手が続く割合と同指率は、恒等式で結ばれる3つ目の量が無く、線を引かない
+    if (preset === 'handShare' || preset === 'handActionShare' || preset === 'handRates') {
+      // 左右の割合の2つの組、同じ手が続く割合と同指率は、恒等式で結ばれる3つ目の量が無く、線を引かない
       assert.equal(scatterContour(axes.x, axes.y, 100, 'ja'), undefined);
       continue;
     }
@@ -448,7 +448,20 @@ test('組み込みの全配列: コスパ×アクション/uが文字/uと、コ
 test('組み合わせの一覧の並び: 見る量のまとまりで並び、既定の組み合わせが先頭で、自由選択が最後', () => {
   assert.deepEqual(
     [...SCATTER_PRESET_IDS],
-    ['distance', 'textDistance', 'charsPerAction', 'press', 'perPress', 'movedPress', 'sameFinger', 'hand', 'handRates', 'handShare', 'free'],
+    [
+      'distance',
+      'textDistance',
+      'charsPerAction',
+      'press',
+      'perPress',
+      'movedPress',
+      'sameFinger',
+      'hand',
+      'handRates',
+      'handShare',
+      'handActionShare',
+      'free',
+    ],
   );
 });
 
@@ -581,6 +594,7 @@ test('細い線の量: 用意した組み合わせは、移動ありキーの割
       ['hand', true],
       ['handRates', undefined],
       ['handShare', undefined],
+      ['handActionShare', undefined],
     ],
   );
   // 自由選択: 線の量が他の列から導かれる組でも、同じ規則で決まる
