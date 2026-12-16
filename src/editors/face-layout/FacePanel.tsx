@@ -127,7 +127,6 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange, 
   const [announcement, setAnnouncement] = useState('');
   // 入れ替えで先に選んだキーと、入れ替えた後の知らせ
   const [swapFrom, setSwapFrom] = useState<string | undefined>(undefined);
-  const [swapNotice, setSwapNotice] = useState('');
   // 段の欄に打っている途中の文字列。解釈できない間も欄に残す。`snapshot` は、その時点の段の出力
   const [rowTexts, setRowTexts] = useState<Readonly<Record<number, { readonly text: string; readonly snapshot: string }>>>({});
   const geometry = useMemo(() => geometryOf(standard), [standard]);
@@ -178,7 +177,6 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange, 
       }
       onSwapKeys(swapFrom, key.id);
       setSwapFrom(undefined);
-      setSwapNotice(`${keyLabel(swapFrom, standard)}のキーと${keyLabel(key.id, standard)}のキーを入れ替えました`);
       return;
     }
     if (operation === 'trigger') {
@@ -267,7 +265,6 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange, 
             onChange={() => {
               setOperation('swap');
               setSwapFrom(undefined);
-              setSwapNotice('');
             }}
           />
           キーの入れ替え
@@ -290,11 +287,6 @@ export function FacePanel({ kind, face, standard, homeKeys, problems, onChange, 
           }}
         />
       </div>
-      {operation === 'swap' ? (
-        <p className="face-layout-note" role="status" data-face-swap-notice>
-          {swapNotice}
-        </p>
-      ) : null}
       {offFigure.length === 0 ? null : <p className="face-layout-note">この図に無いキーの出力があります（{offFigure.join('・')}）。</p>}
 
       {operation === 'output' ? (
