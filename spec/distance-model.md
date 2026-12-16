@@ -2302,13 +2302,13 @@ Strokeがトリガーとして挙げたキーをトリガーとして数え、�
 **11.14 打鍵の構造の量**
 
 §10.2〜§10.6の構造の区間・出来事と集計から、次の量を出す。新しい判定は足さず、どれも構造解析の結果の数と、その数どうしの割り算だけで決まる。優劣は付けず、量どうしを足し合わせた値も作らない。
-画面ではStrokeを「アクション」と呼ぶ。分母の全Stroke数は、§10.6の集計の `strokeCount` である。
+画面ではStrokeを「アクション」と呼ぶ。分母の全Stroke数は、§10.6の集計の `strokeCount` である。覆う割合と折り返しのアクションの割合は、全Strokeが0件なら0とする。
 
 - **LongRollの件数**: §10.4のLongRollの区間の数。0件なら0
-- **LongRollが覆う割合**: §10.6の `roll.longRoll` のcoverage × 100（%）。全Strokeが0件なら0
+- **LongRollが覆う割合**: §10.6の `roll.longRoll` のcoverage × 100（%）
 - **TwoRollの件数**: §10.4のTwoRollの組の数。0件なら0
 - **TwoRollが覆う割合**: §10.6の `roll.twoRoll` のcoverage × 100（%）
-- **Rollが覆う割合**: §10.6の `roll.anyRoll` のcoverage × 100（%）。LongRollとTwoRollは同じStrokeを含まないので、2つの割合の和に等しい
+- **Rollが覆う割合**: §10.6の `roll.anyRoll` のcoverage × 100（%）。LongRollとTwoRollは遷移を共有しないが、LongRollの最後のStrokeが逆向きのTwoRollの最初のStrokeになることがある。そのStrokeは1回だけ数えるので、Rollが覆う割合は2つの割合の和以下になる
 - **Arpeggioの件数**: §10.5のArpeggioSpanの数。重なるSpanも1件ずつ数える
 - **Arpeggioの平均の長さ**: ArpeggioSpanの長さ（Stroke数）の平均。Spanが0件の時は値が無い
 - **Arpeggioが覆う割合**: §10.6の `arpeggio.coverage` × 100（%）
