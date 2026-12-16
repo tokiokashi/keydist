@@ -4,6 +4,8 @@ import { RomajiLayoutEditor } from '#editors/romaji-layout/RomajiLayoutEditor.ts
 import { downloadText } from '#platform/browser-download.ts';
 import { Link } from '@tanstack/react-router';
 import { useMemo, type ReactNode } from 'react';
+import { LayoutDraftMeasure } from '../layout-draft/LayoutDraftMeasure.tsx';
+import { useDraftMeasureEnvironment } from '../layout-draft/use-draft-measure-environment.ts';
 import { useKeydistAssets } from '../standalone/use-keydist-assets.ts';
 
 const downloadJson = (filename: string, text: string) => downloadText(filename, text, 'application/json');
@@ -20,6 +22,7 @@ function KanaLayoutLink({ children }: { readonly children: ReactNode }) {
 export function RomajiLayoutApp() {
   const { assets, ready, dispatch, canUndo, canRedo, undo, redo } = useKeydistAssets();
   const fingerAssignments = useMemo(() => [...Object.values(FINGER_ASSIGNMENT_REGISTRY), ...assets.fingerAssignments], [assets.fingerAssignments]);
+  const measureEnv = useDraftMeasureEnvironment(assets, ready);
   return (
     <RomajiLayoutEditor
       layouts={assets.userLayouts}
@@ -36,6 +39,7 @@ export function RomajiLayoutApp() {
       onUpdateFace={(id, content) => dispatch(updateUserFaceLayoutCommand(id, content))}
       onDownload={downloadJson}
       KanaLayoutLink={KanaLayoutLink}
+      renderDraftMeasure={(request) => <LayoutDraftMeasure env={measureEnv} request={request} />}
     />
   );
 }
