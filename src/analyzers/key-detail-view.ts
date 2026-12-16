@@ -2,7 +2,7 @@ import { keyPatternsContaining, type KeyPatternMatch } from '#input/layouts/key-
 import type { Layout } from '#input/layouts/types.ts';
 import type { PhysicalKeyboardStandard } from '#input/shapes/geometry.ts';
 import { physicalKeyDisplayLabel } from '#input/shapes/key-labels.ts';
-import { NO_ROLE, type KeyDetail, type KeyDetails, type KeyOriginCount } from '#interpretation/key-detail.ts';
+import { NO_ROLE, type KeyDetail, type KeyDetails, type KeyOriginCount, type SameFingerPair } from '#interpretation/key-detail.ts';
 
 /**
  * キーの詳細（`interpretation/key-detail.ts`）を画面に出す文字列と並びにする、純粋な変換。
@@ -226,4 +226,21 @@ export function keyPatternGroups(
         ),
     };
   });
+}
+
+/** 同指連続の連接の表の1行。 */
+export interface SameFingerPairRow {
+  readonly id: string;
+  readonly label: string;
+  readonly count: number;
+}
+
+/**
+ * 同指連続の連接を、回数の降順（同じ回数は名前の昇順）の行にする。
+ * 入力単位をまたぐ連接は「相手の文字→打った文字」、1つの入力単位の中の連接は「「文字」の中」と書く。
+ */
+export function sameFingerPairRows(pairs: ReadonlyMap<string, SameFingerPair>): SameFingerPairRow[] {
+  return [...pairs]
+    .map(([id, pair]) => ({ id, label: pair.withinInput ? `「${pair.to}」の中` : `${pair.from}→${pair.to}`, count: pair.count }))
+    .sort((a, b) => b.count - a.count || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
 }

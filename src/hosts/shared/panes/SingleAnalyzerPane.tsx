@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from 'react';
 import { analysisTargetKey, nameTargets, type AnalysisTarget } from '#input/setup/index.ts';
 import type { ColorSlotsByKey, TargetSet } from '#engine/multi-target-selection.ts';
-import type { SegmentationStatus, SetTargetFigure, SingleAnalyzerPaneParts } from '#analyzers/pane-parts.tsx';
+import type { LayoutComparison, SegmentationStatus, SetTargetFigure, SingleAnalyzerPaneParts } from '#analyzers/pane-parts.tsx';
 import { conditionHeaderInfoFromResolvedInput, differencesFromBase, traceConditionSummary, type ConditionSummaryScope } from '../condition-summary.ts';
-import { combinePaneStates } from '../pane-status.ts';
+import { combinePaneStates, describeEngineRequestError } from '../pane-status.ts';
 import { recommendedWidthRemOf } from '#analyzers/recommended-width.ts';
 import { PaneFrame } from '../PaneFrame.tsx';
 import { TextLanguageProvider } from '#analyzers/text-language-context.tsx';
@@ -135,11 +135,16 @@ export function SingleAnalyzerPane<Options, Extracted>({
       besideTargets.map((beside) => ({
         key: analysisTargetKey(beside),
         target: beside,
-        resolution: resolvePaneInput(beside, setupsById, catalog, overrides, resolvedText),
+        resolution: resolvePaneInput(beside, setupsById, catalog, overrides, resolvedText, segmentationInput),
       })),
-    [besideTargets, setupsById, catalog, overrides, resolvedText],
+    [besideTargets, setupsById, catalog, overrides, resolvedText, segmentationInput],
   );
-  const besideExtractions = useTargetExtractions(cache, analyzer.definition, options, readingLoading ? NO_BESIDE_MEMBERS : besideMembers);
+  const besideExtractions = useTargetExtractions(
+    cache,
+    analyzer.definition,
+    options,
+    readingLoading || segmentationLoading ? NO_BESIDE_MEMBERS : besideMembers,
+  );
   // 表示名は、画面に並ぶ集合（Singleの対象と並べる対象）に対して計算する
   // 集合を選ぶ操作の中の名前も、ここで引く（Singleの対象は集合に入っていても、同じ画面に並ぶ集合の一員として名付ける）
   const besideNamed = useMemo(() => {
@@ -208,6 +213,70 @@ export function SingleAnalyzerPane<Options, Extracted>({
         />
       </div>
     );
+
+  // 定義を比べる相手の配列。見ている配列と同じテキスト・条件で解決し、選ぶ操作と一緒に本体へ渡す
+  const comparesLayout = analyzer.comparesLayout;
+  const compareLayoutId = comparesLayout?.layoutIdOf(options);
+  const compareTarget = useMemo(
+    (): Extract<AnalysisTarget, { kind: 'layout' }> | undefined =>
+      compareLayoutId === undefined || compareLayoutId === '' ? undefined : { kind: 'layout', layoutId: compareLayoutId },
+    [compareLayoutId],
+  );
+  const compareResolution = useMemo(
+    () =>
+      compareTarget === undefined || !catalog.setupCatalog.layouts.has(compareTarget.layoutId)
+        ? undefined
+        : resolvePaneInput(compareTarget, setupsById, catalog, overrides, resolvedText),
+    [compareTarget, setupsById, catalog, overrides, resolvedText],
+  );
+  const compareChoiceGroups = useMemo(
+    () =>
+      comparesLayout === undefined
+        ? []
+        : targetChoiceGroups({
+            layouts: catalog.setupCatalog.layouts,
+            userLayouts: catalog.userLayouts,
+            shapes: catalog.setupCatalog.shapes,
+            comboSets: catalog.comboSets,
+            setups: [],
+            selected: compareTarget === undefined || !catalog.setupCatalog.layouts.has(compareTarget.layoutId) ? [] : [compareTarget],
+          }),
+    [comparesLayout, catalog, compareTarget],
+  );
+  const comparison = useMemo((): LayoutComparison | undefined => {
+    if (comparesLayout === undefined) return undefined;
+    const known = compareTarget !== undefined && catalog.setupCatalog.layouts.has(compareTarget.layoutId);
+    const knownLayout = known ? catalog.setupCatalog.layouts.get(compareTarget.layoutId) : undefined;
+    const state: LayoutComparison['state'] =
+      compareTarget === undefined
+        ? { status: 'none' }
+        : compareResolution === undefined
+          ? { status: 'missing' }
+          : compareResolution.ok
+            ? { status: 'ready', name: compareResolution.input.layout.name, layout: compareResolution.input.layout }
+            : { status: 'failed', message: describeEngineRequestError({ kind: 'resolution', error: compareResolution.error }) };
+    return {
+      state,
+      clear: compareTarget === undefined ? undefined : () => onOptionsChange(comparesLayout.withLayoutId(options, undefined)),
+      picker: (
+        <TargetSelection
+          mode="single"
+          label="比較先の配列"
+          groups={compareChoiceGroups}
+          selected={compareTarget === undefined || !known ? [] : [compareTarget]}
+          summary={
+            knownLayout === undefined || compareTarget === undefined
+              ? []
+              : [{ key: analysisTargetKey(compareTarget), label: knownLayout.name, fullName: knownLayout.name }]
+          }
+          onChange={(next) => {
+            const picked = next[0];
+            if (picked !== undefined && picked.kind === 'layout') onOptionsChange(comparesLayout.withLayoutId(options, picked.layoutId));
+          }}
+        />
+      ),
+    };
+  }, [comparesLayout, compareTarget, compareResolution, compareChoiceGroups, catalog.setupCatalog.layouts, options, onOptionsChange]);
 
   const choiceGroups = useMemo(
     () =>
@@ -343,6 +412,7 @@ export function SingleAnalyzerPane<Options, Extracted>({
             onOptionsChange={onOptionsChange}
             {...(segmentationStatus === undefined ? {} : { segmentation: segmentationStatus })}
             {...(playbackSeek === undefined ? {} : { playbackSeek })}
+            {...(comparison === undefined ? {} : { comparison })}
             {...(analyzer.acceptsPlaybackSeek === true && initialCharPosition !== undefined ? { initialCharPosition } : {})}
             {...(setTargetFigures.length === 0 ? {} : { setTargets: setTargetFigures })}
             {...(setTargetPicker === undefined ? {} : { setTargetPicker })}
