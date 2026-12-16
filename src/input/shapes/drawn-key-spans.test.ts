@@ -10,7 +10,9 @@ import {
   type Key,
   type PresetGeometryKind,
 } from './geometry.ts';
-import { drawnKeySpans } from './drawn-key-spans.ts';
+import { drawnKeySpans, DRAWN_SPLIT_GAP } from './drawn-key-spans.ts';
+import { setRowStagger } from './physical-shape-edit.ts';
+import { duplicateUserShape } from './user-geometries.ts';
 
 const near = (a: number, b: number, msg: string) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: expected ${b}, got ${a}`);
 
@@ -144,4 +146,28 @@ for (const kind of kinds.filter((value) => !rowStaggeredKinds.includes(value))) 
 test('実寸で描く指定でも、ほかの段が無ければ右端の幅の広いキーは1uに詰める', () => {
   const spans = drawnKeySpans([key('a', 0, 0), key('wide', 0, 3, 3)], { actualRowStart: true });
   assert.deepEqual(spans.get('wide'), { left: 1, width: 1 });
+});
+
+test('分割する物理配列: 左右をキーの列で決め、段ずれが大きい自作の物理配列でも左手のキーを右手側に描かない', () => {
+  const source = PHYSICAL_SHAPES['split-ortholinear'];
+  // 下段を3uずらすと、左手の右端のキー（列4）のxが分割の間隔の中央（列5 + 間隔2uの半分）を越える
+  const shape = setRowStagger(duplicateUserShape([], source, () => 'shape-stagger')[0]!, 3, 3);
+  const geometry = buildGeometry(shape, undefined);
+  const keys = [...geometry.keys.values()];
+  const spans = drawnKeySpans(keys, { split: geometry.split });
+  const shift = (geometry.split?.gap ?? 0) - DRAWN_SPLIT_GAP;
+  assert.ok(shift > 0, '詰める量');
+
+  for (const key of keys) {
+    const span = spans.get(key.id)!;
+    if (key.id === 'shift-l' || key.id === 'shift-r' || LEFT_COLUMN_KEYS.includes(key.id as (typeof LEFT_COLUMN_KEYS)[number])) continue;
+    const width = key.width ?? (key.row === THUMB_ROW ? 1.9 : 1);
+    const drawnX = key.col >= (geometry.split?.at ?? Infinity) ? key.x - shift : key.x;
+    near(span.left, drawnX + 0.5 - width / 2, `${key.id}の左端`);
+  }
+
+  // 下段の左手の右端のキーは、座標では分割の中央より右にあるが、左手側のまま描く
+  const bottomLeftEdge = geometry.grid[3]!.find((key) => key.col === 4)!;
+  assert.ok(bottomLeftEdge.x > (geometry.split?.at ?? 0) + (geometry.split?.gap ?? 0) / 2, '座標は分割の中央より右');
+  near(spans.get(bottomLeftEdge.id)!.left, bottomLeftEdge.x, '左手側のまま詰めずに描く');
 });

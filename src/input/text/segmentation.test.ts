@@ -60,7 +60,7 @@ test('寄せて重なった区切りは1つにし、先頭と末尾に来た区�
   assert.deepEqual(mapBoundariesToReading('猫猫', single, [1]), []);
 });
 
-test('利用者の読みの直しで読みの文字数が変わっても、区切りは語の境目に載る', () => {
+test('利用者の読みの修正で読みの文字数が変わっても、区切りは語の境目に載る', () => {
   const text = '吾輩は猫';
   const tokens = tokensOf(text, [
     ['吾輩', 'ワガハイ'],

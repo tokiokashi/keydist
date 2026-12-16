@@ -23,6 +23,7 @@ import { importWorkspacesCommand, mergeWorkspaces, missingWorkspaceReferences, t
 const HOLDINGS: WorkspaceReferenceHoldings = {
   setupLibrary: { setups: [], overrides: emptyCascadeOverrides() },
   userLayouts: [],
+  userShapes: [],
   fingerAssignments: [],
   userRomajiRules: [],
   textLibrary: emptyTextLibrary(),
@@ -75,7 +76,7 @@ test('参照先: この端末に無い配列・Setupを、種類ごとに1度ず
   assert.deepEqual(missingWorkspaceReferences(used, setups), ['layout']);
 });
 
-test('参照先: Workspaceの条件が指す指の割当・ローマ字規則・物理配列と、自作のテキスト', () => {
+test('参照先: Workspaceの条件が指す指の割り当て・ローマ字規則・物理配列と、自作のテキスト', () => {
   const used: Workspace = {
     ...workspace('w1'),
     conditions: { fingerAssignmentId: 'mine', romajiRuleId: 'mine', defaultShapeId: 'mine', windowSize: 4 },

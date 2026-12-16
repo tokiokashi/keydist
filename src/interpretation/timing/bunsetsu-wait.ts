@@ -23,7 +23,7 @@ export interface BunsetsuWaitPlan {
 type StrokeRange = Pick<Stroke, 'kanaStart' | 'kanaEnd'>;
 
 /**
- * 待機を足す位置を決める。`textLength`は評価に渡したテキストの文字数、`boundaries`はその文字位置の区切り
+ * 待機を足す位置を決める。`textLength`は計算に使ったテキストの文字数、`boundaries`はその文字位置の区切り
  * （位置`b`の文字が次の文節の最初の文字。0と末尾を含まない）。
  * `boundaries`が`undefined`（区切りを受け取っていない）か`waitMs`が0の時は何も足さない。
  * 配列がその文字を打てるかには依らず、打てない文字の位置にはテキストのその位置に足す。

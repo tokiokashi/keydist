@@ -72,7 +72,7 @@ export interface Geometry {
    * 親指キーはその手の親指、Shiftキーは左右の小指だけが担当する
    */
   fingerCandidates: Map<string, readonly Finger[]>;
-  /** この物理配列の構築に使った指割り当て（仕様 §4.2準拠。出力に併記するため保持する） */
+  /** この物理配列の構築に使った指の割り当て（仕様 §4.2準拠。出力に併記するため保持する） */
   assignment: FingerAssignment;
   /** 分割する物理配列の分割。分割しない物理配列は持たない */
   split?: GeometrySplit;
@@ -247,7 +247,7 @@ const DEFAULT_COLUMN_FINGER: NonThumb[] = ['LP', 'LR', 'LM', 'LI', 'LI', 'RI', '
 const DEFAULT_HOME_COLUMN: Record<NonThumb, number> = { LP: 0, LR: 1, LM: 2, LI: 3, RI: 6, RM: 7, RR: 8, RP: 9 };
 
 /**
- * 既定の指割り当て。10列目より右（`-` `=` `[` `]` `'` など）はすべて小指が担当し、
+ * 既定の指の割り当て。10列目より右（`-` `=` `[` `]` `'` など）はすべて小指が担当し、
  * ホームはASDF JKL; に置く。この既定を変えると既存の測定値が動くため変更しない。
  */
 export const DEFAULT_FINGER_ASSIGNMENT: FingerAssignment = columnFingerAssignment(
@@ -572,7 +572,7 @@ export function buildGeometry(shape: PhysicalShape | PresetGeometryKind, assignm
     for (let col = 0; col < width; col++) {
       const id = keyId(row, col);
       const finger = assignment.baseFinger[id];
-      if (!finger) throw new Error(`指割り当て「${assignment.id}」にキー ${id} が無い`);
+      if (!finger) throw new Error(`指の割り当て「${assignment.id}」にキー ${id} が無い`);
       const key: Key = { id, row, col, x: xOf(row, col), y: yOf(row, col), finger };
       line.push(key);
       keys.set(key.id, key);
@@ -595,7 +595,7 @@ export function buildGeometry(shape: PhysicalShape | PresetGeometryKind, assignm
       throw new Error(`物理配列「${s.id}」の追加キー ${spec.id} が既存キーと重複している`);
     }
     const finger = assignment.baseFinger[canonicalId];
-    if (!finger) throw new Error(`指割り当て「${assignment.id}」にキー ${spec.id} が無い`);
+    if (!finger) throw new Error(`指の割り当て「${assignment.id}」にキー ${spec.id} が無い`);
     if (isThumb(finger)) {
       throw new Error(`追加キー ${spec.id} の基本の指に親指 ${finger} は割り当てられない`);
     }
@@ -667,16 +667,16 @@ export function buildGeometry(shape: PhysicalShape | PresetGeometryKind, assignm
     thumbs[finger] = home;
   }
 
-  // ホーム位置は指割り当てが指すキーの実座標から引く（仕様 §3。物理配列ごとに解決される）
+  // ホーム位置は指の割り当てが指すキーの実座標から引く（仕様 §3。物理配列ごとに解決される）
   const homes = {} as Record<Finger, Point>;
   for (const finger of FINGERS) {
     const homeKeyId = assignment.homeKey[finger];
     const homeKey = keys.get(homeKeyId);
     if (!homeKey) {
-      throw new Error(`指割り当て「${assignment.id}」の指 ${finger} のホームキー ${homeKeyId} が無い`);
+      throw new Error(`指の割り当て「${assignment.id}」の指 ${finger} のホームキー ${homeKeyId} が無い`);
     }
     if (!assignment.fingerKeys[finger].includes(homeKeyId)) {
-      throw new Error(`指割り当て「${assignment.id}」の指 ${finger} のホームキー ${homeKeyId} を、その指が担当していない`);
+      throw new Error(`指の割り当て「${assignment.id}」の指 ${finger} のホームキー ${homeKeyId} を、その指が担当していない`);
     }
     homes[finger] = { x: homeKey.x, y: homeKey.y };
   }

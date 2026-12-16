@@ -1,3 +1,4 @@
+import { InfoButton } from '#ui/primitives/info-button.tsx';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PhysicalKeyboard, type PhysicalKeyboardKeyView } from '#ui/keyboard/physical-keyboard.tsx';
 import {
@@ -803,7 +804,7 @@ export function InputConverterView({
           <div>
             <h1>Alternative Keyboard Layout Tester</h1>
           </div>
-          <p>手元のキーボードで、配列の入力を試せます。</p>
+          <p>手元のキーボードで配列の入力を試す画面です。</p>
           {renderShare === undefined ? null : (
             <div className="input-page-share">
               {renderShare({ layoutId: layout.id, builtIn: INPUT_LAYOUTS.some((candidate) => candidate.id === layout.id) })}
@@ -812,7 +813,7 @@ export function InputConverterView({
         </header>
 
         <div className="input-workspace" style={{ '--input-sidebar-width': `${splitPercent}%` } as CSSProperties}>
-          <aside className="input-sidebar" aria-label="入力テスト設定とカンペ">
+          <aside className="input-sidebar" aria-label="入力テスト設定と早見表">
             <WorkspacePanel
               ariaLabel="Settings"
               className={settingsOpen ? 'input-settings-panel input-settings-panel-open' : 'input-settings-panel'}
@@ -955,14 +956,14 @@ export function InputConverterView({
 
                     return (
                       <WorkspacePanel
-                        ariaLabel={`「${title}」個別カンペ`}
+                        ariaLabel={`「${title}」個別の早見表`}
                         className="input-layer-card"
                         dockAriaLabel={`「${title}」を元に戻す`}
-                        dockedHeaderAriaLabel={`「${title}」カンペをクリックまたはドラッグして小窓表示`}
-                        floatingHeaderAriaLabel={`「${title}」カンペを移動`}
+                        dockedHeaderAriaLabel={`「${title}」早見表をクリックまたはドラッグして小窓表示`}
+                        floatingHeaderAriaLabel={`「${title}」早見表を移動`}
                         id={layerGuideCardPanelId(definition.id)}
                         key={definition.id}
-                        resizeAriaLabel={`「${title}」カンペのサイズを変更`}
+                        resizeAriaLabel={`「${title}」早見表のサイズを変更`}
                         renderHeader={() => (
                           <h3>
                             {title}
@@ -998,7 +999,7 @@ export function InputConverterView({
 
           {/* biome-ignore lint/a11y/useSemanticElements: 焦点を受けて矢印キーで動かす分割バーなので、操作できないhrには替えられない */}
           <div
-            aria-label="カンペと入力領域の幅を調整"
+            aria-label="早見表と入力領域の幅を調整"
             aria-orientation="vertical"
             aria-valuemax={MAX_SPLIT_PERCENT}
             aria-valuemin={MIN_SPLIT_PERCENT}
@@ -1062,10 +1063,18 @@ export function InputConverterView({
                 renderHeader={() => (
                   <>
                     <strong>Text Input</strong>
+                    <InfoButton
+                      name="Text Input"
+                      description={[
+                        'Backspaceで1文字削除します。',
+                        randomPracticeMode === null ? 'Enterで改行します。' : 'ランダム練習中は、打ち終わった後のEnterで次のお題へ進みます。',
+                        escapeIsLayoutInput ? 'Escは配列入力として扱います。' : 'Escで全削除します。',
+                      ].join('')}
+                    />
                     {randomPracticeMode !== null ? (
                       <span className="input-random-practice-status" data-complete={randomPracticeComplete || undefined} role="status">
                         {randomPracticeComplete
-                          ? `${randomPracticeMode === 'word' ? '単語' : '文章'}モード · 完成！ Enterで次へ`
+                          ? `${randomPracticeMode === 'word' ? '単語' : '文章'}モード · 打ち終わりました。Enterで次へ進みます`
                           : `${randomPracticeMode === 'word' ? '単語' : '文章'}モード · 打ち切ったらEnterで次へ`}
                       </span>
                     ) : null}
@@ -1108,14 +1117,10 @@ export function InputConverterView({
                       if (!randomPracticeComplete) return;
                       advanceRandomPractice(randomPracticeMode);
                     }}
-                    placeholder={lookupQuery.length === 0 ? '打った文字が出ます' : undefined}
                   />
                 </div>
                 <p className="input-capture-hint" id="input-capture-help">
                   {session.active ? '入力を受け付けています。' : '入力を受け付けていません。'}
-                  Backspaceで1文字削除します。
-                  {randomPracticeMode === null ? 'Enterで改行します。' : 'ランダム練習中は完成後Enterで次のお題へ進みます。'}
-                  {escapeIsLayoutInput ? 'Escは配列入力として扱います。' : 'Escで全削除します。'}
                   {session.composing ? 'IMEで変換中のため、キーを認識していません。' : ''}
                 </p>
               </WorkspacePanel>
@@ -1132,7 +1137,6 @@ export function InputConverterView({
                 renderHeader={() => (
                   <>
                     <strong>Keyboard View</strong>
-                    <span className="input-keyboard-help">実キーの割り当てを変更できます。</span>
                   </>
                 )}
               >
@@ -1159,7 +1163,7 @@ export function InputConverterView({
                           setShowLayerGuide(event.target.checked);
                         }}
                       />
-                      レイヤーカンペ
+                      レイヤーの早見表
                     </label>
                     <label>
                       <input type="checkbox" checked={showLayerKeys} onChange={(event) => setShowLayerKeys(event.target.checked)} />
@@ -1204,7 +1208,7 @@ export function InputConverterView({
                         ) : (
                           selectedBindingCodes.map((code) => (
                             <button
-                              aria-label={`${keyLabel(bindingTargetKey)}の割り当てから実キー${codeLabel(code)}を外す`}
+                              aria-label={`${keyLabel(bindingTargetKey)}の割り当てから実キー${codeLabel(code)}を解除`}
                               className="input-binding-chip"
                               key={code}
                               onClick={() => updateBindingOverrides(unassignBrowserKeyCode(bindingOverrides, code))}
@@ -1232,7 +1236,7 @@ export function InputConverterView({
                         }}
                         type="button"
                       >
-                        すべて既定に戻す
+                        すべて初期化
                       </button>
                       <button
                         className="input-binding-close"
@@ -1333,7 +1337,7 @@ export function InputConverterView({
                         </div>
                         <div className="input-lookup-results" aria-live="polite">
                           {lookupQuery.length === 0 ? (
-                            <span className="input-muted">打ちたい文字を、この配列でどう打つか調べられます。</span>
+                            <span className="input-muted">この配列での打ち方を表示します。</span>
                           ) : activeLookupRoute === undefined || activeLookupStep === undefined || activeLookupAction === undefined ? (
                             <span className="input-muted">
                               {lookupTypableElsewhere ? 'この物理配列には必要なキーが無く、打てません。' : 'この配列では打ち方が見つかりません。'}

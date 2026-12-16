@@ -12,12 +12,13 @@ import {
 /** 書き出しのファイル名。日付を入れて、ダウンロード先で見分けられるようにする。 */
 export function userAssetsFileName(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
-  return `keydist-自作の資産-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
+  return `keydist-自作のデータ-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
 }
 
 const KIND_LABELS: Readonly<Record<UserAssetKind, string>> = {
   layout: '配列',
   'romaji-rule': 'ローマ字規則',
+  'physical-shape': '物理配列',
   'finger-assignment': '指の割り当て',
   'combo-set': 'コンボの組',
   setup: 'Setup',
@@ -39,6 +40,7 @@ export function exportedText(assets: UserAssetsFileHoldings): string {
   const counts = [
     ['layout', assets.userLayouts.length],
     ['romaji-rule', assets.userRomajiRules.length],
+    ['physical-shape', assets.userShapes.length],
     ['finger-assignment', assets.fingerAssignments.length],
     ['combo-set', assets.comboSets.length],
     ['setup', assets.setupLibrary.setups.length],
@@ -96,7 +98,7 @@ export function importSummaryText(entries: readonly UserAssetImportEntry[]): str
   const overwritten = count('overwritten');
   const same = count('skipped-same');
   const kept = count('kept-own', 'skipped-builtin');
-  const done = [...(added > 0 ? [`${added}件を足しました`] : []), ...(overwritten > 0 ? [`${overwritten}件を置き換えました`] : [])];
+  const done = [...(added > 0 ? [`${added}件を追加しました`] : []), ...(overwritten > 0 ? [`${overwritten}件を置き換えました`] : [])];
   const notes = [...(same > 0 ? [`${same}件は手元と同じ中身なので足しませんでした`] : []), ...(kept > 0 ? [`${kept}件は手元のものを残しました`] : [])];
   if (done.length === 0) return kept === 0 ? `手元と同じ中身なので、足したものはありません（${same}件）` : `足したものはありません。${notes.join('。')}`;
   return [...done, ...notes].join('。');

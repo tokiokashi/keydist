@@ -42,7 +42,7 @@ async function tableOf(readingCorrections: ResolvedText['readingCorrections']) {
   return buildUserNgramTable(userTableRequestOf(text, segmentation));
 }
 
-test('選んだテキストの表は、読みの直しを当てた読みで数え、文節の区切りは読みの位置へ写した分割器の出力になる', async () => {
+test('選んだテキストの表は、読みの修正を当てた読みで数え、文節の区切りは読みの位置へ写した分割器の出力になる', async () => {
   const plain = await tableOf({});
   assert.deepEqual([...plain.tables[0]!.keys].sort(), ['あさです', 'きょうは']);
   const corrected = await tableOf({ 今日: 'こんにち' });

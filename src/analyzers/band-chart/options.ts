@@ -12,7 +12,7 @@ import { BAND_QUANTITY_IDS, type BandQuantityId } from '#interpretation/band-qua
  * `sortBoundary` と `sortDirection` は行の並べ方で、見た目だけが変わるので `affects: 'view'`。数え方・割合は変えない。
  * `sortBoundary` は左端から数えた区分の数 `k`（1以上、区分の数より小さい）で、左端から `k` 番目の区分の右の境目を指す。
  * 0は並べ替えず、対象の順のままにする。並べ替えは順位や優劣を付けるものではなく、境目までの割合で行を並べ直すだけで、割合の表示は変わらない。
- * 計算に効く条件（N・ローマ字の綴り・物理配列・指割り当て）は、対象の条件としてペインの見出しの条件から変える。
+ * 計算に効く条件（N・ローマ字の綴り・物理配列・指の割り当て）は、対象の条件としてペインの見出しの条件から変える。
  */
 export const DEFAULT_BAND_CHART_QUANTITY: BandQuantityId = 'distance';
 

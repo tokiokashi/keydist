@@ -16,7 +16,7 @@ const stored = async (page: Page): Promise<StoredSetups> =>
   JSON.parse((await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)) ?? '{"setups":[]}');
 
 async function createSetup(page: Page, shapeName: string, name?: string): Promise<void> {
-  await page.getByLabel('作るSetupの物理配列を選ぶ').selectOption({ label: shapeName });
+  await page.getByLabel('新規作成するSetupの物理配列').selectOption({ label: shapeName });
   if (name !== undefined) await page.getByLabel('Setupの名前').fill(name);
   await page.locator('[data-setup-create]').click();
 }

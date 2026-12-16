@@ -7,21 +7,30 @@
 
 - 青空文庫の作品の本文（`aozora-*.txt`）: 作者の没後70年を過ぎ、著作権の保護期間が満了している。
   [青空文庫収録ファイルの取り扱い規準](https://www.aozora.gr.jp/guide/kijyunn.html)に従い、ルビと入力者注を取り除いて抜粋した。
-- Wikipediaの文を含む本文（`wiki-*.txt` と `mixed.txt`）: [Creative Commons表示-継承4.0国際（CC BY-SA 4.0）](https://creativecommons.org/licenses/by-sa/4.0/deed.ja)で配る。
-  Wikipediaの記事の本文は、Wikimedia Foundationの[利用規約](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use)第7条により、CC BY-SA 4.0とGFDLで許諾されている。
+- Project Gutenbergの作品の本文（`gutenberg-*.txt`）: 作者の没後70年を過ぎ、著作権の保護期間が満了している。翻訳でない英語の原文だけを使う。
+  [Project Gutenberg License](https://www.gutenberg.org/policy/license.html)に従い、Project Gutenbergのライセンスの文と、Project Gutenbergへの言及を含む前後の部分を取り除いた。
+  この一覧で作品の取得元として挙げることは、同じページが商標の使用に当たらない例として挙げる「出典の節での言及」に当たる。
+- Wikipediaの文を含む本文（`wiki-*.txt`・`mixed.txt`・`en-wiki-*.txt`・`en-mixed.txt`）: [Creative Commons表示-継承4.0国際（CC BY-SA 4.0）](https://creativecommons.org/licenses/by-sa/4.0/deed.ja)で配る。
+  Wikipediaの記事の本文は、Wikimedia Foundationの[利用規約](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use)第7条により、CC BY-SA 4.0とGFDLで許諾されている。日本語版と英語版で同じ規約である。
   取得元のデータセットの表記はCC BY-SA 3.0だが、改変した文は「4.0以降」で許諾できる（[Wikipedia:Copyrights](https://en.wikipedia.org/wiki/Wikipedia:Copyrights)の「Reusers' rights and obligations」）。
   CC BY-SA 4.0になるのはこれらのテキストのファイルだけで、リポジトリのほかのファイルはApache-2.0のままである。
-  `mixed.txt` は青空文庫の文も含むが、Wikipediaの文と並べた改変物なので、全体をCC BY-SA 4.0で配る。
-- 改変: 記事ごとに、地の文の段落（40字以上で句点を含む行）だけを残し、脚注や関連項目の節から後ろを捨てた。
+  `mixed.txt` と `en-mixed.txt` は著作権の保護期間が満了した作品の文も含むが、Wikipediaの文と並べた改変物なので、全体をCC BY-SA 4.0で配る。
+- 日本語の改変: 記事ごとに、地の文の段落（40字以上で句点を含む行）だけを残し、脚注や関連項目の節から後ろを捨てた。
   取得元のデータで中身が欠けた空の括弧を取り除き、先頭の語や括弧の中の語が欠けた段落は除いた。残した段落から文の単位で抜粋した。
   英字と数字は原文のまま残し、文の順は変えていない。
+- 英語の改変: 曲がった引用符をまっすぐな引用符に、ハイフンと範囲のダッシュを `-` に、語と語の間に挟むダッシュを前後に空白を置いた `-` に、`…` を `...` に直し、アクセント記号の付いた英字は記号を外した。
+  直した後もASCIIの外の文字が残る段落と、見出し・挿絵の印・斜体の印は取り除いた。
+  Wikipediaの記事は、地の文の段落（80字以上で文の終わりの句読点で終わる行）だけを残し、参考文献や関連項目の節から後ろを捨て、語が欠けた跡のある段落を除いた。
+  大文字と小文字、句読点、数字は原文のまま残し、残した段落から文の単位で抜粋した。文の順は変えていない。
 - 出典の記事の執筆者は、各記事の履歴のページ（下の「履歴」）で辿れる。
-- 画面に出す時は、改行と空白を取り除き、英数字に挟まれた空白だけを1つ残す（`src/input/text/corpus-bodies.ts` の `corpusBodyText`）。
+- 画面に出す時、日本語のテキストは改行と空白を取り除き、英数字に挟まれた空白だけを1つ残す。英語のテキストは空白と改行の連なりを1つの空白に畳む（`src/input/text/corpus-bodies.ts` の `corpusBodyText`）。
 
 ## 取得元
 
 - Wikipedia日本語版: [wikimedia/wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) の `20231101.ja`（版 `b04c8d1ceb2f5cd4588862100d08de323dccfbaa`）。記事ごとの本文のsha256は `scripts/eval-text-spec.ts` にある。
+- Wikipedia英語版: 同じデータセットの同じ版の `20231101.en`。記事ごとの本文のsha256は `scripts/eval-text-spec.ts` にある。
 - 青空文庫: 作品ごとのzip。sha256は `scripts/eval-text-spec.ts` にある。
+- Project Gutenberg: 作品ごとのテキスト（UTF-8）。sha256は `scripts/eval-text-spec.ts` にある。
 
 ## 青空文庫（著作権の保護期間が満了）
 
@@ -148,3 +157,118 @@
 - [温泉](https://ja.wikipedia.org/wiki/%E6%B8%A9%E6%B3%89)、[履歴](https://ja.wikipedia.org/w/index.php?title=%E6%B8%A9%E6%B3%89&action=history): Wikipedia日本語版の記事から一部の文を抜粋した（行を除き、文の順は変えていない）
 - [相撲](https://ja.wikipedia.org/wiki/%E7%9B%B8%E6%92%B2)、[履歴](https://ja.wikipedia.org/w/index.php?title=%E7%9B%B8%E6%92%B2&action=history): Wikipedia日本語版の記事から一部の文を抜粋した（行を除き、文の順は変えていない）
 - [茶道](https://ja.wikipedia.org/wiki/%E8%8C%B6%E9%81%93)、[履歴](https://ja.wikipedia.org/w/index.php?title=%E8%8C%B6%E9%81%93&action=history): Wikipedia日本語版の記事から一部の文を抜粋した（行を除き、文の順は変えていない）
+
+## Project Gutenberg（著作権の保護期間が満了）
+
+### 英文・小説（The Adventures of Sherlock Holmes）（`gutenberg-novel.txt`）
+
+- [The Adventures of Sherlock Holmes](https://www.gutenberg.org/ebooks/1661): Arthur Conan Doyle（没年1930）、1892年。Project GutenbergのeBook #1661。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました
+
+### 英文・童話（Alice's Adventures in Wonderland）（`gutenberg-fairy-tale.txt`）
+
+- [Alice's Adventures in Wonderland](https://www.gutenberg.org/ebooks/11): Lewis Carroll（没年1898）、1865年。Project GutenbergのeBook #11。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました
+
+### 英文・随筆（Walden）（`gutenberg-essay.txt`）
+
+- [Walden](https://www.gutenberg.org/ebooks/205): Henry David Thoreau（没年1862）、1854年。Project GutenbergのeBook #205。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました
+
+### 英文・講演（The Chemical History of a Candle）（`gutenberg-lecture.txt`）
+
+- [The Chemical History of a Candle](https://www.gutenberg.org/ebooks/14474): Michael Faraday（没年1867）、1861年。Project GutenbergのeBook #14474。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました
+
+## CC BY-SA 4.0（英語）
+
+### 英文・混合（著作権の切れた4作品とWikipedia8分野）（`en-mixed.txt`）
+
+- [The Adventures of Sherlock Holmes](https://www.gutenberg.org/ebooks/1661): Arthur Conan Doyle（没年1930）、1892年。Project GutenbergのeBook #1661。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました
+- [Alice's Adventures in Wonderland](https://www.gutenberg.org/ebooks/11): Lewis Carroll（没年1898）、1865年。Project GutenbergのeBook #11。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました
+- [Walden](https://www.gutenberg.org/ebooks/205): Henry David Thoreau（没年1862）、1854年。Project GutenbergのeBook #205。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました
+- [The Chemical History of a Candle](https://www.gutenberg.org/ebooks/14474): Michael Faraday（没年1867）、1861年。Project GutenbergのeBook #14474。見出しと挿絵の印を取り除き、記号をASCIIの文字に直して、一部の文を抜粋しました
+- [Atom](https://en.wikipedia.org/wiki/Atom)、[履歴](https://en.wikipedia.org/w/index.php?title=Atom&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Black hole](https://en.wikipedia.org/wiki/Black_hole)、[履歴](https://en.wikipedia.org/w/index.php?title=Black_hole&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Brain](https://en.wikipedia.org/wiki/Brain)、[履歴](https://en.wikipedia.org/w/index.php?title=Brain&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Bicycle](https://en.wikipedia.org/wiki/Bicycle)、[履歴](https://en.wikipedia.org/w/index.php?title=Bicycle&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Concrete](https://en.wikipedia.org/wiki/Concrete)、[履歴](https://en.wikipedia.org/w/index.php?title=Concrete&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Canal](https://en.wikipedia.org/wiki/Canal)、[履歴](https://en.wikipedia.org/w/index.php?title=Canal&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Ancient Egypt](https://en.wikipedia.org/wiki/Ancient_Egypt)、[履歴](https://en.wikipedia.org/w/index.php?title=Ancient_Egypt&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [American Revolution](https://en.wikipedia.org/wiki/American_Revolution)、[履歴](https://en.wikipedia.org/w/index.php?title=American_Revolution&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Black Death](https://en.wikipedia.org/wiki/Black_Death)、[履歴](https://en.wikipedia.org/w/index.php?title=Black_Death&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Aristotle](https://en.wikipedia.org/wiki/Aristotle)、[履歴](https://en.wikipedia.org/w/index.php?title=Aristotle&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Aesthetics](https://en.wikipedia.org/wiki/Aesthetics)、[履歴](https://en.wikipedia.org/w/index.php?title=Aesthetics&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Altruism](https://en.wikipedia.org/wiki/Altruism)、[履歴](https://en.wikipedia.org/w/index.php?title=Altruism&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Christianity](https://en.wikipedia.org/wiki/Christianity)、[履歴](https://en.wikipedia.org/w/index.php?title=Christianity&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Confucianism](https://en.wikipedia.org/wiki/Confucianism)、[履歴](https://en.wikipedia.org/w/index.php?title=Confucianism&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Anglicanism](https://en.wikipedia.org/wiki/Anglicanism)、[履歴](https://en.wikipedia.org/w/index.php?title=Anglicanism&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Capitalism](https://en.wikipedia.org/wiki/Capitalism)、[履歴](https://en.wikipedia.org/w/index.php?title=Capitalism&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Central bank](https://en.wikipedia.org/wiki/Central_bank)、[履歴](https://en.wikipedia.org/w/index.php?title=Central_bank&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Copyright](https://en.wikipedia.org/wiki/Copyright)、[履歴](https://en.wikipedia.org/w/index.php?title=Copyright&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Art](https://en.wikipedia.org/wiki/Art)、[履歴](https://en.wikipedia.org/w/index.php?title=Art&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Baroque](https://en.wikipedia.org/wiki/Baroque)、[履歴](https://en.wikipedia.org/w/index.php?title=Baroque&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Blues](https://en.wikipedia.org/wiki/Blues)、[履歴](https://en.wikipedia.org/w/index.php?title=Blues&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Beer](https://en.wikipedia.org/wiki/Beer)、[履歴](https://en.wikipedia.org/w/index.php?title=Beer&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Chess](https://en.wikipedia.org/wiki/Chess)、[履歴](https://en.wikipedia.org/w/index.php?title=Chess&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Baseball](https://en.wikipedia.org/wiki/Baseball)、[履歴](https://en.wikipedia.org/w/index.php?title=Baseball&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+
+### 英文・Wikipedia・自然科学（`en-wiki-science.txt`）
+
+- [Atom](https://en.wikipedia.org/wiki/Atom)、[履歴](https://en.wikipedia.org/w/index.php?title=Atom&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Black hole](https://en.wikipedia.org/wiki/Black_hole)、[履歴](https://en.wikipedia.org/w/index.php?title=Black_hole&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Brain](https://en.wikipedia.org/wiki/Brain)、[履歴](https://en.wikipedia.org/w/index.php?title=Brain&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Bird](https://en.wikipedia.org/wiki/Bird)、[履歴](https://en.wikipedia.org/w/index.php?title=Bird&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Carbon dioxide](https://en.wikipedia.org/wiki/Carbon_dioxide)、[履歴](https://en.wikipedia.org/w/index.php?title=Carbon_dioxide&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+
+### 英文・Wikipedia・技術（`en-wiki-technology.txt`）
+
+- [Bicycle](https://en.wikipedia.org/wiki/Bicycle)、[履歴](https://en.wikipedia.org/w/index.php?title=Bicycle&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Concrete](https://en.wikipedia.org/wiki/Concrete)、[履歴](https://en.wikipedia.org/w/index.php?title=Concrete&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Canal](https://en.wikipedia.org/wiki/Canal)、[履歴](https://en.wikipedia.org/w/index.php?title=Canal&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Computer network](https://en.wikipedia.org/wiki/Computer_network)、[履歴](https://en.wikipedia.org/w/index.php?title=Computer_network&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Artificial intelligence](https://en.wikipedia.org/wiki/Artificial_intelligence)、[履歴](https://en.wikipedia.org/w/index.php?title=Artificial_intelligence&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+
+### 英文・Wikipedia・歴史（`en-wiki-history.txt`）
+
+- [Ancient Egypt](https://en.wikipedia.org/wiki/Ancient_Egypt)、[履歴](https://en.wikipedia.org/w/index.php?title=Ancient_Egypt&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [American Revolution](https://en.wikipedia.org/wiki/American_Revolution)、[履歴](https://en.wikipedia.org/w/index.php?title=American_Revolution&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Black Death](https://en.wikipedia.org/wiki/Black_Death)、[履歴](https://en.wikipedia.org/w/index.php?title=Black_Death&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [British Empire](https://en.wikipedia.org/wiki/British_Empire)、[履歴](https://en.wikipedia.org/w/index.php?title=British_Empire&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Crusades](https://en.wikipedia.org/wiki/Crusades)、[履歴](https://en.wikipedia.org/w/index.php?title=Crusades&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+
+### 英文・Wikipedia・哲学（`en-wiki-philosophy.txt`）
+
+- [Aristotle](https://en.wikipedia.org/wiki/Aristotle)、[履歴](https://en.wikipedia.org/w/index.php?title=Aristotle&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Aesthetics](https://en.wikipedia.org/wiki/Aesthetics)、[履歴](https://en.wikipedia.org/w/index.php?title=Aesthetics&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Altruism](https://en.wikipedia.org/wiki/Altruism)、[履歴](https://en.wikipedia.org/w/index.php?title=Altruism&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Consciousness](https://en.wikipedia.org/wiki/Consciousness)、[履歴](https://en.wikipedia.org/w/index.php?title=Consciousness&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Baruch Spinoza](https://en.wikipedia.org/wiki/Baruch_Spinoza)、[履歴](https://en.wikipedia.org/w/index.php?title=Baruch_Spinoza&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+
+### 英文・Wikipedia・宗教（`en-wiki-religion.txt`）
+
+- [Christianity](https://en.wikipedia.org/wiki/Christianity)、[履歴](https://en.wikipedia.org/w/index.php?title=Christianity&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Confucianism](https://en.wikipedia.org/wiki/Confucianism)、[履歴](https://en.wikipedia.org/w/index.php?title=Confucianism&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Anglicanism](https://en.wikipedia.org/wiki/Anglicanism)、[履歴](https://en.wikipedia.org/w/index.php?title=Anglicanism&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Afterlife](https://en.wikipedia.org/wiki/Afterlife)、[履歴](https://en.wikipedia.org/w/index.php?title=Afterlife&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Animism](https://en.wikipedia.org/wiki/Animism)、[履歴](https://en.wikipedia.org/w/index.php?title=Animism&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+
+### 英文・Wikipedia・社会科学（`en-wiki-social-science.txt`）
+
+- [Capitalism](https://en.wikipedia.org/wiki/Capitalism)、[履歴](https://en.wikipedia.org/w/index.php?title=Capitalism&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Central bank](https://en.wikipedia.org/wiki/Central_bank)、[履歴](https://en.wikipedia.org/w/index.php?title=Central_bank&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Copyright](https://en.wikipedia.org/wiki/Copyright)、[履歴](https://en.wikipedia.org/w/index.php?title=Copyright&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Common law](https://en.wikipedia.org/wiki/Common_law)、[履歴](https://en.wikipedia.org/w/index.php?title=Common_law&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Anthropology](https://en.wikipedia.org/wiki/Anthropology)、[履歴](https://en.wikipedia.org/w/index.php?title=Anthropology&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+
+### 英文・Wikipedia・言語と芸術（`en-wiki-language-arts.txt`）
+
+- [Art](https://en.wikipedia.org/wiki/Art)、[履歴](https://en.wikipedia.org/w/index.php?title=Art&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Baroque](https://en.wikipedia.org/wiki/Baroque)、[履歴](https://en.wikipedia.org/w/index.php?title=Baroque&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Blues](https://en.wikipedia.org/wiki/Blues)、[履歴](https://en.wikipedia.org/w/index.php?title=Blues&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Animation](https://en.wikipedia.org/wiki/Animation)、[履歴](https://en.wikipedia.org/w/index.php?title=Animation&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Braille](https://en.wikipedia.org/wiki/Braille)、[履歴](https://en.wikipedia.org/w/index.php?title=Braille&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+
+### 英文・Wikipedia・生活と文化（`en-wiki-life-culture.txt`）
+
+- [Beer](https://en.wikipedia.org/wiki/Beer)、[履歴](https://en.wikipedia.org/w/index.php?title=Beer&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Chess](https://en.wikipedia.org/wiki/Chess)、[履歴](https://en.wikipedia.org/w/index.php?title=Chess&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Baseball](https://en.wikipedia.org/wiki/Baseball)、[履歴](https://en.wikipedia.org/w/index.php?title=Baseball&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [American cuisine](https://en.wikipedia.org/wiki/American_cuisine)、[履歴](https://en.wikipedia.org/w/index.php?title=American_cuisine&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）
+- [Coffee preparation](https://en.wikipedia.org/wiki/Coffee_preparation)、[履歴](https://en.wikipedia.org/w/index.php?title=Coffee_preparation&action=history): Wikipedia英語版の記事から一部の文を抜粋した（段落を除き、記号をASCIIの文字に直した。文の順は変えていない）

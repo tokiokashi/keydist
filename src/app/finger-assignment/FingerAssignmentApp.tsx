@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   createFingerAssignmentCommand,
   duplicateFingerAssignmentCommand,
@@ -11,7 +11,7 @@ import { PHYSICAL_SHAPES } from '#input/shapes/geometry.ts';
 import { defaultFingerAssignmentOf } from './default-assignment.ts';
 import { useKeydistAssets } from '../standalone/use-keydist-assets.ts';
 
-const SHAPES = Object.values(PHYSICAL_SHAPES);
+const BUILTIN_SHAPES = Object.values(PHYSICAL_SHAPES);
 const BUILTINS = Object.values(FINGER_ASSIGNMENT_REGISTRY);
 
 /**
@@ -20,13 +20,15 @@ const BUILTINS = Object.values(FINGER_ASSIGNMENT_REGISTRY);
  */
 export function FingerAssignmentApp() {
   const { assets, ready, dispatch, canUndo, canRedo, undo, redo } = useKeydistAssets();
-  const defaultAssignmentOf = useCallback((shapeId: string) => defaultFingerAssignmentOf(shapeId, SHAPES), []);
+  // 自作の物理配列の上でも指の割り当てを作れるよう、図の土台に自作分を混ぜる
+  const shapes = useMemo(() => [...BUILTIN_SHAPES, ...assets.userShapes], [assets.userShapes]);
+  const defaultAssignmentOf = useCallback((shapeId: string) => defaultFingerAssignmentOf(shapeId, shapes), [shapes]);
   return (
     <FingerAssignmentEditor
       assignments={assets.fingerAssignments}
       builtins={BUILTINS}
       ready={ready}
-      shapes={SHAPES}
+      shapes={shapes}
       defaultAssignmentOf={defaultAssignmentOf}
       canUndo={canUndo}
       canRedo={canRedo}

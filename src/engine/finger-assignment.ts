@@ -1,8 +1,10 @@
 import type { Layout } from '#input/layouts/types.ts';
 import type { Diagnostic } from '#input/settings/index.ts';
+import { shapeKeyIds } from '#input/shapes/finger-assignment-edit.ts';
 import {
   ANGLE_MOD_FINGER_ASSIGNMENT,
   ANGLE_MOD_JIS_FINGER_ASSIGNMENT,
+  assignmentHasKey,
   DEFAULT_FINGER_ASSIGNMENT,
   isPresetGeometryKind,
   JIS_FINGER_ASSIGNMENT,
@@ -14,19 +16,19 @@ import {
 } from '#input/shapes/geometry.ts';
 
 /**
- * 指割り当てid → 実体。
+ * 指の割り当てid → 実体。
  *
  * 旧実装（`test/fixtures/analyzer-regression.json`）は fingerAssignmentId を
  * geometryShapeId とは独立した条件として記録している（同じ `row-staggered` 物理配列のまま
  * `jis-default` へ差し替える分岐が実在する）。しかし今のSetup / SetupCatalogは
- * `shapeId → PhysicalShape` までしか持たず、指割り当てはその型に無い軸になっている。
+ * `shapeId → PhysicalShape` までしか持たず、指の割り当てはその型に無い軸になっている。
  *
- * この差を埋めるため、指割り当てidをカスケードの項目にする（`settings-items.ts` の
+ * この差を埋めるため、指の割り当てidをカスケードの項目にする（`settings-items.ts` の
  * `fingerAssignmentId`）。「その配列に無い機能」ではなく「その物理配列に無い機能」でもないので
  * shape/layout/setupレベルでの上書きを許す（物理配列を変えずに運指だけ比べたい・組み込みJIS運指を
  * 既定にしたい、の両方を表現できる）。
  *
- * 自作の指割り当て（`input/shapes/user-finger-assignments.ts`）はSetupCatalogのような
+ * 自作の指の割り当て（`input/shapes/user-finger-assignments.ts`）はSetupCatalogのような
  * 固定のカタログを持たない。romajiRuleId ＋ `customRomajiRules`（`resolved-input.ts`）と同じ
  * 理由: 呼び出し側（`resolveEngineInput`）がその時点の手持ちを都度渡す形にし、
  * `engine/finger-assignment.ts` 自身は組み込みだけを知っていればよい。
@@ -52,7 +54,7 @@ export interface ResolvedFingerAssignment {
 }
 
 /**
- * idから指割り当ての実体を引く。組み込み → `customAssignments`（自作の手持ち）の順で探し、
+ * idから指の割り当ての実体を引く。組み込み → `customAssignments`（自作の手持ち）の順で探し、
  * どちらにも無ければ`fallback`（既定は`DEFAULT_FINGER_ASSIGNMENT`）へ戻す。
  *
  * 診断なしで黙って`default`へ落としていた旧実装と違い、fallbackした事実を
@@ -74,7 +76,7 @@ export function resolveFingerAssignment(
     assignment: fallback,
     diagnostic: {
       kind: 'invalid-fallback',
-      message: `選んでいた指の割当が見つからないため、既定の「${fallback.name}」で測りました`,
+      message: `選んでいた指の割り当てが見つからないため、既定の「${fallback.name}」で測りました`,
     },
   };
 }
@@ -82,8 +84,9 @@ export function resolveFingerAssignment(
 const EMPTY_CUSTOM_ASSIGNMENTS: ReadonlyMap<string, FingerAssignment> = new Map();
 
 /**
- * 物理配列から既定の指割り当てidを決める。プリセットのJIS系物理配列（`jis-`接頭辞）はJIS既定、
- * それ以外（ANSIプリセット・自作物理配列）は列固定の既定を使う。
+ * 物理配列から既定の指の割り当てidを決める。プリセットのJIS系物理配列（`jis-`接頭辞）はJIS既定、
+ * ANSIプリセットは列固定の既定を使う。自作の物理配列は規格を持たないので、キーを全部担当できる方を選ぶ
+ * （`isJisShape`）。
  */
 export function defaultFingerAssignmentId(shape: PhysicalShape): string {
   return isJisShape(shape) ? JIS_FINGER_ASSIGNMENT.id : DEFAULT_FINGER_ASSIGNMENT.id;
@@ -99,6 +102,18 @@ export function recommendedFingerAssignmentId(layout: Layout, shape: PhysicalSha
   return isJisShape(shape) ? ids.jis : ids.ansi;
 }
 
+/**
+ * JIS既定の指の割り当てで測る物理配列か。組み込みは規格（`jis-`接頭辞）で決まる。
+ * 自作の物理配列は規格を持たないので、キーを全部担当できる方で決める: 列固定の既定（ANSIの12/12/11/10）が
+ * 担当しないキーを持ち、JIS既定（13/12/12/11）なら担当できる物理配列は、JIS既定で測る。
+ * JISの組み込みを複製した自作の物理配列が、担当する指の無いキーを持って測れなくなるのを防ぐ。
+ */
 function isJisShape(shape: PhysicalShape): boolean {
-  return isPresetGeometryKind(shape.id) && presetGeometryStandard(shape.id) === 'jis';
+  if (isPresetGeometryKind(shape.id)) return presetGeometryStandard(shape.id) === 'jis';
+  return !assignmentCoversShape(DEFAULT_FINGER_ASSIGNMENT, shape) && assignmentCoversShape(JIS_FINGER_ASSIGNMENT, shape);
+}
+
+/** 物理配列の、指を決めるキー（格子のキーと格子の外のキー）を、その割り当てが全部担当するか。 */
+function assignmentCoversShape(assignment: FingerAssignment, shape: PhysicalShape): boolean {
+  return shapeKeyIds(shape).every((id) => assignmentHasKey(assignment, id));
 }

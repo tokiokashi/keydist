@@ -8,7 +8,7 @@ export const Route = createFileRoute('/personal-speed')({
       { title: `${PERSONAL_SPEED_LABEL} | keydist` },
       {
         name: 'description',
-        content: '打鍵と指の移動の速さを測って保存します。保存した値は、数値を直接書き換えたり、項目ごとに測り直したり、全て破棄したりできます。',
+        content: '打鍵と指の移動の速さを測って保存します。保存した値は、数値を直接書き換えたり、項目ごとに測り直したり、全て削除したりできます。',
       },
     ],
   }),

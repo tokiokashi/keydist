@@ -157,7 +157,7 @@ function PlaybackBodyInner({
   if (total === 0) {
     return (
       <section className="playback-feature" data-react-feature="playback">
-        <p className="playback-empty">打鍵するデータがありません。</p>
+        <p className="playback-empty">打てる文字がありません。</p>
       </section>
     );
   }
@@ -221,7 +221,7 @@ function PlaybackBodyInner({
             </span>
           ) : null}
           {bunsetsuWaitUnavailable ? (
-            <span data-playback-calculation-bunsetsu-failed> 文節の分割器を読み込めなかったので、文節の区切りの待機は足していません。</span>
+            <span data-playback-calculation-bunsetsu-failed> 文節の区切りに使うデータを読み込めなかったので、文節の区切りの待機は足していません。</span>
           ) : null}
         </p>
       ) : null}

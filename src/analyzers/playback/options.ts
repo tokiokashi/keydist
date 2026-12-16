@@ -33,7 +33,7 @@ import { booleanUrlCodec, defineOption, defineOptions, integerUrlCodec, numberUr
  * - `stepsPerSecond`: 基準速度 [ステップ/秒]。個人速度で計算している間は使われない
  * - `speedMultiplier`: 再生倍率。測定値・基準速度のどちらにも最後に掛かる
  * - `sameFingerDelay`: 同じ指が続く時の移動時間を再生の時間に反映するか
- * - `allFingerMovementDelay`: 全指の移動時間で律速するか
+ * - `allFingerMovementDelay`: 全指の移動時間を考慮するか
  * - `applyPersonalSpeed`: 個人速度の保存値を適用するか
  * - `sameHandSpeed` / `useCrossHandDirection` / `useFingerValues` / `useSimultaneousOverhead` / `useKeystrokeOverhead`:
  *   個人速度で計算している間に、保存値の部分ごとに時間へ使うか。使わない部分は、時間の計算へ渡す保存値から外す
@@ -98,7 +98,7 @@ export const playbackOptions = defineOptions({
     default: DEFAULT_PLAYBACK_ALL_FINGER_MOVEMENT_DELAY,
     affects: 'extract',
     url: booleanUrlCodec('allFingerDelay'),
-    label: '全指の移動時間で律速',
+    label: '全指の移動時間を考慮',
   }),
   applyPersonalSpeed: defineOption<boolean>({
     schema: v.boolean(),
@@ -203,14 +203,14 @@ export const playbackOptions = defineOptions({
     default: false,
     affects: 'view',
     url: booleanUrlCodec('chain'),
-    label: 'Chainの動的表示',
+    label: 'チェーンの動的表示',
   }),
   showArpeggio: defineOption<boolean>({
     schema: v.boolean(),
     default: false,
     affects: 'view',
     url: booleanUrlCodec('arpeggio'),
-    label: 'Arpeggioの動的表示',
+    label: 'アルペジオの動的表示',
   }),
   showSameFingerMotion: defineOption<boolean>({
     schema: v.boolean(),

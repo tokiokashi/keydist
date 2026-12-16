@@ -3,12 +3,12 @@ import test from 'node:test';
 import { DEFAULT_FINGER_ASSIGNMENT, JIS_FINGER_ASSIGNMENT, PHYSICAL_SHAPES, type FingerAssignment } from '#input/shapes/geometry.ts';
 import { defaultFingerAssignmentId, resolveFingerAssignment } from './finger-assignment.ts';
 
-test('JIS系プリセット物理配列はJIS既定の指割り当てになる', () => {
+test('JIS系プリセット物理配列はJIS既定の指の割り当てになる', () => {
   assert.equal(defaultFingerAssignmentId(PHYSICAL_SHAPES['jis-row-staggered']), JIS_FINGER_ASSIGNMENT.id);
   assert.equal(defaultFingerAssignmentId(PHYSICAL_SHAPES['jis-ortholinear']), JIS_FINGER_ASSIGNMENT.id);
 });
 
-test('ANSI系プリセット物理配列・自作物理配列は既定（列固定）の指割り当てになる', () => {
+test('ANSI系プリセット物理配列・自作物理配列は既定（列固定）の指の割り当てになる', () => {
   assert.equal(defaultFingerAssignmentId(PHYSICAL_SHAPES['row-staggered']), DEFAULT_FINGER_ASSIGNMENT.id);
   assert.equal(defaultFingerAssignmentId({ ...PHYSICAL_SHAPES['row-staggered'], id: 'shape-custom' }), DEFAULT_FINGER_ASSIGNMENT.id);
 });
@@ -24,7 +24,7 @@ test('登録済みのidはそれぞれの実体を返し、診断は無い', () 
   assert.deepEqual(resolveFingerAssignment(JIS_FINGER_ASSIGNMENT.id), { assignment: JIS_FINGER_ASSIGNMENT });
 });
 
-test('自作の指割り当ては手持ち（customAssignments）から見つかれば診断なしで返す', () => {
+test('自作の指の割り当ては手持ち（customAssignments）から見つかれば診断なしで返す', () => {
   const custom: FingerAssignment = { ...DEFAULT_FINGER_ASSIGNMENT, id: 'finger-abc', name: '自作' };
   const catalog = new Map([[custom.id, custom]]);
 

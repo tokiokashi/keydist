@@ -51,19 +51,19 @@ const KNOWN_USER_TEXT_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * 読みの直しを1項目ずつ読む。表記が漢字を含まない・読みが打てる文字（ひらがなと長音）でない項目は、
+ * 読みの修正を1項目ずつ読む。表記が漢字を含まない・読みが打てる文字（ひらがなと長音）でない項目は、
  * 項目だけを診断付きで捨てる（本文と他の直しは残す）。
  */
 function decodeReadingCorrections(raw: unknown, path: string, diagnostics: CodecDiagnostic[]): ReadingCorrections | undefined {
   if (raw === undefined) return undefined;
   if (!isRecord(raw)) {
-    diagnostics.push({ path, message: '読みの直しの形が違うため捨てました' });
+    diagnostics.push({ path, message: '読みの修正の形が違うため捨てました' });
     return undefined;
   }
   const corrections: Record<string, string> = {};
   for (const [surface, reading] of Object.entries(raw)) {
     if (!isCorrectableSurface(surface) || typeof reading !== 'string' || !isCorrectionReading(reading)) {
-      diagnostics.push({ path: `${path}.${surface}`, message: '読みの直しとして読めない項目を捨てました' });
+      diagnostics.push({ path: `${path}.${surface}`, message: '読みの修正として読めない項目を捨てました' });
       continue;
     }
     corrections[surface] = reading;
@@ -72,19 +72,19 @@ function decodeReadingCorrections(raw: unknown, path: string, diagnostics: Codec
 }
 
 /**
- * 語ごとの読みの直しを1項目ずつ読む。形の違う項目・表記が漢字を含まない項目・読みが打てる文字でない項目・前後の文字が長すぎる項目は、
+ * 語ごとの読みの修正を1項目ずつ読む。形の違う項目・表記が漢字を含まない項目・読みが打てる文字でない項目・前後の文字が長すぎる項目は、
  * 項目だけを診断付きで捨てる。同じ語の指定の項目が重なる時は、先に読んだ項目を残す。
  */
 export function decodeWordReadingCorrections(raw: unknown, path: string, diagnostics: CodecDiagnostic[]): WordReadingCorrections | undefined {
   if (raw === undefined) return undefined;
   if (!Array.isArray(raw)) {
-    diagnostics.push({ path, message: '語ごとの読みの直しの形が違うため捨てました' });
+    diagnostics.push({ path, message: '語ごとの読みの修正の形が違うため捨てました' });
     return undefined;
   }
   const kept: WordReadingCorrection[] = [];
   raw.forEach((candidate, index) => {
     if (!isWordCorrection(candidate)) {
-      diagnostics.push({ path: `${path}[${index}]`, message: '語ごとの読みの直しとして読めない項目を捨てました' });
+      diagnostics.push({ path: `${path}[${index}]`, message: '語ごとの読みの修正として読めない項目を捨てました' });
       return;
     }
     const entry: WordReadingCorrection = {
@@ -95,7 +95,7 @@ export function decodeWordReadingCorrections(raw: unknown, path: string, diagnos
       reading: candidate.reading,
     };
     if (kept.some((other) => sameWordAnchor(other, entry))) {
-      diagnostics.push({ path: `${path}[${index}]`, message: '同じ語を指す語ごとの読みの直しが重なるため、後の項目を捨てました' });
+      diagnostics.push({ path: `${path}[${index}]`, message: '同じ語を指す語ごとの読みの修正が重なるため、後の項目を捨てました' });
       return;
     }
     kept.push(entry);
@@ -110,7 +110,7 @@ export function decodeBuiltinWordReadingCorrections(
 ): Record<string, WordReadingCorrections> | undefined {
   if (raw === undefined) return undefined;
   if (!isRecord(raw)) {
-    diagnostics.push({ path, message: '組み込みのテキストの語ごとの読みの直しの形が違うため捨てました' });
+    diagnostics.push({ path, message: '組み込みのテキストの語ごとの読みの修正の形が違うため捨てました' });
     return undefined;
   }
   const result: Record<string, WordReadingCorrections> = {};
@@ -128,7 +128,7 @@ export function decodeBuiltinReadingCorrections(
 ): Record<string, ReadingCorrections> | undefined {
   if (raw === undefined) return undefined;
   if (!isRecord(raw)) {
-    diagnostics.push({ path, message: '組み込みのテキストの読みの直しの形が違うため捨てました' });
+    diagnostics.push({ path, message: '組み込みのテキストの読みの修正の形が違うため捨てました' });
     return undefined;
   }
   const result: Record<string, ReadingCorrections> = {};

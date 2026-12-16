@@ -17,7 +17,7 @@ export const USER_TABLE_ID = 'user-text';
 
 /** 読みに直したテキストの表の、条件の要約に出す「加えた変更」の文。 */
 export const USER_TEXT_CONVERTED_CHANGES_TEXT =
-  '漢字を含む語を、読みの直しを当てた辞書の読みに置き換えて文節に区切り、文節の読みの並びの出現回数だけを数えました。';
+  '漢字を含む語を、読みの修正を当てた辞書の読みに置き換えて文節に区切り、文節の読みの並びの出現回数だけを数えました。';
 
 /** 読みに直さなかったテキスト（漢字を含まない・辞書を読み込めなかった）の表の、「加えた変更」の文。 */
 export const USER_TEXT_UNCONVERTED_CHANGES_TEXT =
@@ -27,7 +27,7 @@ export const USER_TEXT_UNCONVERTED_CHANGES_TEXT =
 export interface UserNgramTableRequest {
   /** 表の元のテキストの名前 */
   readonly name: string;
-  /** 利用者の読みの直しを当てた、読みのテキスト（仕様 §4.6の1段目まで） */
+  /** 利用者の読みの修正を当てた、読みのテキスト（仕様 §4.6の1段目まで） */
   readonly readingText: string;
   /** 文節の区切り。読みのテキストのコードポイントの位置（先頭と末尾を含まない） */
   readonly boundaries: readonly number[];
