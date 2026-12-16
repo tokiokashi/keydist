@@ -44,7 +44,16 @@ export function PlaybackSetCell({
       }),
     [layout, geometry, trace, analysis, windowSize, schedule, timing, options, state.cursor, state.elapsedMs],
   );
-  if (total === 0) return <p className="playback-empty">打鍵するデータがありません。</p>;
+  // 打鍵が無い配列は、再生位置の表示だけを出す（空の状態を文で言わない）
+  if (total === 0) {
+    return (
+      <p className="playback-set-status">
+        <span className="playback-position" data-playback-set-position>
+          0 / 0ステップ
+        </span>
+      </p>
+    );
+  }
   return (
     <>
       <p className="playback-set-status" aria-live="off">
