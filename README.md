@@ -517,5 +517,7 @@ Apache-2.0。詳細は [LICENSE](LICENSE) と [NOTICE](NOTICE)。
 | 既定の日本語（吾輩は猫である）、青空文庫の小説・童話・随筆・講演の4本 | [青空文庫](https://www.aozora.gr.jp/)の、作者の没後70年を過ぎた作品。ルビと入力者注を取り除き、抜粋 | 著作権の保護期間が満了 |
 | Wikipediaの9分野の9本、混合の1本 | [Wikipedia日本語版](https://ja.wikipedia.org/)の記事から、文を抜粋して改変（混合は青空文庫の文を含む） | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) |
 | 既定の英語 | オースティン『高慢と偏見』、メルヴィル『白鯨』、アメリカ独立宣言の冒頭の文。小文字にし、句読点の一部を取り除いた | 著作権の保護期間が満了 |
+| 英文の小説・童話・随筆・講演の4本 | [Project Gutenberg](https://www.gutenberg.org/)の、作者の没後70年を過ぎた英語の原文。記号をASCIIの文字に直し、抜粋 | 著作権の保護期間が満了 |
+| 英文のWikipediaの8分野の8本、英文の混合の1本 | [Wikipedia英語版](https://en.wikipedia.org/)の記事から、文を抜粋して改変（混合は上の4作品の文を含む） | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) |
 
 Wikipediaの文を含むテキストは、コードに埋め込まず独立したファイルとして配ります。そのファイルだけがCC BY-SA 4.0で、改変した事は出典の一覧に書いてあります。本文は `scripts/generate-eval-texts.ts` が、取得元とsha256を固定した原文から作ります。
