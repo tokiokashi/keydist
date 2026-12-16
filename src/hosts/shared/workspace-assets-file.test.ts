@@ -6,10 +6,10 @@ import type { UserRomajiRule } from '#input/romaji/rules.ts';
 import { emptyCascadeOverrides, withLevelOverrides } from '#input/settings/index.ts';
 import { columnFingerAssignment, type FingerAssignment } from '#input/shapes/geometry.ts';
 import type { Setup, SetupLibrary } from '#input/setup/index.ts';
-import { emptyTextLibrary } from '#input/text/library.ts';
+import { emptyTextLibrary, type TextLibrary } from '#input/text/library.ts';
 import type { KeydistAssets } from '#engine/commands.ts';
 import type { SettingsValueMap } from '#engine/settings-items.ts';
-import { workspaceAssetsOf } from '#engine/workspace-assets.ts';
+import { workspaceAssetsOf, workspaceTextsOf } from '#engine/workspace-assets.ts';
 import { importWorkspacesCommand } from '#engine/workspace-import.ts';
 import {
   addWorkspacePane,
@@ -129,7 +129,7 @@ function importInto(local: KeydistAssets, text: string) {
   assert.ok(parsed.ok, parsed.ok ? '' : parsed.message);
   if (!parsed.ok) throw new Error('unreachable');
   let n = 0;
-  const plan = importWorkspacesCommand(parsed.workspaces, parsed.userAssets, () => `new-${++n}`, 'stamp');
+  const plan = importWorkspacesCommand(parsed.workspaces, parsed.userAssets, parsed.userTexts, () => `new-${++n}`, 'stamp');
   const outcome = plan.command(local);
   return { plan, outcome, after: outcome.kind === 'applied' ? ({ ...local, ...outcome.changes } as KeydistAssets) : local };
 }
@@ -439,4 +439,56 @@ test('読み込み: 従われていない組の対象と同じ中身の配列が
   };
   const { after } = importInto(assetsOf([], local), fileOf(unfollowedWorkspace(), EXPORTER));
   assert.deepEqual(after.workspaces[0]!.groups[0]!.target.single.target, { kind: 'layout', layoutId: 'mine' });
+});
+
+const textLibrary = (...texts: readonly { id: string; text: string }[]): TextLibrary => ({
+  ...emptyTextLibrary(),
+  texts: texts.map(({ id, text }) => ({ id, name: `名前-${id}`, text })),
+});
+
+function textFileOf(workspace: Workspace, library: TextLibrary): string {
+  return JSON.stringify({
+    format: PRESET_FILE_FORMAT,
+    ...presetFileBody({ workspaces: [workspace], userTexts: workspaceTextsOf([workspace], library) }),
+  });
+}
+
+const withText = (workspace: Workspace, id: string): Workspace => ({ ...workspace, text: { ref: { kind: 'user', id } } });
+
+test('テキスト同梱: 選んでいる自作のテキストだけを入れる。組み込みを選んでいれば何も入れない', () => {
+  const library = textLibrary({ id: 't1', text: 'おはよう' }, { id: 't2', text: 'こんにちは' });
+  assert.deepEqual(idsOf(workspaceTextsOf([withText(makeWorkspace(), 't2')], library)), ['t2']);
+  assert.deepEqual(workspaceTextsOf([makeWorkspace()], library), []);
+  assert.equal('userTexts' in presetFileBody({ workspaces: [makeWorkspace()], userTexts: [] }), false);
+});
+
+test('テキスト同梱: テキストの無い手元へ読み込むと、同じ本文を指し、足りない参照の注記は出ない', () => {
+  const exported = withText(makeWorkspace(), 't1');
+  const { after, plan } = importInto(assetsOf([], EXPORTER), textFileOf(exported, textLibrary({ id: 't1', text: 'おはよう' })));
+  const added = after.workspaces[0]!;
+  assert.deepEqual(added.text.ref, { kind: 'user', id: 't1' });
+  assert.deepEqual(
+    after.textLibrary.texts.map((text) => text.text),
+    ['おはよう'],
+  );
+  assert.deepEqual(plan.entries()?.[0]?.missing, []);
+  assert.ok(workspaceImportResultText(plan.entries()!, [], plan.assetEntries()).summary.includes('同梱の資産1件を足しました'));
+});
+
+test('テキスト同梱: 同じidで本文の違うテキストが手元にあれば、手元を残して別のidで足し、Workspaceはそちらを指す', () => {
+  const exported = withText(makeWorkspace(), 't1');
+  const local = { ...assetsOf([], EXPORTER), textLibrary: textLibrary({ id: 't1', text: '別の本文' }) } as KeydistAssets;
+  const { after } = importInto(local, textFileOf(exported, textLibrary({ id: 't1', text: 'おはよう' })));
+  assert.equal(after.textLibrary.texts.length, 2);
+  assert.equal(after.textLibrary.texts[0]!.text, '別の本文');
+  const ref = after.workspaces[0]!.text.ref;
+  assert.ok(ref.kind === 'user' && ref.id !== 't1');
+  assert.equal(after.textLibrary.texts.find((text) => ref.kind === 'user' && text.id === ref.id)?.text, 'おはよう');
+});
+
+test('テキスト同梱: 同じファイルを二度読んでも、テキストは増えない', () => {
+  const file = textFileOf(withText(makeWorkspace(), 't1'), textLibrary({ id: 't1', text: 'おはよう' }));
+  const first = importInto(assetsOf([], EXPORTER), file).after;
+  const second = importInto(first, file);
+  assert.equal(second.outcome.kind, 'no-op');
 });

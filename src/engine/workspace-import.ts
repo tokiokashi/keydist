@@ -3,8 +3,16 @@ import { LAYOUT_BY_ID } from '#input/layouts/index.ts';
 import { ROMAJI_RULES } from '#input/romaji/rules.ts';
 import { PHYSICAL_SHAPES } from '#input/shapes/geometry.ts';
 import type { KeydistAssets } from './commands.ts';
-import { isEmptyUserAssetsBundle, mergeUserAssets, userAssetChanges, type UserAssetImportEntry, type UserAssetsBundle } from './user-assets-file.ts';
-import { remapWorkspaceAssets } from './workspace-assets.ts';
+import type { UserText } from '#input/text/library.ts';
+import {
+  isEmptyUserAssetsBundle,
+  mergeUserAssets,
+  mergeUserTexts,
+  userAssetChanges,
+  type UserAssetImportEntry,
+  type UserAssetsBundle,
+} from './user-assets-file.ts';
+import { remapWorkspaceAssets, remapWorkspaceTexts } from './workspace-assets.ts';
 import { stableStringify } from './cache-key.ts';
 import { FINGER_ASSIGNMENT_REGISTRY } from './finger-assignment.ts';
 import { workspaceReferencedTargets, type Workspace, type WorkspaceIdGenerator, type WorkspaceLibrary } from './workspace.ts';
@@ -16,7 +24,7 @@ import { workspaceReferencedTargets, type Workspace, type WorkspaceIdGenerator, 
  * （`workspace-assets.ts`）。同梱した資産は自作の資産の読み込み（`user-assets-file.ts`）と同じ規則で手元に突き合わせ、
  * その対応（ファイルのid → 読み込み後のid）をWorkspaceのすべての参照箇所に当ててから、Workspaceを手元に突き合わせる。
  * 資産とWorkspaceは1回の変更で書くので、元に戻す操作は無く、同じファイルを二度読んでも資産もWorkspaceも増えない。
- * 同梱されない参照先（組み込みの資産・物理配列・自作のテキスト、同梱するものが無かった自作の資産）は、
+ * 同梱されない参照先（組み込みの資産・物理配列、同梱するものが無かった自作の資産とテキスト）は、
  * この端末に無ければ指している種類を結果に添える（画面が注記する）。
  *
  * Workspaceの突き合わせは自作の資産の読み込み（`user-assets-file.ts`）と同じ決め方にそろえる:
@@ -164,6 +172,7 @@ export interface WorkspaceImportPlan {
 export function importWorkspacesCommand(
   incoming: WorkspaceLibrary,
   bundle: UserAssetsBundle,
+  userTexts: readonly UserText[],
   generateId: WorkspaceIdGenerator,
   stamp: string,
 ): WorkspaceImportPlan {
@@ -172,12 +181,21 @@ export function importWorkspacesCommand(
   const command: Command<KeydistAssets> = (current) => {
     // 同梱が無ければ資産は触らず、Workspaceの参照もそのまま（同梱の無いファイルは同梱する資産が無いものとして読む）
     const assets = isEmptyUserAssetsBundle(bundle) ? undefined : mergeUserAssets(current, bundle, stamp);
-    const remapped = assets === undefined ? incoming : incoming.map((workspace) => remapWorkspaceAssets(workspace, assets.idMaps));
-    const merge = mergeWorkspaces(current.workspaces, remapped, assets === undefined ? current : { ...current, ...assets.assets }, generateId);
+    const texts =
+      userTexts.length === 0
+        ? undefined
+        : mergeUserTexts(current.textLibrary, { texts: userTexts, builtinReadingCorrections: {}, builtinWordReadingCorrections: {} }, stamp);
+    const remapped = incoming.map((workspace) => {
+      const assetsRemapped = assets === undefined ? workspace : remapWorkspaceAssets(workspace, assets.idMaps);
+      return texts === undefined ? assetsRemapped : remapWorkspaceTexts(assetsRemapped, texts.idMap);
+    });
+    const holdings = { ...current, ...(assets?.assets ?? {}), ...(texts === undefined ? {} : { textLibrary: texts.library }) };
+    const merge = mergeWorkspaces(current.workspaces, remapped, holdings, generateId);
     entries = merge.entries;
-    assetEntries = assets?.entries ?? [];
+    assetEntries = [...(assets?.entries ?? []), ...(texts?.entries ?? [])];
     const changes: Partial<KeydistAssets> = {
       ...(assets === undefined ? {} : userAssetChanges(current, assets.assets)),
+      ...(texts === undefined || texts.library === current.textLibrary ? {} : { textLibrary: texts.library }),
       ...(merge.library.length === current.workspaces.length ? {} : { workspaces: merge.library }),
     };
     if (Object.keys(changes).length === 0) return { kind: 'no-op' };

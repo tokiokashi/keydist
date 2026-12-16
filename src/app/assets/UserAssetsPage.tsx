@@ -4,7 +4,6 @@ import type { KeydistAssets } from '#engine/commands.ts';
 import {
   USER_ASSETS_FILE_FORMAT,
   USER_ASSETS_FILE_MAX_BYTES,
-  USER_ASSETS_FILE_MAX_LABEL,
   defaultImportPolicy,
   parseUserAssetsFile,
   userAssetsFileBody,
@@ -24,7 +23,7 @@ import { ErrorDetails } from '#hosts/shared/ErrorDetails.tsx';
 import { importNotSavedText } from '../shell/storage-write-notice-text.ts';
 import { getStorageWriteFailuresSnapshot } from '#platform/persistence/storage-write.ts';
 import { PresetFileIoContext } from '#hosts/shared/preset-file-io.ts';
-import { PRESET_FILE_IMPORT_FAILED_MESSAGE, PRESET_FILE_UNREADABLE_MESSAGE } from '#hosts/shared/preset-file.ts';
+import { PRESET_FILE_IMPORT_FAILED_MESSAGE, PRESET_FILE_UNREADABLE_MESSAGE, WORKSPACE_FILE_TOO_LARGE_MESSAGE } from '#hosts/shared/preset-file.ts';
 import { assetKindLabel, exportedText, importEntryText, importSummaryText, userAssetsFileName } from './user-assets-file-text.ts';
 import {
   deleteConfirmText,
@@ -96,7 +95,8 @@ interface ImportResult {
   readonly details: readonly string[];
 }
 
-const USER_ASSETS_FILE_TOO_LARGE_MESSAGE = `ファイルが大きすぎます（${USER_ASSETS_FILE_MAX_LABEL}まで）`;
+// 資産のファイルとWorkspaceのファイルは読み込める大きさが同じなので、文も同じものを使う
+const USER_ASSETS_FILE_TOO_LARGE_MESSAGE = WORKSPACE_FILE_TOO_LARGE_MESSAGE;
 
 /** 新しいidの元にする値。同じ読み込みの中では変わらず、別の読み込みとは重ならない。 */
 function newStamp(): string {
