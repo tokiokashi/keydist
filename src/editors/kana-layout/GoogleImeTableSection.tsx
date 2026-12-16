@@ -43,14 +43,7 @@ export function GoogleImeTableSection({ draft, check, onDownload }: GoogleImeTab
           <option value="jis">JIS</option>
         </select>
       </label>
-      {result?.ok === false ? (
-        <>
-          <p className="face-layout-error" role="alert" data-google-ime-result="error">
-            ローマ字テーブルで表せない面か文字の並びがあります。
-          </p>
-          <ProblemList problems={result.problems} severity="error" />
-        </>
-      ) : null}
+      {result?.ok === false ? <ProblemList problems={result.problems} severity="error" /> : null}
       {result?.ok === false ? null : (
         <div className="kana-layout-table-field">
           <div className="face-layout-label-row">
