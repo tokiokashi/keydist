@@ -80,7 +80,7 @@ test('savePresetCommand: 上書きが無いレベルは空の値で保存でき�
 test('applyPresetCommand: 置き換える（無い項目は既定へ戻り、既定と同じ値は残らない）。undoで戻る', () => {
   const saved = run(withOverrides({ global: { windowSize: 6 } }), savePresetCommand('P', GLOBAL, generateId));
   const id = saved.assets.presetLibrary.presets[0].id;
-  // 今は別の上書き（sfbHomeCost）だけを持つ状態にして流し込む
+  // 今は別の上書き（sfbHomeCost）だけを持つ状態にして適用する
   const other = withOverrides({ global: { sfbHomeCost: false } });
   const start: KeydistAssets = { ...other, presetLibrary: saved.assets.presetLibrary };
   const step = run(start, applyPresetCommand(id, GLOBAL));
@@ -113,7 +113,7 @@ test('applyPresetCommand: 対象レベルの許可に無い項目は入れず、
   if (plan.kind === 'ready') assert.deepEqual(plan.skipped, ['chainInterpretation']);
 });
 
-test('applyPresetCommand: 存在しないid・変化が無い流し込みは何もしない', () => {
+test('applyPresetCommand: 存在しないid・変化が無い適用は何もしない', () => {
   const start: KeydistAssets = {
     ...withOverrides({ global: { windowSize: 4 } }),
     presetLibrary: { presets: [{ id: 'p', name: 'P', values: { windowSize: 4 } }] },
@@ -122,7 +122,7 @@ test('applyPresetCommand: 存在しないid・変化が無い流し込みは何�
   assert.equal(run(start, applyPresetCommand('p', GLOBAL)).outcome.kind, 'no-op');
 });
 
-test('流し込んだ条件は、同じ値を手で設定した時と実効値が一致する', () => {
+test('適用しだ条件は、同じ値を手で設定した時と実効値が一致する', () => {
   const layout = LOADED_LAYOUTS_JA.find((entry) => entry.id === 'qwerty');
   assert.ok(layout);
   const context: CascadeContext = {
@@ -142,7 +142,7 @@ test('流し込んだ条件は、同じ値を手で設定した時と実効値�
   manual = run(manual, setCascadeOverrideCommand(GLOBAL, 'romajiRuleId', values.romajiRuleId)).assets;
   const saved = run(manual, savePresetCommand('手で設定', GLOBAL, generateId));
 
-  // 別の値が入っている状態へ、保存したプリセットを流し込む
+  // 別の値が入っている状態へ、保存したプリセットを適用する
   const target: KeydistAssets = {
     ...withOverrides({ global: { windowSize: 8, centerShiftThumb: 'opposite' } }),
     presetLibrary: saved.assets.presetLibrary,

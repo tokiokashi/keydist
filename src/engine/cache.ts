@@ -172,7 +172,7 @@ export function createEngineCache(options: EngineCacheOptions = {}): EngineCache
   }
 
   function getKeyDetails(input: ResolvedInput): EngineKeyDetailsResult {
-    // 物理配列は指の割当を含んだ形でTraceのキーに入っているので、Traceのキーだけで決まる
+    // 物理配列は指の割り当てを含んだ形でTraceのキーに入っているので、Traceのキーだけで決まる
     const key = traceKeyOf(input);
     const cached = keyDetailsCache.get(key);
     if (cached) return cached;

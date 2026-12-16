@@ -25,7 +25,7 @@ export const SHARE_TARGET_PARAM = 'target';
 export const SHARE_TARGETS_PARAM = 'targets';
 export const SHARE_BASELINE_PARAM = 'baseline';
 /**
- * 打鍵再生の画面を開く時の最初の文字位置（評価に渡したテキストの文字位置。先頭が0）。
+ * 打鍵再生の画面を開く時の最初の文字位置（計算に使ったテキストの文字位置。先頭が0）。
  * 別の画面の図（Run Chart）で押した点から開く時に付く。開いた時の最初の位置にだけ使い、受け取ったらURLから消す。
  */
 export const SHARE_POSITION_PARAM = 'position';
@@ -124,7 +124,7 @@ export function encodeTargetRef(target: AnalysisTarget, source: TargetShareSourc
 
 export type TargetRefResolution =
   | { readonly ok: true; readonly target: AnalysisTarget }
-  /** `name`は画面に出せる名前。組み込みのidはこの版に無いだけで名前を持たないので`undefined`。 */
+  /** `name`は画面に出せる名前。組み込みのidはこのバージョンに無いだけで名前を持たないので`undefined`。 */
   | { readonly ok: false; readonly kind: TargetRef['kind']; readonly name: string | undefined };
 
 /** 参照を、この端末の手持ちの対象へ。同じ名前が複数あれば一覧の先頭のもの。 */
@@ -452,7 +452,7 @@ export interface DecodedSharedText {
   readonly ref: TextRef | undefined;
 }
 
-/** `text`を読む。長さの上限を超える値・この版に無いidは`ref`が`undefined`になり、診断を積む。 */
+/** `text`を読む。長さの上限を超える値・このバージョンに無いidは`ref`が`undefined`になり、診断を積む。 */
 export function decodeTextFromUrl(params: URLSearchParams, diagnostics: CodecDiagnostic[]): DecodedSharedText {
   const raw = params.get(SHARE_TEXT_PARAM);
   if (raw === null) return { present: false, ref: undefined };
@@ -460,7 +460,7 @@ export function decodeTextFromUrl(params: URLSearchParams, diagnostics: CodecDia
   const id = decodeDroppingInvalid(textIdSchema, raw, path, diagnostics);
   if (id === undefined) return { present: true, ref: undefined };
   if (builtinTextById(id) === undefined) {
-    diagnostics.push({ path, message: 'この版に無いテキストのため取り込みませんでした' });
+    diagnostics.push({ path, message: 'このバージョンに無いテキストのため取り込みませんでした' });
     return { present: true, ref: undefined };
   }
   return { present: true, ref: { kind: 'builtin', id } };

@@ -443,7 +443,7 @@ export function BandChartBody({ extracted, order, rowContext, options, onOptions
             <>
               <div className="band-heading" data-band-focus="">
                 <button type="button" className="band-clear" onClick={clearPicked}>
-                  選んだ配列を外す
+                  選んだ配列を解除
                 </button>
                 {copyFigureImage === undefined ? null : <CopyImageControl copyFigureImage={copyFigureImage} source={imageSourceOf(focusFigureRef)} />}
               </div>

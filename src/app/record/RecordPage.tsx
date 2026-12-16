@@ -57,7 +57,6 @@ import {
   COMPUTE_FAILED_TEXT,
   COMPUTING_TEXT,
   DISCARD_LABEL,
-  EMPTY_LIST_TEXT,
   EXPORT_LABEL,
   failureText,
   FINISHING_TEXT,
@@ -514,11 +513,7 @@ export function RecordPage({
             {fileNotice}
           </p>
         )}
-        {assets.keystrokeRecords.length === 0 ? (
-          <p className="record-note" data-record-empty>
-            {EMPTY_LIST_TEXT}
-          </p>
-        ) : (
+        {assets.keystrokeRecords.length === 0 ? null : (
           <div className="record-table-wrap">
             <table className="record-table" data-record-list>
               <thead>

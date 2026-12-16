@@ -43,11 +43,11 @@ export interface UserText {
 export interface TextLibrary {
   readonly texts: readonly UserText[];
   /**
-   * 組み込みのテキストの読みの直し（組み込みのテキストのid → 表記 → 読み）。組み込みのテキストは資産を持たず、
+   * 組み込みのテキストの読みの修正（組み込みのテキストのid → 表記 → 読み）。組み込みのテキストは資産を持たず、
    * 本文を自作のテキストへ写さずに直しだけを保存するため、ここに持つ。
    */
   readonly builtinReadingCorrections?: Readonly<Record<string, ReadingCorrections>>;
-  /** 組み込みのテキストの語ごとの読みの直し（組み込みのテキストのid → 直し）。本文を写さずに持つ。 */
+  /** 組み込みのテキストの語ごとの読みの修正（組み込みのテキストのid → 直し）。本文を写さずに持つ。 */
   readonly builtinWordReadingCorrections?: Readonly<Record<string, WordReadingCorrections>>;
 }
 
@@ -156,7 +156,7 @@ export function markUserTextsSeen(library: TextLibrary, ids: readonly string[]):
 }
 
 /**
- * テキストの読みの直しを足す・差し替える・消す。`reading`がundefinedなら、その表記の直しを消す。
+ * テキストの読みの修正を足す・差し替える・消す。`reading`がundefinedなら、その表記の直しを消す。
  * 自作のテキストは`UserText`に、組み込みのテキストは`builtinReadingCorrections`に持つ。
  * 対象が無い（手持ちに無い自作のテキスト）・変化が無い時は`library`をそのまま返す。
  */
@@ -187,7 +187,7 @@ export function setTextReadingCorrection(
 }
 
 /**
- * テキストの語ごとの読みの直しを、差し替える。`remove`の語の指定の直しをすべて消し、`add`があれば足す（同じ指定の直しは置き換える）。
+ * テキストの語ごとの読みの修正を、差し替える。`remove`の語の指定の直しをすべて消し、`add`があれば足す（同じ指定の直しは置き換える）。
  * 自作のテキストは`UserText`に、組み込みのテキストは`builtinWordReadingCorrections`に持つ。
  * 対象が無い（手持ちに無い自作のテキスト）・変化が無い時は`library`をそのまま返す。
  */

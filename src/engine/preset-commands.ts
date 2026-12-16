@@ -6,10 +6,10 @@ import { SETTINGS_ITEMS, type SettingsCascadeOverrides, type SettingsValueMap } 
 
 /**
  * プリセットのコマンド。書き込みはすべてコマンドを通す（Undoが効く）。
- * `level`は流し込み・保存の対象のレベル（単体ページは全体、Workspaceのペインはそのレベル）。Workspaceのレベルは
+ * `level`は適用・保存の対象のレベル（単体ページは全体、Workspaceのペインはそのレベル）。Workspaceのレベルは
  * 書き先の`workspaceId`も渡す。プリセット自体はレベルを持たない。
  *
- * 保存・名前の変更・削除・読み込みは`presetLibrary`だけに触れ、流し込みだけが`setupLibrary`
+ * 保存・名前の変更・削除・読み込みは`presetLibrary`だけに触れ、適用だけが`setupLibrary`
  * （カスケードの上書き）に触れる。
  */
 
@@ -36,7 +36,7 @@ const INVALID_NAME: InvalidPresetNameError = { kind: 'invalid-preset-name' };
 /**
  * 保存する値。Workspaceのレベルは全体の上に重なる差分なので、差分だけだと全体の値が抜ける
  * （全体がN=7の画面の保存が空になる）。画面で見ている値を保存するため、全体にWorkspaceを重ねた値を使う。
- * Workspaceに置けない項目は、流し込みで入れられないので含めない。
+ * Workspaceに置けない項目は、適用で入れられないので含めない。
  */
 export function presetValuesAt(view: SettingsCascadeOverrides, level: CascadeLevel): LevelOverrides<SettingsValueMap> | undefined {
   if (level.kind !== 'workspace') return levelOverrides(view, level);
@@ -74,7 +74,7 @@ export function deletePresetCommand(id: string): Command<KeydistAssets> {
   return presetLibraryCommand('プリセットを削除する', (library) => ({ ok: true, library: deletePreset(library, id) }));
 }
 
-/** 流し込みの計算結果。画面が「入れなかった項目」を読むために、コマンドと同じ計算を公開する。 */
+/** 適用の計算結果。画面が「入れなかった項目」を読むために、コマンドと同じ計算を公開する。 */
 export type PresetApplicationPlan =
   | { readonly kind: 'not-found' }
   | { readonly kind: 'ready'; readonly library: KeydistAssets['setupLibrary']; readonly skipped: readonly string[] };
@@ -93,12 +93,12 @@ export function planPresetApplication(
 }
 
 /**
- * プリセットを指定レベルへ流し込む（置き換え）。プリセットに無い項目は上書きを消して既定へ戻り、
+ * プリセットを指定レベルへ適用する（置き換え）。プリセットに無い項目は上書きを消して既定へ戻り、
  * 既定と同じ値は上書きとして残らない。レベルが許さない項目は入れない（入れなかった項目は
- * `planPresetApplication`で読む）。1コマンドなのでUndoの1回で流し込む前へ戻る。
+ * `planPresetApplication`で読む）。1コマンドなのでUndoの1回で適用する前へ戻る。
  */
 export function applyPresetCommand(id: string, level: CascadeLevel, workspaceId?: string): Command<KeydistAssets> {
-  return cascadeCommand('プリセットを流し込む', workspaceId, (overrides, assets) => {
+  return cascadeCommand('プリセットを適用する', workspaceId, (overrides, assets) => {
     const preset = assets.presetLibrary.presets.find((entry) => entry.id === id);
     // 見つからなければ何もしない（渡された参照のまま返すと`no-op`になる）
     if (preset === undefined) return { ok: true, overrides };

@@ -190,33 +190,31 @@ export function KeyDetailWindow({ keyId, layout, geometry, trace, keyDetails, pa
           </>
         )}
         <Section title="入力方法">
-          {patterns.length === 0 ? (
-            <p className="key-detail-empty">このキーを使う入力方法はありません。</p>
-          ) : (
-            patterns.map((group) => (
-              <div key={group.faceId} className="key-detail-pattern-group" data-pattern-face={group.faceId}>
-                <h6>{group.label}</h6>
-                {group.triggers.length === 0 ? null : (
-                  <p className="key-detail-triggers">
-                    トリガー: {group.triggers.map((trigger) => `${trigger.keyNames.join('+')}${trigger.held ? '（押したまま）' : ''}`).join(' / ')}
-                    {group.selfTrigger ? '。このキーはトリガーに使われます' : ''}
-                  </p>
-                )}
-                <ul className="key-detail-patterns">
-                  {group.rows.map((row, index) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: 入力方法を毎回作り直す表示だけの一覧で、識別する値を持たない
-                    <li key={index}>
-                      <span className="key-detail-pattern-keys">{row.keyNames.join(' + ')}</span>
-                      <span aria-hidden="true">→</span>
-                      <span className="key-detail-pattern-output">{row.output}</span>
-                      {row.group === undefined ? null : <span className="key-detail-pattern-note">{row.group}</span>}
-                      {row.ordered ? <span className="key-detail-pattern-note">押す順あり</span> : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          )}
+          {patterns.length === 0
+            ? null
+            : patterns.map((group) => (
+                <div key={group.faceId} className="key-detail-pattern-group" data-pattern-face={group.faceId}>
+                  <h6>{group.label}</h6>
+                  {group.triggers.length === 0 ? null : (
+                    <p className="key-detail-triggers">
+                      トリガー: {group.triggers.map((trigger) => `${trigger.keyNames.join('+')}${trigger.held ? '（押したまま）' : ''}`).join(' / ')}
+                      {group.selfTrigger ? '。このキーはトリガーに使われます' : ''}
+                    </p>
+                  )}
+                  <ul className="key-detail-patterns">
+                    {group.rows.map((row, index) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: 入力方法を毎回作り直す表示だけの一覧で、識別する値を持たない
+                      <li key={index}>
+                        <span className="key-detail-pattern-keys">{row.keyNames.join(' + ')}</span>
+                        <span aria-hidden="true">→</span>
+                        <span className="key-detail-pattern-output">{row.output}</span>
+                        {row.group === undefined ? null : <span className="key-detail-pattern-note">{row.group}</span>}
+                        {row.ordered ? <span className="key-detail-pattern-note">押す順あり</span> : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
         </Section>
       </div>
     </FloatingWindow>

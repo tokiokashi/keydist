@@ -78,7 +78,7 @@ test('対象を変えたペインの小窓は、前の対象の選択では開�
   assert.equal(windowKeyOf(other, 'p1', B), undefined);
 });
 
-test('選択を外すと、その対象の小窓が閉じ、他の対象の選択と小窓は残る', () => {
+test('選択を解除と、その対象の小窓が閉じ、他の対象の選択と小窓は残る', () => {
   let state = pressKey(EMPTY_KEY_SELECTION, 'p1', A, 'f');
   state = pressKey(state, 'p2', B, 'j');
   const cleared = clearSelection(state, A);

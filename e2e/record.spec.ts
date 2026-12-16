@@ -42,7 +42,7 @@ async function typeThrough(page: Page): Promise<void> {
 test('範囲を打って記録を保存し、書き出して読み込み直し、削除できる', { tag: PAGE_TAG }, async ({ page }) => {
   test.setTimeout(90_000);
   await open(page);
-  await expect(page.locator('[data-record-empty]')).toBeVisible();
+  await expect(page.locator('[data-record-list]')).toHaveCount(0);
 
   const start = page.locator('[data-record-start]');
   await expect(start).toBeEnabled();

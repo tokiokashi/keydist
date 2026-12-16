@@ -44,7 +44,7 @@ export function describeResolvedInputError(error: ResolvedInputError): string {
       return `このテキスト（${error.language === 'ja' ? '日本語' : '英語'}）には「${error.layout.name}」を使えません`;
     case 'geometry':
       // 例外の文（`error.message`）は定義の内部を指す開発者向けの文なので出さない。
-      return '物理配列と指の割当が噛み合わず、キーボードを組み立てられません';
+      return '物理配列と指の割り当てが対応せず、キーボードを組み立てられません';
     case 'keys-missing':
       return `「${error.layout.name}」が使うキーが物理配列に足りません。${keysMissingHint(error.layout)}`;
     case 'text-too-long':

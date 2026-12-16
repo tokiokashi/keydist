@@ -456,8 +456,8 @@ test('ファイルの分類: 印の無いもの・別の種類・新しい版・
     return result.ok ? '' : result.message;
   };
   assert.match(messageOf('{'), /読めませんでした/);
-  assert.match(messageOf(JSON.stringify({ version: 1, layouts: [LAYOUT] })), /自作の資産のファイルではありません/);
-  assert.match(messageOf(JSON.stringify({ format: 'keydist-presets', version: 1, presets: [] })), /自作の資産のファイルではありません/);
+  assert.match(messageOf(JSON.stringify({ version: 1, layouts: [LAYOUT] })), /自作のデータのファイルではありません/);
+  assert.match(messageOf(JSON.stringify({ format: 'keydist-presets', version: 1, presets: [] })), /自作のデータのファイルではありません/);
   assert.match(messageOf(JSON.stringify({ format: USER_ASSETS_FILE_FORMAT, version: 2, layouts: [LAYOUT] })), /新しい形式/);
   assert.match(messageOf(JSON.stringify({ format: USER_ASSETS_FILE_FORMAT, layouts: [LAYOUT] })), /形式が正しくありません/);
   assert.match(messageOf(JSON.stringify({ format: USER_ASSETS_FILE_FORMAT, version: 1 })), /読み込める資産がありません/);
@@ -489,7 +489,7 @@ test('取り込みの診断: 欄が無い・合わない時は日本語で欄の
   const noFormat = detailsOf('{}');
   assert.match(noFormat, /「format」欄がありません/);
   assert.match(detailsOf('[]'), /最上位の形式が正しくありません/);
-  assert.match(detailsOf(JSON.stringify({ format: 'other' })), /「format」欄の値が自作の資産のファイルのものと違います/);
+  assert.match(detailsOf(JSON.stringify({ format: 'other' })), /「format」欄の値が自作のデータのファイルのものと違います/);
 
   const broken = detailsOf(
     JSON.stringify({ format: USER_ASSETS_FILE_FORMAT, version: 1, layouts: [{}], romajiRules: [{}], fingerAssignments: [{}], setups: [{}] }),
@@ -646,7 +646,7 @@ test('Setup: 読み込みで別のidになった配列・指の割り当て・�
   assert.ok(merged.assets.userLayouts.some((layout) => layout.id === 'user-stamp-1'));
 });
 
-test('Setup: 書き出しでは、ファイルに入れない自作の資産を指す条件の参照を外し、組み込みと入れる資産への参照は残す', () => {
+test('Setup: 書き出しでは、ファイルに入れない自作のデータを指す条件の参照を外し、組み込みと入れる資産への参照は残す', () => {
   const holdings: UserAssetsHoldings = {
     ...EMPTY,
     fingerAssignments: [FINGER],
@@ -917,7 +917,7 @@ test('取り込みの診断: JSONとして読めない・版が合わない・�
   const badVersion = detailsOf(JSON.stringify({ format: USER_ASSETS_FILE_FORMAT, version: 'x', layouts: [] }));
   for (const text of [syntax, future, noVersion, badVersion]) assert.doesNotMatch(text, /Unexpected|token|JSON input|[{}"]|kind|currentVersion/);
   assert.match(syntax, /JSONの書式が正しくありません/);
-  assert.match(future, /ファイルの版は99です/);
+  assert.match(future, /ファイルのバージョンは99です/);
   assert.match(noVersion, /「version」欄がありません/);
   assert.match(badVersion, /「version」欄が0以上の整数ではありません/);
 });
@@ -1006,7 +1006,7 @@ test('テキストの中身の比較は名前を見ず、同じidで中身が違
   );
 });
 
-test('組み込みのテキストの読みの直しは、手元に無ければ足し、手元に別の直しがあれば手元を残す', () => {
+test('組み込みのテキストの読みの修正は、手元に無ければ足し、手元に別の直しがあれば手元を残す', () => {
   const incoming = readFile(TEXT_HOLDINGS).userTexts;
   const own: TextLibrary = { texts: [], builtinReadingCorrections: { [BUILTIN_ID]: { 吾輩: 'われわれ' } } };
   const kept = mergeUserTexts(own, incoming, STAMP);

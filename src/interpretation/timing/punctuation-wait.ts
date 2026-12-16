@@ -37,7 +37,7 @@ export interface PunctuationWaitPlan {
 type StrokeRange = Pick<Stroke, 'kanaStart' | 'kanaEnd'>;
 
 /**
- * 待機を足す位置を決める。`text`は評価に渡したテキスト、`strokes`はそのTraceの打鍵。
+ * 待機を足す位置を決める。`text`は計算に使ったテキスト、`strokes`はそのTraceの打鍵。
  * `applies`が偽（日本語でないテキスト）の時は何も足さない。
  * 配列がその文字を打てるかには依らず、打てない文字はテキストの位置に前後の待機を続けて足す。
  */

@@ -53,7 +53,7 @@
   gap: 0.3rem 1rem;
 }
 
-/* 選んだ配列を外すボタン。押せることは枠・カーソル・フォーカスの枠で示す */
+/* 選んだ配列を解除ボタン。押せることは枠・カーソル・フォーカスの枠で示す */
 .band-clear {
   padding: 0.15rem 0.6rem;
   border: 1px solid var(--border);

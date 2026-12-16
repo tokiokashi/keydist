@@ -6,7 +6,7 @@ import { buildSpanIndex, type SpanIndex } from './span-metrics.ts';
  * 文節の中の文字と、文節の境目の文字に分けた、距離の統計（定義は `docs/segment-metrics.md`「文節の中と境目の統計」）。
  * 距離モデルの値は変えない。`SpanIndex` が文字位置に帰属させた距離を、文字の種類で分けて集計し直すだけにする。
  *
- * 文字は評価に渡したテキストの文字位置 `p`（先頭が0）で数える。位置 `b` の区切りは文字 `b − 1` と文字 `b` の間を指し、
+ * 文字は計算に使ったテキストの文字位置 `p`（先頭が0）で数える。位置 `b` の区切りは文字 `b − 1` と文字 `b` の間を指し、
  * 文字 `b` が境目の文字になる。文節は隣り合う区切りの間（テキストの先頭と末尾を含む）の文字の並び。
  * `boundary-context.ts` の `boundaryInterior` とは、打鍵できなかった文字（`Trace.skipped`）を境目の文字にも内側の文字にも数えない点が違う。
  */
@@ -40,7 +40,7 @@ export function buildBunsetsuTraceBasis(trace: Trace): BunsetsuTraceBasis {
 
 /** テキストと文節の区切りだけで決まる量（配列によらない）。 */
 export interface BunsetsuTextTable {
-  /** 評価に渡したテキストの文字数 */
+  /** 計算に使ったテキストの文字数 */
   readonly charCount: number;
   /** 文節の数。テキストが空なら0 */
   readonly segmentCount: number;
@@ -56,7 +56,7 @@ export interface BunsetsuTextTable {
   readonly crossAlsoInsideShare: number | undefined;
 }
 
-/** 頻出の文節の1行。文字列は評価に渡したテキストの上の文節。 */
+/** 頻出の文節の1行。文字列は計算に使ったテキストの上の文節。 */
 export interface FrequentSegment {
   readonly text: string;
   readonly count: number;
@@ -102,8 +102,8 @@ function topByCount<T extends { readonly count: number }>(entries: readonly T[],
 }
 
 /**
- * 評価に渡したテキストの文字の列と文節の区切りから、テキストの表と、2つの上位の一覧の行を求める。
- * `bunsetsu` は評価に渡したテキストの文字位置の昇順の列（0とテキストの長さを含まない）。
+ * 計算に使ったテキストの文字の列と文節の区切りから、テキストの表と、2つの上位の一覧の行を求める。
+ * `bunsetsu` は計算に使ったテキストの文字位置の昇順の列（0とテキストの長さを含まない）。
  */
 export function analyzeBunsetsuText(chars: readonly string[], bunsetsu: readonly number[]): BunsetsuTextStructure {
   const total = chars.length;

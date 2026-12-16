@@ -204,7 +204,6 @@ export function PhysicalShapeEditor({
                 組み込みの物理配列のため、編集できません。
               </p>
             )}
-            {shapes.length === 0 ? <p className="physical-shape-note">自作の物理配列はありません。</p> : null}
           </section>
 
           {shape === undefined ? null : (
