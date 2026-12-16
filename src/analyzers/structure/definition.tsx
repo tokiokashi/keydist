@@ -83,42 +83,36 @@ function ElementFigure({ rows }: { readonly rows: readonly ElementRow[] }) {
   );
 }
 
-function TransitionFigure({ segments, total }: { readonly segments: readonly TransitionSegment[]; readonly total: number }) {
+function TransitionFigure({ segments }: { readonly segments: readonly TransitionSegment[] }) {
   return (
     <figure className="structure-transitions" data-structure-figure="transitions">
       <figcaption>遷移の向きの内訳</figcaption>
-      {total === 0 ? (
-        <p className="structure-empty">Chainの中の遷移はありません。</p>
-      ) : (
-        <>
-          <div
-            className="structure-transition-bar"
-            role="img"
-            aria-label={segments.map((segment) => `${segment.label} ${formatRate(segment.share)}`).join('、')}
-          >
-            {segments.map((segment) =>
-              segment.count === 0 ? null : (
-                <span
-                  key={segment.id}
-                  className={`structure-transition-segment structure-transition-${segment.id}`}
-                  style={{ width: `${segment.share * 100}%` }}
-                  title={`${segment.label}: ${segment.count}`}
-                />
-              ),
-            )}
-          </div>
-          <ul className="structure-transition-legend">
-            {segments.map((segment) => (
-              <li key={segment.id} data-structure-transition={segment.id}>
-                <i className={`structure-transition-swatch structure-transition-${segment.id}`} />
-                <span className="structure-transition-label">{segment.label}</span>
-                <span className="structure-transition-count">{segment.count}</span>
-                <span className="structure-transition-share">{formatRate(segment.share)}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <div
+        className="structure-transition-bar"
+        role="img"
+        aria-label={segments.map((segment) => `${segment.label} ${formatRate(segment.share)}`).join('、')}
+      >
+        {segments.map((segment) =>
+          segment.count === 0 ? null : (
+            <span
+              key={segment.id}
+              className={`structure-transition-segment structure-transition-${segment.id}`}
+              style={{ width: `${segment.share * 100}%` }}
+              title={`${segment.label}: ${segment.count}`}
+            />
+          ),
+        )}
+      </div>
+      <ul className="structure-transition-legend">
+        {segments.map((segment) => (
+          <li key={segment.id} data-structure-transition={segment.id}>
+            <i className={`structure-transition-swatch structure-transition-${segment.id}`} />
+            <span className="structure-transition-label">{segment.label}</span>
+            <span className="structure-transition-count">{segment.count}</span>
+            <span className="structure-transition-share">{formatRate(segment.share)}</span>
+          </li>
+        ))}
+      </ul>
     </figure>
   );
 }
@@ -142,11 +136,9 @@ export function StructureBody({ extracted }: SingleBodyProps<StructureExtracted,
           rows={[
             { id: 'strokes', label: 'アクション', text: formatActionCount(aggregate.strokeCount) },
             { id: 'any-roll', label: 'Rollのアクションの割合', text: formatRate(aggregate.roll.anyRoll.rate) },
-            {
-              id: 'arpeggio-mean',
-              label: 'Arpeggioの平均の長さ',
-              text: aggregate.arpeggio.spans === 0 ? '該当なし' : `${aggregate.arpeggio.meanSpanLength.toFixed(2)}アクション`,
-            },
+            ...(aggregate.arpeggio.spans === 0
+              ? []
+              : [{ id: 'arpeggio-mean', label: 'Arpeggioの平均の長さ', text: `${aggregate.arpeggio.meanSpanLength.toFixed(2)}アクション` }]),
           ]}
         />
         {elementsAsTable ? <FigureTable model={elementTableModel(elements)} /> : <ElementFigure rows={elements} />}
@@ -160,19 +152,15 @@ export function StructureBody({ extracted }: SingleBodyProps<StructureExtracted,
           }
         />
         <Values rows={[{ id: 'transitions', label: '遷移の数', text: String(aggregate.directionalTransitions.total) }]} />
-        {transitionsAsTable ? (
-          <FigureTable model={transitionTableModel(segments)} />
-        ) : (
-          <TransitionFigure segments={segments} total={aggregate.directionalTransitions.total} />
-        )}
+        {transitionsAsTable ? <FigureTable model={transitionTableModel(segments)} /> : <TransitionFigure segments={segments} />}
       </section>
     </div>
   );
 }
 
-/** 設定できる項目は無い。 */
+/** 設定できる項目は無いので、小窓は空の枠のままにする。 */
 export function StructureSettings(_props: AnalyzerSettingsProps<StructureOptions>) {
-  return <p className="structure-empty">このAnalyzerに解析設定はありません。</p>;
+  return null;
 }
 
 /** ペインに渡すもの（`analyzers/pane-parts.tsx`）。 */
