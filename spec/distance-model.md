@@ -2356,6 +2356,10 @@ Arpeggioのアクションの割合は、`ArpeggioInterpretation` が既定の�
 既定のチェーンの区切り（`breakOnSameFinger`）では、§11.7が数える親指以外の同指の移動でChainが切れる。そのため既定で同じ指の遷移に残るのは、同じキーの連打と親指の遷移である。
 sameの候補を含むHandTransitionは、内訳の同じ指か混在に入る。
 
+比較表は、この節の量のうち「Rollのアクションの割合」「Arpeggioのアクションの割合」「折り返しのアクションの割合」の3列を出す。
+値は、`Metrics` の条件のスナップショットにある `chainInterpretation` と `arpeggioInterpretation`、`Trace` を生成したTrigger realizationとAction realizationのPolicyで、§10.2〜§10.6を同じ `Trace` に当てて数える。`Metrics` には載せない。
+Arpeggioのアクションの割合は、既定の解釈ではRollのアクションの割合との差が親指を含むRollの分だけなので、「表示する列」の既定では表示しない。
+
 Chainの中の遷移の内向き・外向きは、Bigram Flowの内向き・外向きと、向きの決め方が同じで、数える範囲が違う。どちらも§10.2のfinger rankで向きを決めるが、Bigram FlowはChainの境界で区切らない。
 
 値は `Trace` と、解釈の `ChainInterpretation` / `ArpeggioInterpretation` で決まる。条件（§12.3）のチェーンの区切りとアルペジオを変えると、Traceと距離は変わらずに、これらの値だけが変わる。

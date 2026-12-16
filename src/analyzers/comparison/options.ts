@@ -8,7 +8,7 @@ export { COMPARISON_COLUMN_IDS, COMPARISON_UNIT_NOTE, type ComparisonColumnId } 
 /**
  * 比較表Analyzerの列。
  *
- * 並べる列は39列。列の値は`analyzers/comparison-column-values.ts`の`computeComparisonRowValues`が、`interpretation/metrics.ts`の
+ * 並べる列は42列。列の値は`analyzers/comparison-column-values.ts`の`computeComparisonRowValues`が、`interpretation/metrics.ts`の
  * `computeMetrics`が返す`Metrics`と`Trace`から読み出すだけの写像で（Bigramの組の種類数の2列とHand Rhythmの10列だけが`Trace`から数える）、
  * 独自の派生指標・合成スコアは作らない
  * （AGENTS.md「優劣の判定・順位付け・合成スコアを作らない」）。
@@ -65,6 +65,8 @@ export const COMPARISON_DEFAULT_HIDDEN_COLUMNS: ReadonlySet<ComparisonColumnId> 
   'actionsPerUnit',
   'textCharsPerUnit',
   'unitsPerTextChar',
+  // Rollのアクションの割合と相関し、既定の解釈では親指を含むRollの分だけ小さい
+  'arpeggioActionShare',
 ]);
 
 /** 「表示する列」の既定。全列から、既定で表示しない列を除いた並び。 */

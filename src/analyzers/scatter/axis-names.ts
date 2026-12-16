@@ -107,6 +107,9 @@ const SPECS: Readonly<Record<ComparisonColumnId, AxisNameSpec>> = {
   alternationRuns: {},
   alternationMeanLength: {},
   alternationMaxLength: {},
+  rollActionShare: { unit: '%' },
+  arpeggioActionShare: { unit: '%' },
+  redirectPivotShare: { unit: '%' },
 };
 
 /** 量の名前。単位は含めない。キャプション・点の読み取り・図の見方の文で使う。 */
