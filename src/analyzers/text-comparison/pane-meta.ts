@@ -69,4 +69,9 @@ export const TEXT_COMPARISON_PANE_META = {
   },
   /** テキストの列が多く横に並ぶので、他より広く取る。 */
   recommendedWidthRem: WIDE_RECOMMENDED_WIDTH_REM,
+  /**
+   * 図の高さはペインの高さに合わせず、図の中身で決まる（`figure-model.ts`）。画像のコピーの行と、
+   * テキストの名前を縦に積んだ時の図の全体（軸・テキストの名前・まとまり・凡例1行）が収まる高さ。
+   */
+  minBodyHeightRem: 26,
 } as const;
