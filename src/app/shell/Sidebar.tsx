@@ -14,6 +14,7 @@ import { N_SENSITIVITY_PANE_META } from '#analyzers/n-sensitivity/pane-meta.ts';
 import { RUN_CHART_PANE_META } from '#analyzers/run-chart/pane-meta.ts';
 import { BUNSETSU_STATS_PANE_META } from '#analyzers/bunsetsu-stats/pane-meta.ts';
 import { CONTROL_TEXTS_PANE_META } from '#analyzers/control-texts/pane-meta.ts';
+import { TEXT_COMPARISON_PANE_META } from '#analyzers/text-comparison/pane-meta.ts';
 import { SCATTER_PANE_META } from '#analyzers/scatter/pane-meta.ts';
 import { BAND_CHART_PANE_META } from '#analyzers/band-chart/pane-meta.ts';
 import { BOX_PLOT_PANE_META } from '#analyzers/box-plot/pane-meta.ts';
@@ -283,6 +284,9 @@ export function Sidebar({ pinned, onPinnedChange, onNavigate }: SidebarProps) {
           </NavLink>
           <NavLink to="/analyzer/control-texts" onNavigate={onNavigate}>
             {CONTROL_TEXTS_PANE_META.name}
+          </NavLink>
+          <NavLink to="/analyzer/text-comparison" onNavigate={onNavigate}>
+            {TEXT_COMPARISON_PANE_META.name}
           </NavLink>
           <NavLink to="/analyzer/scatter" onNavigate={onNavigate}>
             {SCATTER_PANE_META.name}

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { bigramFlowDefinition } from '#analyzers/bigram-flow/extract.ts';
 import { bunsetsuStatsDefinition } from '#analyzers/bunsetsu-stats/extract.ts';
 import { controlTextsDefinition } from '#analyzers/control-texts/extract.ts';
+import { textComparisonDefinition } from '#analyzers/text-comparison/extract.ts';
 import { comparisonDefinition } from '#analyzers/comparison/extract.ts';
 import { fingerDistanceDefinition } from '#analyzers/finger-distance/extract.ts';
 import { handRhythmDefinition } from '#analyzers/hand-rhythm/extract.ts';
@@ -40,6 +41,7 @@ const DEFINITIONS = [
   bandChartDefinition,
   boxPlotDefinition,
   ngramTableDefinition,
+  textComparisonDefinition,
 ];
 
 test('全Analyzerの解析設定を、そのAnalyzerの定義と同じdecodeOptionsで読む', () => {

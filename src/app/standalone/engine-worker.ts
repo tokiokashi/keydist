@@ -20,6 +20,7 @@ import { nSensitivityDefinition } from '#analyzers/n-sensitivity/extract.ts';
 import { runChartDefinition } from '#analyzers/run-chart/extract.ts';
 import { bunsetsuStatsDefinition } from '#analyzers/bunsetsu-stats/extract.ts';
 import { controlTextsDefinition } from '#analyzers/control-texts/extract.ts';
+import { textComparisonDefinition } from '#analyzers/text-comparison/extract.ts';
 
 /**
  * 計算用Workerの入口（Vite が別チャンクとして切り出す。`engine-computer.ts`が起動する）。
@@ -46,6 +47,7 @@ const handle = createEngineWorkerHandler(createEngineCache(), {
     runChartDefinition,
     bunsetsuStatsDefinition,
     controlTextsDefinition,
+    textComparisonDefinition,
     scatterDefinition,
     bandChartDefinition,
     boxPlotDefinition,
