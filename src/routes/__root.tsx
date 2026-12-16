@@ -16,7 +16,7 @@ export const Route = createRootRoute({
       { title: 'keydist' },
       {
         name: 'description',
-        content: 'キーボードの配列を、文章を打った時の指の移動距離で調べたり、実際に打って試したりできるツール',
+        content: 'キーボードの配列について、文章を打った時の指の移動距離の計測と、実際に打った入力の確認をするツールです。',
       },
     ],
     links: [

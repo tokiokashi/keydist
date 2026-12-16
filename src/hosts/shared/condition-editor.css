@@ -354,12 +354,6 @@
   padding: 0.2rem 0.7rem 0.7rem;
 }
 
-.condition-presets-empty {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.78rem;
-}
-
 .condition-preset-list {
   display: grid;
   margin: 0;

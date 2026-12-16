@@ -89,7 +89,7 @@ export const bigramFlowOptions = defineOptions({
     default: 'linear',
     affects: 'view',
     url: picklistUrlCodec('lineScale', WEIGHT_SCALES),
-    label: '紐の太さ',
+    label: '線の太さ',
   }),
   layerOrder: defineOption<KeyboardFlowLayerOrder>({
     schema: v.picklist(LAYER_ORDERS),

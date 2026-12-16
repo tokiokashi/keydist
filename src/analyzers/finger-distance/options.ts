@@ -3,7 +3,7 @@ import { defineOption, defineOptions, picklistUrlCodec } from '#analyzers/option
 
 /**
  * 指ごとの距離Analyzerの解析設定。表示だけが変わる項目で、抽出の結果は動かない
- * （`affects: 'view'`）。計算に効く条件（N・ローマ字の綴り・物理配列・指割り当て）は、
+ * （`affects: 'view'`）。計算に効く条件（N・ローマ字の綴り・物理配列・指の割り当て）は、
  * 対象の条件としてペインの見出しの条件から変える。
  *
  * - `chartMetric`: 縦棒グラフで見る量。指ごと（移動距離・キー数）と、隣り合う指の組

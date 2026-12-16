@@ -66,7 +66,7 @@ export const NGRAM_TABLE_PANE_TEXT: PaneText = {
 };
 
 /**
- * 選んだテキストから表を作る入力。テキストは、利用者の読みの直しを当てた読みのテキストで、
+ * 選んだテキストから表を作る入力。テキストは、利用者の読みの修正を当てた読みのテキストで、
  * 区切りは、その読みのテキストの位置へ写した分割器の出力（`docs/corpus-ngram.md`の「入力」）。
  */
 export function userTableRequestOf(text: PaneText, segmentation: SegmentationInput): UserNgramTableRequest {

@@ -196,8 +196,8 @@ export const SETTINGS_ITEMS = {
     isApplicable: (context) => context.inputMethod === 'romaji',
   }),
   /**
-   * 指割り当てid（`#engine/finger-assignment.ts` 参照）。SetupCatalogの物理配列は
-   * `PhysicalShape` までしか持たず、指割り当てはその型に無い独立の軸なので、
+   * 指の割り当てid（`#engine/finger-assignment.ts` 参照）。SetupCatalogの物理配列は
+   * `PhysicalShape` までしか持たず、指の割り当てはその型に無い独立の軸なので、
    * カスケードの項目として持つ。`row-staggered` の物理配列のまま `jis-default` へ差し替える等、
    * 物理配列を変えずに運指だけ比べる分岐が既存fixtureに実在するため、shape/layout/setupの
    * どのレベルでも上書きを許す（`allowedLevels`はwindowSize等と同じ「先回りして足さない」
@@ -309,7 +309,7 @@ export function resolveGlobalDefaultShapeId(overrides: SettingsCascadeOverrides)
 }
 
 /**
- * 全体のレベルの「指の割当」の上書き。上書きが無ければ`undefined`（既定は物理配列から決まるので、
+ * 全体のレベルの「指の割り当て」の上書き。上書きが無ければ`undefined`（既定は物理配列から決まるので、
  * 物理配列を知らないここでは決められない。`finger-assignment.ts`の`defaultFingerAssignmentId`）。
  */
 export function readGlobalFingerAssignmentId(overrides: SettingsCascadeOverrides): string | undefined {

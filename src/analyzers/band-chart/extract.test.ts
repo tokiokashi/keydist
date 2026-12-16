@@ -97,7 +97,7 @@ test('解決に失敗した対象は、理由を持つ行になる', () => {
   assert.equal(failed?.kind === 'failed' && failed.message, LAYOUT_MISSING_REASON);
 });
 
-test('評価に渡したテキストが最初の対象と違う対象は、sameTextがfalseになり、値は自分のテキストで求める', () => {
+test('計算に使ったテキストが最初の対象と違う対象は、sameTextがfalseになり、値は自分のテキストで求める', () => {
   const other = 'あいうえおかきくけこ';
   const members = [memberOf('qwerty'), memberOf('qwerty', other)];
   const { rows, referenceTargetKey } = computeBandChartExtraction(

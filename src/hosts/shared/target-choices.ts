@@ -195,7 +195,7 @@ export function filterTargetChoiceGroups(
 }
 
 /**
- * 「表示中を全部選ぶ」で足す対象。絞り込んだ後の一覧（`groups`）に出ている候補のうち、まだ選んでいないものを
+ * 「表示中をすべて選択」で足す対象。絞り込んだ後の一覧（`groups`）に出ている候補のうち、まだ選んでいないものを
  * 一覧に出ている順に返す（同じ対象が複数の区分に出ても1回だけ）。一覧に出ていない対象は含めない。
  */
 export function unselectedVisibleTargets(groups: readonly TargetChoiceGroup[], selectedKeys: ReadonlySet<string>): readonly AnalysisTarget[] {
@@ -212,7 +212,7 @@ export function unselectedVisibleTargets(groups: readonly TargetChoiceGroup[], s
 }
 
 /**
- * 「表示中を全部外す」で外す対象のキー。絞り込んだ後の一覧（`groups`）に出ている候補のうち、選んでいるもの。
+ * 「表示中をすべて解除」で外す対象のキー。絞り込んだ後の一覧（`groups`）に出ている候補のうち、選んでいるもの。
  * 一覧に出ていない選択中の対象（絞り込みで隠れた対象・候補に無い対象）は含めない。
  */
 export function selectedVisibleTargetKeys(groups: readonly TargetChoiceGroup[], selectedKeys: ReadonlySet<string>): ReadonlySet<string> {

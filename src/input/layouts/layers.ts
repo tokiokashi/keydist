@@ -187,10 +187,10 @@ export interface PresentationLayerGuide {
 }
 
 /**
- * 1つのpresentation layerを小型カンペ用viewへ畳む。
+ * 1つのpresentation layerを小型早見表用viewへ畳む。
  *
- * semantic aggregationは入力成立・解析のauthorityであり、カンペのセル表示authorityではない。
- * カンペはFace authoringとpresentationCellsを含むfaceDisplayCellsをそのまま使う。
+ * semantic aggregationは入力成立・解析のauthorityであり、早見表のセル表示authorityではない。
+ * 早見表はFace authoringとpresentationCellsを含むfaceDisplayCellsをそのまま使う。
  */
 export function presentationLayerGuide(
   layout: Pick<Layout, 'canonicalInputs' | 'faces' | 'faceLayerIds' | 'layerDefinitions' | 'thumbShiftKeys' | 'legends' | 'triggerMeanings'>,
@@ -513,7 +513,7 @@ export function triggerChordsDisplayText(
 }
 
 /**
- * 個々のchordをカンペへ列挙せず、authoring済みsemantic groupだけを短いラベルとして返す。
+ * 個々のchordを早見表へ列挙せず、authoring済みsemantic groupだけを短いラベルとして返す。
  */
 export function semanticCombinationLabels(layout: Pick<Layout, 'canonicalInputs' | 'resolvedComboDefinitions'>): readonly string[] {
   const labels = new Set<string>();
@@ -538,9 +538,9 @@ export function semanticCombinationLabels(layout: Pick<Layout, 'canonicalInputs'
 }
 
 /**
- * Input/Analyzerで小型カンペへ出すsemantic layer。
+ * Input/Analyzerで小型早見表へ出すsemantic layer。
  * layoutがcompact presentation policyを持つ場合は、そのkeepLayerIdsだけをauthorityにする。
- * base(single)はmain keyboardが担うためカンペから除外する。
+ * base(single)はmain keyboardが担うため早見表から除外する。
  */
 export function compactLayerGuideDefinitions(layout: DefaultLayerNameLayout & Pick<Layout, 'layerViewPresentation'>): readonly LayerDefinition[] {
   const definitions = layerDefinitionsWithLabels(layout).filter((definition) => definition.kind === 'layer' && definition.presentationRole === 'layer');

@@ -142,10 +142,10 @@ export function FaceLayoutForm({ initial, fingerAssignments, isNew, onSubmit, on
         </div>
         <div className="face-layout-actions">
           <button type="button" data-face-add onClick={addFace}>
-            面を足す
+            面を追加
           </button>
           <button type="button" data-face-remove disabled={draft.faces.length <= 1} onClick={removeFace}>
-            選んだ面を消す
+            選んだ面を削除
           </button>
           <label className="face-layout-inline">
             キーの並びの表示
@@ -282,7 +282,7 @@ export function FaceLayoutForm({ initial, fingerAssignments, isNew, onSubmit, on
 
       <div className="face-layout-actions">
         <button type="submit" data-face-submit disabled={blocked || (!isNew && !dirty)}>
-          {isNew ? '追加する' : '保存する'}
+          {isNew ? '新規作成' : '保存する'}
         </button>
       </div>
     </form>

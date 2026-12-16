@@ -3,7 +3,7 @@
  *
  * 範囲の数は、評価に渡す字数（コードポイントの数）を1000で割って四捨五入した数で、1を下回らない。
  * 範囲の境目は、テキストを範囲の数で等分した位置に最も近い文末に置く。文の途中で図が切れないようにするため。
- * 位置は、評価に渡したテキストの文字位置で、先頭が0。
+ * 位置は、計算に使ったテキストの文字位置で、先頭が0。
  */
 
 /** 1つの範囲の目安の字数。 */
@@ -77,7 +77,7 @@ export function rangeBoundsOf(inputChars: number, ends: readonly number[]): numb
   return bounds;
 }
 
-/** 評価に渡したテキストの範囲の境目（`rangeBoundsOf`）。 */
+/** 計算に使ったテキストの範囲の境目（`rangeBoundsOf`）。 */
 export function textRangeBounds(text: string): number[] {
   return rangeBoundsOf([...text].length, sentenceEnds(text));
 }
