@@ -83,3 +83,4 @@
 | [0041](0041-user-physical-shapes-by-duplicating-builtins.md) | 自作の物理配列は組み込みの複製として作り、キーの集合を変えずにuだけで編集する | 採用 |
 | [0042](0042-google-ime-table-uses-key-sequences.md) | Google日本語入力のローマ字テーブルへの書き出しは、キーが送る文字の並びを規則の入力にする | 採用 |
 | [0043](0043-structure-quantities-without-structural-sfb.md) | 打鍵の構造の量は、構造解析の結果の数と割り算だけで出し、構造上のSFBは独立の量にしない | 採用 |
+| [0044](0044-text-set-prepared-by-host.md) | 複数のテキストを測るAnalyzerには、器が読みに直したテキストの組を渡し、抽出がテキストごとにTraceを頼む | 採用 |

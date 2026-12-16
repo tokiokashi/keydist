@@ -15,6 +15,7 @@ import { N_SENSITIVITY_PANE_META } from '#analyzers/n-sensitivity/pane-meta.ts';
 import { RUN_CHART_PANE_META } from '#analyzers/run-chart/pane-meta.ts';
 import { BUNSETSU_STATS_PANE_META } from '#analyzers/bunsetsu-stats/pane-meta.ts';
 import { CONTROL_TEXTS_PANE_META } from '#analyzers/control-texts/pane-meta.ts';
+import { TEXT_COMPARISON_PANE_META } from '#analyzers/text-comparison/pane-meta.ts';
 import { SCATTER_PANE_META } from '#analyzers/scatter/pane-meta.ts';
 import { BAND_CHART_PANE_META } from '#analyzers/band-chart/pane-meta.ts';
 import { BOX_PLOT_PANE_META } from '#analyzers/box-plot/pane-meta.ts';
@@ -138,6 +139,9 @@ export function TopTargetPick() {
           </Link>
           <Link className="top-pick-link" to="/analyzer/control-texts">
             {CONTROL_TEXTS_PANE_META.name}
+          </Link>
+          <Link className="top-pick-link" to="/analyzer/text-comparison">
+            {TEXT_COMPARISON_PANE_META.name}
           </Link>
           <Link className="top-pick-link" to="/analyzer/scatter">
             {SCATTER_PANE_META.name}

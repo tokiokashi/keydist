@@ -12,11 +12,29 @@ export function FigureTable({ model }: { readonly model: FigureTableModel }) {
       <table className="figure-table">
         <caption>{model.caption}</caption>
         <thead>
+          {model.columnGroups === undefined ? null : (
+            <tr>
+              <th scope="col" rowSpan={2}>
+                {model.rowHeader}
+              </th>
+              {model.columnGroups.map((group, index) =>
+                group.label === '' ? (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: まとまりの名前は重なることがあり、順が同一性
+                  <td key={index} colSpan={group.span} />
+                ) : (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: まとまりの名前は重なることがあり、順が同一性
+                  <th key={index} scope="colgroup" colSpan={group.span} className="figure-table-group">
+                    {group.label}
+                  </th>
+                ),
+              )}
+            </tr>
+          )}
           <tr>
-            <th scope="col">{model.rowHeader}</th>
+            {model.columnGroups === undefined ? <th scope="col">{model.rowHeader}</th> : null}
             {model.columns.map((column, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: 列の名前は重なることがあり、順が同一性
-              <th key={index} scope="col">
+              <th key={index} scope="col" title={model.columnTitles?.[index]}>
                 {column}
               </th>
             ))}
