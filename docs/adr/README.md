@@ -81,3 +81,4 @@
 | [0039](0039-right-key-share-skips-chorded-thumbs.md) | 右手キー率は、親指以外のキーと同時に押した親指の押下を数えない | 採用 |
 | [0040](0040-english-corpus-keeps-case-and-punctuation.md) | 英語の同梱のテキストは、大文字と句読点を原文のまま残し、記号だけをASCIIの文字に直す | 採用 |
 | [0041](0041-user-physical-shapes-by-duplicating-builtins.md) | 自作の物理配列は組み込みの複製として作り、キーの集合を変えずにuだけで編集する | 採用 |
+| [0042](0042-google-ime-table-uses-key-sequences.md) | Google日本語入力のローマ字テーブルへの書き出しは、キーが送る文字の並びを規則の入力にする | 採用 |
