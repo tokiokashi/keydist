@@ -131,6 +131,7 @@ test('移動の起点: 回数の多い順で、物理キーに当たらない位
     roles: new Map(),
     previousChars: new Map(),
     noPreviousChar: 0,
+    sameFingerPartners: new Map(),
     origins: [
       { x: 1.5, y: 2, keyIds: [], fromPrevious: 1, fromHome: 0 },
       { x: 0, y: 2, keyIds: ['a'], fromPrevious: 1, fromHome: 3 },

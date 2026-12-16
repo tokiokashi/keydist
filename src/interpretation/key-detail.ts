@@ -57,6 +57,11 @@ export interface KeyDetail {
   readonly previousChars: ReadonlyMap<string, number>;
   /** 先頭の入力単位で、前の文字が無い押下の回数 */
   readonly noPreviousChar: number;
+  /**
+   * 同指連続の相手の文字（同指連続になった押下の1つ前のStrokeの `inputChar`）→ 回数。
+   * 回数の和が、そのキーの押下のうち同指連続になった数
+   */
+  readonly sameFingerPartners: ReadonlyMap<string, number>;
   /** 移動の起点（位置ごと） */
   readonly origins: readonly KeyOriginCount[];
   /** 距離（小数第3位で丸めた値）→ 回数 */
@@ -82,6 +87,7 @@ interface Accumulator {
   roles: Map<string, number>;
   previousChars: Map<string, number>;
   noPreviousChar: number;
+  sameFingerPartners: Map<string, number>;
   origins: Map<string, OriginEntry>;
   distances: Map<number, number>;
 }
@@ -91,6 +97,7 @@ const newAccumulator = (): Accumulator => ({
   roles: new Map(),
   previousChars: new Map(),
   noPreviousChar: 0,
+  sameFingerPartners: new Map(),
   origins: new Map(),
   distances: new Map(),
 });
@@ -107,11 +114,19 @@ interface RoundedOrigin {
   from: 'previous' | 'home';
 }
 
-function accumulate(target: Accumulator, role: string, previousChar: string | undefined, origin: RoundedOrigin, distance: number): void {
+function accumulate(
+  target: Accumulator,
+  role: string,
+  previousChar: string | undefined,
+  partnerChar: string | undefined,
+  origin: RoundedOrigin,
+  distance: number,
+): void {
   target.presses++;
   increment(target.roles, role);
   if (previousChar === undefined) target.noPreviousChar++;
   else increment(target.previousChars, previousChar);
+  if (partnerChar !== undefined) increment(target.sameFingerPartners, partnerChar);
   const id = pointId(origin.x, origin.y);
   const entry = target.origins.get(id) ?? { x: origin.x, y: origin.y, fromPrevious: 0, fromHome: 0 };
   if (origin.from === 'previous') entry.fromPrevious++;
@@ -144,6 +159,8 @@ export function computeKeyDetails(trace: Trace, geometry: Geometry): KeyDetails 
   let currentInputIndex: number | undefined;
   let currentInputChar: string | undefined;
   let previousChar: string | undefined;
+  // 同指連続はその指が1つ前のStrokeでも使われた時（gap=0）だけ起きるので、相手の文字は1つ前のStrokeの `inputChar`
+  let previousStrokeChar: string | undefined;
   for (const stroke of trace.strokes) {
     if (stroke.inputIndex !== currentInputIndex) {
       previousChar = currentInputChar;
@@ -165,11 +182,13 @@ export function computeKeyDetails(trace: Trace, geometry: Geometry): KeyDetails 
         from: press.origin.from,
       };
       const distance = round3(press.distance);
+      const partnerChar = press.sfb ? previousStrokeChar : undefined;
       for (const key of press.keys) {
-        accumulate(entryOf(faceMap, key.id), role, previousChar, origin, distance);
-        accumulate(entryOf(merged, key.id), role, previousChar, origin, distance);
+        accumulate(entryOf(faceMap, key.id), role, previousChar, partnerChar, origin, distance);
+        accumulate(entryOf(merged, key.id), role, previousChar, partnerChar, origin, distance);
       }
     }
+    previousStrokeChar = stroke.inputChar;
   }
 
   const freeze = (value: Accumulator): KeyDetail => ({
@@ -177,6 +196,7 @@ export function computeKeyDetails(trace: Trace, geometry: Geometry): KeyDetails 
     roles: value.roles,
     previousChars: value.previousChars,
     noPreviousChar: value.noPreviousChar,
+    sameFingerPartners: value.sameFingerPartners,
     origins: [...value.origins.values()].map((entry) => ({
       ...entry,
       keyIds: [...(keyIdsByPoint.get(pointId(entry.x, entry.y)) ?? [])].sort(),
@@ -205,6 +225,7 @@ export function mergeKeyDetails(parts: readonly KeyDetail[]): KeyDetail {
   let noPreviousChar = 0;
   const roles = new Map<string, number>();
   const previousChars = new Map<string, number>();
+  const sameFingerPartners = new Map<string, number>();
   const distances = new Map<number, number>();
   const origins = new Map<string, { x: number; y: number; keyIds: readonly string[]; fromPrevious: number; fromHome: number }>();
   for (const part of parts) {
@@ -212,6 +233,7 @@ export function mergeKeyDetails(parts: readonly KeyDetail[]): KeyDetail {
     noPreviousChar += part.noPreviousChar;
     addCounts(roles, part.roles);
     addCounts(previousChars, part.previousChars);
+    addCounts(sameFingerPartners, part.sameFingerPartners);
     addCounts(distances, part.distances);
     for (const origin of part.origins) {
       const id = pointId(origin.x, origin.y);
@@ -223,5 +245,5 @@ export function mergeKeyDetails(parts: readonly KeyDetail[]): KeyDetail {
       }
     }
   }
-  return { presses, roles, previousChars, noPreviousChar, origins: [...origins.values()], distances };
+  return { presses, roles, previousChars, noPreviousChar, sameFingerPartners, origins: [...origins.values()], distances };
 }

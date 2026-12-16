@@ -80,6 +80,7 @@ function CountTable({
 function DetailTables({ detail, standard }: { readonly detail: KeyDetail; readonly standard: ReturnType<typeof keyboardStandardForGeometryId> }) {
   const { presses } = detail;
   const previous = rankedCounts(detail.previousChars);
+  const partners = rankedCounts(detail.sameFingerPartners);
   return (
     <>
       <Section title="押し方">
@@ -101,6 +102,16 @@ function DetailTables({ detail, standard }: { readonly detail: KeyDetail; readon
               : []),
           ]}
         />
+      </Section>
+      <Section title="同指連続の相手">
+        {partners.length === 0 ? (
+          <p className="key-detail-empty">同指連続はありません。</p>
+        ) : (
+          <CountTable
+            head={['相手の文字', '打数', '割合']}
+            rows={partners.map(([char, count]) => ({ key: char, cells: [char, count, shareText(count, presses)] }))}
+          />
+        )}
       </Section>
       <Section title="移動の起点">
         <CountTable

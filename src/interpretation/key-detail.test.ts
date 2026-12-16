@@ -244,6 +244,51 @@ test('押し方の内訳・前の文字・起点・距離の回数の和は、�
   }
 });
 
+test('同指連続の相手: 相手の文字は1つ前の打鍵の文字で、同じかなの中の同指連続はそのかなが相手になる', () => {
+  // QWERTYのローマ字で「でき」: dとeは左中指で同じかなの中、kとiは右中指で同じかなの中の同指連続
+  const details = computeKeyDetails(traceFor('qwerty', 'でき', 'kunrei'), geometry);
+  assert.deepEqual(entries(detailOf(details, 'e').sameFingerPartners), [['で', 1]]);
+  assert.deepEqual(entries(detailOf(details, 'i').sameFingerPartners), [['き', 1]]);
+  assert.deepEqual(entries(detailOf(details, 'd').sameFingerPartners), []);
+  assert.deepEqual(entries(detailOf(details, 'e').previousChars), []);
+  // かなをまたぐ同指連続は、前のかなが相手になる。「きく」のkは、直前のi（右中指）からの同指連続で、相手は「き」
+  const across = computeKeyDetails(traceFor('qwerty', 'きく', 'kunrei'), geometry);
+  assert.deepEqual(entries(detailOf(across, 'k').sameFingerPartners), [['き', 1]]);
+  assert.deepEqual(entries(detailOf(across, 'k').previousChars), [['き', 1]]);
+});
+
+test('同指連続の相手の回数の和は、キーの同指連続の押下数と一致し、全キーの和は同指連続の押下のキーの数になる', () => {
+  const cases: Array<[string, string, string | undefined]> = [
+    ['shingeta', 'がきゃ。ぱかかか、んー', undefined],
+    ['qwerty', 'しゃかんじょうほうがっこう', 'kunrei'],
+    ['qwerty', 'かんかんがんじゃくらんこう', 'azik'],
+    ['shin-koume', 'ぴあぴかぴ', undefined],
+    ['naginata-v18', 'がぎぐ、げごぱ。', undefined],
+  ];
+  for (const [layoutId, text, rule] of cases) {
+    const trace = traceFor(layoutId, text, rule);
+    const details = computeKeyDetails(trace, geometry);
+    const label = `${layoutId}:${rule ?? ''}`;
+    const sfbKeys = new Map<string, number>();
+    let sfbPressKeys = 0;
+    let singleKeyOnly = true;
+    for (const stroke of trace.strokes) {
+      for (const press of stroke.presses) {
+        if (!press.sfb) continue;
+        sfbPressKeys += press.keys.length;
+        if (press.keys.length !== 1) singleKeyOnly = false;
+        for (const key of press.keys) sfbKeys.set(key.id, (sfbKeys.get(key.id) ?? 0) + 1);
+      }
+    }
+    for (const [keyId, detail] of details.merged) {
+      assert.equal(sum(detail.sameFingerPartners.values()), sfbKeys.get(keyId) ?? 0, `${label}:${keyId}`);
+    }
+    const total = sum([...details.merged.values()].map((detail) => sum(detail.sameFingerPartners.values())));
+    assert.equal(total, sfbPressKeys, label);
+    if (singleKeyOnly) assert.equal(total, computeMetrics(trace, geometry).sameFinger, label);
+  }
+});
+
 test('Traceが記録した起点から求めた距離はpress.distanceと一致する', () => {
   // sfbHomeCost: true（既定）では、距離は起点から目標までの距離そのもの
   const cases: Array<[string, string, string | undefined]> = [
@@ -318,6 +363,7 @@ test('面の詳細を足した値は、全部の面なら面をまたいだ合�
       assert.deepEqual(entries(summed.previousChars), entries(mergedDetail.previousChars), `${label}:${keyId}`);
       assert.equal(summed.noPreviousChar, mergedDetail.noPreviousChar, `${label}:${keyId}`);
       assert.deepEqual(entries(summed.distances), entries(mergedDetail.distances), `${label}:${keyId}`);
+      assert.deepEqual(entries(summed.sameFingerPartners), entries(mergedDetail.sameFingerPartners), `${label}:${keyId}`);
       const originCounts = (detail: KeyDetail) =>
         detail.origins.map((o) => [o.x, o.y, o.keyIds.join('+'), o.fromPrevious, o.fromHome] as const).sort((a, b) => String(a).localeCompare(String(b)));
       assert.deepEqual(originCounts(summed), originCounts(mergedDetail), `${label}:${keyId}`);
