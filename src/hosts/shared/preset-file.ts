@@ -8,7 +8,15 @@ import {
 } from '#input/codec/index.ts';
 import type { LevelOverrides } from '#input/settings/index.ts';
 import { PRESET_FILE_CODEC, type PresetFileContents } from '#engine/preset-file-codec.ts';
-import { EMPTY_USER_ASSETS_BUNDLE, USER_ASSETS_FILE_MAX_ITEMS, type UserAssetImportEntry, type UserAssetsBundle } from '#engine/user-assets-file.ts';
+import type { UserText } from '#input/text/library.ts';
+import {
+  EMPTY_USER_ASSETS_BUNDLE,
+  USER_ASSETS_FILE_MAX_BYTES,
+  USER_ASSETS_FILE_MAX_ITEMS,
+  USER_ASSETS_FILE_MAX_LABEL,
+  type UserAssetImportEntry,
+  type UserAssetsBundle,
+} from '#engine/user-assets-file.ts';
 import type { Workspace } from '#engine/workspace.ts';
 import { SETTINGS_ITEMS, type SettingsValueMap } from '#engine/settings-items.ts';
 import { addedAssetsText, droppedAssetsText, renamedAssetLines } from './asset-import-text.ts';
@@ -37,6 +45,12 @@ export const PRESET_FILE_FORMAT = 'keydist-presets';
  */
 export const PRESET_FILE_MAX_BYTES = 1024 * 1024;
 
+/**
+ * Workspaceのファイルを読み込める大きさ。Workspaceが選んでいる自作のテキストの本文を同梱するので、
+ * 手元に保存できる最大のファイルと同じ大きさにする（理由は`USER_ASSETS_FILE_MAX_BYTES`）。
+ */
+export const WORKSPACE_FILE_MAX_BYTES = USER_ASSETS_FILE_MAX_BYTES;
+
 /** 1つのファイルから読み込めるプリセットの件数。人が手で管理できる量を大きく超えたら、取り違えとみなして断る。 */
 export const PRESET_FILE_MAX_PRESETS = 100;
 
@@ -49,6 +63,7 @@ export function presetFileBody(contents: Partial<PresetFileContents>): Record<st
     presets: contents.presets ?? [],
     workspaces: contents.workspaces ?? [],
     userAssets: contents.userAssets ?? EMPTY_USER_ASSETS_BUNDLE,
+    userTexts: contents.userTexts ?? [],
   });
 }
 
@@ -114,6 +129,7 @@ export interface MissingReference {
 }
 
 export const PRESET_FILE_TOO_LARGE_MESSAGE = 'ファイルが大きすぎます（1MBまで）';
+export const WORKSPACE_FILE_TOO_LARGE_MESSAGE = `ファイルが大きすぎます（${USER_ASSETS_FILE_MAX_LABEL}まで）`;
 export const PRESET_FILE_UNREADABLE_MESSAGE = 'ファイルを読み取れませんでした';
 /** 読み込んだ内容を保存できなかった時の文。 */
 export const PRESET_FILE_IMPORT_FAILED_MESSAGE = '読み込みに失敗しました。もう一度試してください';
@@ -223,7 +239,7 @@ export function presetImportSummary({ added, skipped, assetEntries, dropped }: P
   return [...head, ...addedAssetsText(assetEntries), ...renamedAssetLines(assetEntries), ...dropped].join('。');
 }
 
-const ENVELOPE_KEYS: ReadonlySet<string> = new Set(['format', 'version', 'presets', 'workspaces', 'userAssets']);
+const ENVELOPE_KEYS: ReadonlySet<string> = new Set(['format', 'version', 'presets', 'workspaces', 'userAssets', 'userTexts']);
 const PRESET_KEYS: ReadonlySet<string> = new Set(['id', 'name', 'values']);
 
 /** 読まずに捨てる未知のキー（最上位とプリセットの中）。不具合報告用の原文にだけ出す。 */
@@ -265,6 +281,7 @@ type EnvelopeRead =
       readonly presetDiagnostics: readonly CodecDiagnostic[];
       readonly workspaceDiagnostics: readonly CodecDiagnostic[];
       readonly assetDiagnostics: readonly CodecDiagnostic[];
+      readonly textDiagnostics: readonly CodecDiagnostic[];
       readonly unknownKeys: readonly string[];
     };
 
@@ -298,6 +315,9 @@ function readEnvelope(text: string): EnvelopeRead {
       }
     }
   }
+  if (Array.isArray(parsed.userTexts) && parsed.userTexts.length > USER_ASSETS_FILE_MAX_ITEMS) {
+    return failure(`同梱のテキストが多すぎます（${USER_ASSETS_FILE_MAX_ITEMS}件まで）`, `userTexts: ${parsed.userTexts.length}`);
+  }
   const decoded = PRESET_FILE_CODEC.decode(parsed);
   if (!decoded.ok) {
     const decodeFailure = describeFileDecodeFailure(decoded.reason);
@@ -309,6 +329,7 @@ function readEnvelope(text: string): EnvelopeRead {
     presetDiagnostics: decoded.diagnostics.filter((diagnostic) => diagnostic.path.startsWith('presets')),
     workspaceDiagnostics: decoded.diagnostics.filter((diagnostic) => diagnostic.path.startsWith('workspaces')),
     assetDiagnostics: decoded.diagnostics.filter((diagnostic) => diagnostic.path.startsWith('userAssets')),
+    textDiagnostics: decoded.diagnostics.filter((diagnostic) => diagnostic.path.startsWith('userTexts')),
     unknownKeys: unknownKeyLines(parsed),
   };
 }
@@ -344,6 +365,8 @@ export type WorkspaceFileReadResult =
       readonly workspaces: readonly Workspace[];
       /** Workspaceが参照する自作のデータとしてファイルに同梱されていたもの。無ければ空。 */
       readonly userAssets: UserAssetsBundle;
+      /** Workspaceが選んでいる自作のテキストとしてファイルに同梱されていたもの。無ければ空。 */
+      readonly userTexts: readonly UserText[];
       /** 読めなかった部分の文（捨てたWorkspaceの数など）。無ければ空。 */
       readonly dropped: readonly string[];
       /** 不具合報告用の原文（捨てた要素の診断と、読まなかった未知のキー）。 */
@@ -359,8 +382,13 @@ export type WorkspaceFileReadResult =
 export function parseWorkspaceFile(text: string): WorkspaceFileReadResult {
   const envelope = readEnvelope(text);
   if (!envelope.ok) return envelope;
-  const details = [...envelope.workspaceDiagnostics.map(diagnosticLine), ...envelope.assetDiagnostics.map(diagnosticLine), ...envelope.unknownKeys];
-  const { workspaces, userAssets } = envelope.contents;
+  const details = [
+    ...envelope.workspaceDiagnostics.map(diagnosticLine),
+    ...envelope.assetDiagnostics.map(diagnosticLine),
+    ...envelope.textDiagnostics.map(diagnosticLine),
+    ...envelope.unknownKeys,
+  ];
+  const { workspaces, userAssets, userTexts } = envelope.contents;
   if (workspaces.length === 0) {
     return failure(
       envelope.contents.presets.length > 0 ? 'このファイルにWorkspaceは含まれていません' : '読み込めるWorkspaceがありませんでした',
@@ -368,11 +396,12 @@ export function parseWorkspaceFile(text: string): WorkspaceFileReadResult {
       ...(details.length === 0 ? ['workspaces: 0'] : []),
     );
   }
-  const droppedAssets = envelope.assetDiagnostics.length;
+  const droppedAssets = envelope.assetDiagnostics.length + envelope.textDiagnostics.length;
   return {
     ok: true,
     workspaces,
     userAssets,
+    userTexts,
     dropped: [...workspaceDroppedTexts(envelope.workspaceDiagnostics), ...droppedAssetsText(droppedAssets)],
     details,
   };
