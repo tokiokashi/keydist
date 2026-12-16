@@ -10,7 +10,7 @@ import { paneCatalog } from '../standalone/catalog.ts';
 /** 下書きを入れたカタログを組むのに読む資産。単体ページのカタログ（`use-pane-catalog.ts`）と同じ項目。 */
 export type DraftMeasureAssets = Pick<
   KeydistAssets,
-  'userLayouts' | 'userRomajiRules' | 'fingerAssignments' | 'comboSets' | 'personalSpeed' | 'keystrokeRecords'
+  'userLayouts' | 'userRomajiRules' | 'userShapes' | 'fingerAssignments' | 'comboSets' | 'personalSpeed' | 'keystrokeRecords'
 >;
 
 /** 配列を対象にした解決はSetupを引かない。 */

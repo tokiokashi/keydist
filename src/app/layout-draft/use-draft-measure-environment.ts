@@ -31,10 +31,10 @@ export function useDraftMeasureEnvironment(assets: KeydistAssets, ready: boolean
   const { resolved, body } = useResolvedTextSelection(assets.standaloneTextSelection, assets.textLibrary);
   const resolvedText = useStableResolvedText(resolved);
   const evaluation = useHeldEvaluation(useReadingEvaluation(resolvedText, sharedReadingSource, ready), body);
-  const { userLayouts, userRomajiRules, fingerAssignments, comboSets, personalSpeed, keystrokeRecords } = assets;
+  const { userLayouts, userRomajiRules, userShapes, fingerAssignments, comboSets, personalSpeed, keystrokeRecords } = assets;
   const catalogAssets = useMemo(
-    () => ({ userLayouts, userRomajiRules, fingerAssignments, comboSets, personalSpeed, keystrokeRecords }),
-    [userLayouts, userRomajiRules, fingerAssignments, comboSets, personalSpeed, keystrokeRecords],
+    () => ({ userLayouts, userRomajiRules, userShapes, fingerAssignments, comboSets, personalSpeed, keystrokeRecords }),
+    [userLayouts, userRomajiRules, userShapes, fingerAssignments, comboSets, personalSpeed, keystrokeRecords],
   );
   const overrides = assets.setupLibrary.overrides;
   return useMemo(() => ({ ready, assets: catalogAssets, catalog, overrides, evaluation }), [ready, catalogAssets, catalog, overrides, evaluation]);
