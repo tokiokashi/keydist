@@ -45,7 +45,7 @@ function positionKeys(layout: Layout, geometry: Geometry) {
   let maxX = 0;
   let maxY = 0;
   const visible = visibleGeometryKeys(layout, geometry);
-  const spans = drawnKeySpans(visible);
+  const spans = drawnKeySpans(visible, { split: geometry.split });
   const keys = visible.map((key): PositionedKey => {
     const span = spans.get(key.id)!;
     const x = span.left * KEY_SIZE;

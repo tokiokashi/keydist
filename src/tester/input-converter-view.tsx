@@ -982,6 +982,7 @@ export function InputConverterView({
                         <PhysicalKeyboard
                           ariaLabel={`「${title}」レイヤー`}
                           geometryId={geometry.id}
+                          split={geometry.split}
                           keys={visibleKeys}
                           keyViews={views}
                           showSecondary={false}
@@ -1252,6 +1253,7 @@ export function InputConverterView({
                       <PhysicalKeyboard
                         ariaLabel="現在の物理キー状態"
                         geometryId={geometry.id}
+                        split={geometry.split}
                         horizontalAlign="left"
                         keys={visibleKeys}
                         keyViews={keyboardViews}

@@ -38,7 +38,7 @@ export function heatmapDrawnKeys(layout: Pick<Layout, 'canonicalInputs'>, geomet
     const key = geometry.keys.get(id);
     if (key !== undefined && !visibleIds.has(id)) keys.push(key);
   }
-  const spans = drawnKeySpans(keys, { actualRowStart: drawsActualRowStart(geometry) });
+  const spans = drawnKeySpans(keys, { actualRowStart: drawsActualRowStart(geometry), split: geometry.split });
   return keys.map((key) => {
     const span: DrawnKeySpan = spans.get(key.id)!;
     return { key, left: span.left, width: span.width, unused: !visibleIds.has(key.id) };

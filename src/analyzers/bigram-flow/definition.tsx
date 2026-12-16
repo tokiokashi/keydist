@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
-import type { Geometry, Key, Point } from '#input/shapes/geometry.ts';
+import type { Geometry, GeometrySplit, Key, Point } from '#input/shapes/geometry.ts';
+import { drawnSplitX } from '#input/shapes/drawn-key-spans.ts';
 import type { Layout } from '#input/layouts/types.ts';
 import { keyboardStandardForGeometryId } from '#input/shapes/key-labels.ts';
 import type { KeyDetails } from '#interpretation/key-detail.ts';
@@ -86,8 +87,8 @@ const FINGER_OPTIONS: readonly { id: FingerClass; label: string }[] = [
   { id: 'pinky', label: '小' },
 ];
 
-function bounds(keys: readonly Key[]) {
-  const xs = keys.map((key) => key.x);
+function bounds(keys: readonly Key[], split: GeometrySplit | undefined) {
+  const xs = keys.map((key) => drawnSplitX(key.x, split));
   const ys = keys.map((key) => key.y);
   return {
     minX: Math.min(...xs),
@@ -100,16 +101,23 @@ function bounds(keys: readonly Key[]) {
 /**
  * minX/minYは「エリアの左上(0,0)に対応する物理座標」。キー中心の最小値からエリア中央へ寄せる
  * ぶんだけずらした値を渡す（`KeyboardFlow`の`origin`）。縮尺は全物理配列で共通。
+ * 分割する物理配列は、`split` を渡すと左右の手の間を詰めて描く。
  */
-function chartPoint(point: Point, minX: number, minY: number) {
+interface ChartOrigin {
+  readonly minX: number;
+  readonly minY: number;
+  readonly split: GeometrySplit | undefined;
+}
+
+function chartPoint(point: Point, origin: ChartOrigin) {
   return {
-    x: (point.x - minX) * KEY_PITCH,
-    y: (point.y - minY) * KEY_PITCH,
+    x: (drawnSplitX(point.x, origin.split) - origin.minX) * KEY_PITCH,
+    y: (point.y - origin.minY) * KEY_PITCH,
   };
 }
 
-function edgePath(vector: BigramVector, minX: number, minY: number): string {
-  return flowEdgePath(chartPoint(vector.from, minX, minY), chartPoint(vector.to, minX, minY));
+function edgePath(vector: BigramVector, origin: ChartOrigin): string {
+  return flowEdgePath(chartPoint(vector.from, origin), chartPoint(vector.to, origin));
 }
 
 function weightScale(weight: number, maxWeight: number): number {
@@ -200,16 +208,17 @@ function KeyboardFlow({
 }) {
   const reduceMotion = useReducedMotion();
   const keys = useMemo(() => geometry.grid.flat(), [geometry]);
-  const keyBounds = useMemo(() => bounds(keys), [keys]);
+  const keyBounds = useMemo(() => bounds(keys, geometry.split), [keys, geometry.split]);
   const [hoveredKeyId, setHoveredKeyId] = useState<string | null>(null);
   // 描画エリアは物理配列によらず固定。キーボードは中央に置き、自作の物理配列が収まらない時だけ縮める。
   const fit = useMemo(() => fitKeyboardToArea(keyBounds.maxX - keyBounds.minX, keyBounds.maxY - keyBounds.minY), [keyBounds]);
   const origin = useMemo(
-    () => ({
+    (): ChartOrigin => ({
       minX: keyBounds.minX - fit.originX / KEY_PITCH,
       minY: keyBounds.minY - fit.originY / KEY_PITCH,
+      split: geometry.split,
     }),
-    [keyBounds, fit],
+    [keyBounds, fit, geometry.split],
   );
   const [stageRef, stageWidth, labelMaxScale] = useKeyboardFigureSize();
   // 画面上のSVG幅 / ユーザー座標の幅（自作配列を縮めた分も含める）。縮んだ時に線と連打ラベルだけを読める大きさに保つのに使う。
@@ -248,7 +257,7 @@ function KeyboardFlow({
         >
           <g className="flow-key-layer">
             {keys.map((key) => {
-              const point = chartPoint(key, origin.minX, origin.minY);
+              const point = chartPoint(key, origin);
               const keyClass =
                 key.finger[1] === 'P'
                   ? 'pinky'
@@ -310,8 +319,8 @@ function KeyboardFlow({
 
           <defs>
             {allFlowVectors.map((vector, index) => {
-              const from = chartPoint(vector.from, origin.minX, origin.minY);
-              const to = chartPoint(vector.to, origin.minX, origin.minY);
+              const from = chartPoint(vector.from, origin);
+              const to = chartPoint(vector.to, origin);
               const color = FLOW_COLORS[edgeKind(vector, showRollDirection)];
               return (
                 <linearGradient
@@ -346,7 +355,7 @@ function KeyboardFlow({
                     data-flow-weight={vector.weight}
                     data-from-keys={vector.fromKeyIds.join('+')}
                     data-to-keys={vector.toKeyIds.join('+')}
-                    d={edgePath(vector, origin.minX, origin.minY)}
+                    d={edgePath(vector, origin)}
                     fill="none"
                     stroke={gradientIndex === undefined ? FLOW_COLORS.cross : `url(#${gradientId(gradientIndex)})`}
                     strokeWidth={flowLineWidth(0.45 + 6.1 * strength, zoom)}
@@ -364,7 +373,7 @@ function KeyboardFlow({
           {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVGのgは焦点を受けない。規則がSVGの要素を焦点の対象外と判別できない */}
           <g className="flow-overlay-layer" aria-hidden="true">
             {keys.map((key) => {
-              const point = chartPoint(key, origin.minX, origin.minY);
+              const point = chartPoint(key, origin);
               // 数字の意味は常に「ホバー元 → そのキー」の回数に揃える。
               // ホバー元自身は線が無い（repeatは線から除外済み）ので、repeat回数を出す。
               // 出発の合計はここに出さず、下部の「このキーから出る打鍵」で読ませる。
