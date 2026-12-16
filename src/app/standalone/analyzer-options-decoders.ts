@@ -5,6 +5,7 @@ import { controlTextsOptions } from '#analyzers/control-texts/options.ts';
 import { comparisonOptions } from '#analyzers/comparison/options.ts';
 import { fingerDistanceOptions } from '#analyzers/finger-distance/options.ts';
 import { handRhythmOptions } from '#analyzers/hand-rhythm/options.ts';
+import { structureOptions } from '#analyzers/structure/options.ts';
 import { fingerMatrixOptions } from '#analyzers/finger-matrix/options.ts';
 import { heatmapOptions } from '#analyzers/heatmap/options.ts';
 import { heatmapLayersOptions } from '#analyzers/heatmap-layers/options.ts';
@@ -43,6 +44,7 @@ export const ANALYZER_OPTIONS_DECODERS: ReadonlyMap<string, AnalyzerOptionsDecod
   ['playback', playbackOptions.decodeOptions],
   ['run-chart', runChartOptions.decodeOptions],
   ['scatter', scatterOptions.decodeOptions],
+  ['structure', structureOptions.decodeOptions],
   ['band-chart', bandChartOptions.decodeOptions],
   ['box-plot', boxPlotOptions.decodeOptions],
   ['ngram-table', ngramTableOptions.decodeOptions],

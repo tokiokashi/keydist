@@ -20,7 +20,7 @@ export interface RollElement {
 
 /**
  * LongRollに包含されない独立した2 Stroke directional roll。
- * LongRoll ∩ TwoRoll = ∅ をstructural contractとする。
+ * LongRollとTwoRollは遷移を共有しない。Strokeは、LongRollの最後と逆向きのTwoRollの最初で重なることがある。
  */
 export interface TwoRoll {
   readonly chainIndex: number;
