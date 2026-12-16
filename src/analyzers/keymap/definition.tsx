@@ -5,6 +5,7 @@ import { PhysicalKeyboard, type PhysicalKeyboardKeyView } from '#ui/keyboard/phy
 import { keyPatternKeyDescription, keyPatternSelectionView, toggleSelectedKey } from './key-pattern-selection.ts';
 import { keymapDefinition, type KeymapExtracted } from './extract.ts';
 import { comboDiagramItems, comboRows, modifierRows, type ComboDiagramItem } from './layout-breakdown.ts';
+import { layoutFaceDiffs, type FaceDiff } from './layout-diff.ts';
 import { bindOption } from '#ui/primitives/option-fields.tsx';
 import { LayerDetailHeading } from '../layer-detail-heading.tsx';
 import { DEFAULT_KEYMAP_OPTIONS, keymapOptions, type KeymapOptions } from './options.ts';
@@ -12,7 +13,7 @@ import { KEYMAP_PANE_META } from './pane-meta.ts';
 import { triggerGuide, type TriggerTone } from './trigger-guide.ts';
 import type { Geometry } from '#input/shapes/geometry.ts';
 import type { Layout } from '#input/layouts/types.ts';
-import type { AnalyzerSettingsProps, SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
+import type { AnalyzerSettingsProps, LayoutComparison, SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
 import './keymap-view.css';
 
 /**
@@ -259,9 +260,130 @@ function KeyPatternSection({
   );
 }
 
-export function KeymapBody({ layout, geometry, options, onOptionsChange }: SingleBodyProps<KeymapExtracted, KeymapOptions>) {
+const FACE_PRESENCE_NOTE: Readonly<Record<FaceDiff['presence'], string | undefined>> = {
+  both: undefined,
+  'own-only': '比べる配列に無い面',
+  'other-only': 'この配列に無い面',
+};
+
+/** 面1枚ぶんの図。出力が違うキーを強調し、キーには見ている配列の出力と、相手の出力を並べる。 */
+function FaceDiffFigure({
+  diff,
+  keys,
+  geometry,
+}: {
+  readonly diff: FaceDiff;
+  readonly keys: ReturnType<typeof visibleGeometryKeys>;
+  readonly geometry: Geometry;
+}) {
+  const views = useMemo(
+    () =>
+      new Map<string, PhysicalKeyboardKeyView>(
+        keys.map((key) => {
+          const cell = diff.cells.get(key.id);
+          const differs = diff.differingKeys.has(key.id);
+          // 片方にしか無い面は、見えている側の出力をそのまま出す
+          const legend = diff.presence === 'other-only' ? (cell?.other ?? '') : (cell?.own ?? '');
+          return [
+            key.id,
+            {
+              legend,
+              ...(differs
+                ? {
+                    highlighted: true,
+                    secondaryLegend: cell?.other ?? '',
+                    description: `この配列は「${cell?.own ?? 'なし'}」、比べる配列は「${cell?.other ?? 'なし'}」`,
+                  }
+                : {}),
+            },
+          ];
+        }),
+      ),
+    [diff, keys],
+  );
+  const note = FACE_PRESENCE_NOTE[diff.presence];
+  return (
+    <figure className="keymap-diff-face" data-keymap-diff-face={diff.presence}>
+      <figcaption>
+        {diff.label}
+        {note === undefined ? null : <span className="keymap-diff-note">{note}</span>}
+      </figcaption>
+      <PhysicalKeyboard
+        ariaLabel={`配列の違い: ${diff.label}`}
+        geometryId={geometry.id}
+        split={geometry.split}
+        keys={keys}
+        keyViews={views}
+        showSecondary
+        unit={36}
+        horizontalAlign="left"
+      />
+    </figure>
+  );
+}
+
+/**
+ * 比べる配列を選ぶと、面ごとに、出力が違うキーを強調する。違うキーの数は1つの値にまとめない。
+ * 比べるのは面の出力だけで、コンボと順次打鍵の定義は含めない。
+ */
+function LayoutDiffSection({
+  layout,
+  geometry,
+  comparison,
+}: {
+  readonly layout: Layout;
+  readonly geometry: Geometry;
+  readonly comparison: LayoutComparison;
+}) {
+  const { state } = comparison;
+  const standard = keyboardStandardForGeometryId(geometry.id);
+  const ready = state.status === 'ready' ? state : undefined;
+  const diffs = useMemo(() => (ready === undefined ? [] : layoutFaceDiffs(layout, ready.layout, standard)), [layout, ready, standard]);
+  const changed = useMemo(() => diffs.filter((diff) => diff.presence !== 'both' || diff.differingKeys.size > 0), [diffs]);
+  const same = useMemo(() => diffs.filter((diff) => diff.presence === 'both' && diff.differingKeys.size === 0), [diffs]);
+  const keys = useMemo(() => {
+    if (ready === undefined) return [];
+    const merged = new Map(visibleGeometryKeys(layout, geometry).map((key) => [key.id, key] as const));
+    for (const key of visibleGeometryKeys(ready.layout, geometry)) if (!merged.has(key.id)) merged.set(key.id, key);
+    return [...merged.values()];
+  }, [layout, ready, geometry]);
+  return (
+    <section className="keymap-section" aria-labelledby="keymap-diff-heading" data-keymap-diff>
+      <div className="keymap-diff-heading-row">
+        <h3 id="keymap-diff-heading">配列の違い</h3>
+        {comparison.picker}
+        <button type="button" onClick={comparison.clear} disabled={comparison.clear === undefined}>
+          比べるのをやめる
+        </button>
+      </div>
+      {state.status === 'missing' ? <p className="keymap-empty">比べる配列が見つかりません。選び直してください。</p> : null}
+      {state.status === 'failed' ? <p className="keymap-empty">{state.message}</p> : null}
+      {ready === undefined ? null : (
+        <>
+          {changed.map((diff, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: 面は配置から作り直す一覧で、並べ替えず、同じ名前の面が並びうる
+            <FaceDiffFigure key={`${diff.label}-${index}`} diff={diff} keys={keys} geometry={geometry} />
+          ))}
+          {changed.length === 0 ? (
+            <p className="keymap-empty" role="status">
+              出力が違うキーはありません。
+            </p>
+          ) : null}
+          {same.length === 0 ? null : (
+            <p className="keymap-empty" data-keymap-diff-same>
+              違いが無い面: {same.map((diff) => diff.label).join('、')}
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+export function KeymapBody({ layout, geometry, options, onOptionsChange, comparison }: SingleBodyProps<KeymapExtracted, KeymapOptions>) {
   return (
     <div className="keymap-feature" data-react-feature="keymap">
+      {comparison === undefined ? null : <LayoutDiffSection layout={layout} geometry={geometry} comparison={comparison} />}
       <KeyPatternSection layout={layout} geometry={geometry} options={options} onOptionsChange={onOptionsChange} />
       <ModifierSection layout={layout} />
       <ComboSection layout={layout} geometry={geometry} />
@@ -282,4 +404,8 @@ export const keymapAnalyzer = {
   Settings: KeymapSettings,
   defaultOptions: DEFAULT_KEYMAP_OPTIONS,
   urlOptions: keymapOptions,
+  comparesLayout: {
+    layoutIdOf: (options) => options.compareLayoutId,
+    withLayoutId: (options, layoutId) => ({ ...options, compareLayoutId: layoutId ?? '' }),
+  },
 } satisfies SingleAnalyzerPaneParts<KeymapOptions, KeymapExtracted>;
