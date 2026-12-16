@@ -142,7 +142,7 @@ add('Setup（写した配列ごとに物理配列3つ）', sizeOf(SETUP_LIBRARY_
 // テキスト: 組み込みの全テキストを自作に写す。同梱の評価テキストの本文は選んだ時に取得する作りで、Nodeでは空のままなので、
 // 写す前に `src/input/text/corpus/` の本文を、アプリが読み込んだ後と同じ前処理で置く
 for (const entry of CORPUS_ENTRIES) {
-  setCorpusBody(entry.sampleId, readFileSync(new URL(`../src/input/text/corpus/${entry.fileName}`, import.meta.url), 'utf8'));
+  setCorpusBody(entry.sampleId, readFileSync(new URL(`../src/input/text/corpus/${entry.fileName}`, import.meta.url), 'utf8'), entry.language);
 }
 const builtinTexts = BUILTIN_TEXTS.map((text) => ({ id: `text-${text.id}`, name: text.name, text: text.text }));
 assertReadable('テキスト', TEXT_LIBRARY_CODEC, TEXT_LIBRARY_CODEC.encode({ texts: builtinTexts }), builtinTexts.length, (value) => value.texts.length);
