@@ -138,7 +138,7 @@ test('組み合わせの名前: コスパの組だけ「コスパ（文字数/�
   assert.equal(labels.sameFinger, 'アクション数と同指率');
   assert.equal(labels.hand, '手を切り替える回数と同じ手が続く回数');
   assert.equal(labels.handShare, '右手キー率と右手距離率');
-  assert.equal(labels.handActionShare, '右手キー率と右手アクション率');
+  assert.equal(labels.handActionRhythm, '右手アクション率と同じ手が続く割合');
   assert.equal(labels.movedPress, '移動ありキー率と移動を伴う押下1回の移動距離');
   assert.equal(labels.free, '自由選択');
   assert.equal(axisName('textCharsPerAction', 'ja'), '1アクションで打てる変換後の文字数');
