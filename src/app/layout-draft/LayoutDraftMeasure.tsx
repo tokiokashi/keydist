@@ -109,7 +109,7 @@ export function LayoutDraftMeasure({ env, request }: LayoutDraftMeasureProps) {
   const conditions = useMemo(() => {
     if (resolution?.ok !== true) return undefined;
     const rows = traceConditionSummary(resolution.input.cascade, catalog.setupCatalog, setPaneConditionScope(text.language));
-    return summarizeNonDefaultConditions(nonDefaultConditionRows(rows)) ?? 'すべて既定値';
+    return summarizeNonDefaultConditions(nonDefaultConditionRows(rows));
   }, [resolution, catalog.setupCatalog, text.language]);
 
   if (!ready) return null;
