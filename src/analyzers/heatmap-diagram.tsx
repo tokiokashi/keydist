@@ -3,7 +3,7 @@ import { THUMB_ROW, type Geometry } from '#input/shapes/geometry.ts';
 import type { Layout } from '#input/layouts/types.ts';
 import type { PhysicalKeyboardStandard } from '#input/shapes/geometry.ts';
 import type { KeyDetail } from '#interpretation/key-detail.ts';
-import { keyDetailTooltip, keyName } from './key-detail-view.ts';
+import { distanceText, keyDetailTooltip, keyDistanceTooltip, keyName } from './key-detail-view.ts';
 import type { KeySelectionProps } from './pane-parts.tsx';
 import './heatmap-diagram.css';
 import { heatIntensity, heatmapCaptionOf, type HeatmapColorScale, type HeatmapDrawStyle, type HeatmapPalette } from './heatmap-figure.ts';
@@ -63,9 +63,15 @@ export interface HeatmapDiagramProps {
   readonly legends: ReadonlyMap<string, string>;
   /** キーの詳細。ツールチップに出す、この図が表す面の値（押下が無いキーは `undefined`） */
   readonly detailOf: (keyId: string) => KeyDetail | undefined;
-  /** 色を決める押下数 */
+  /** 色を決める量（押下数、または移動距離）。キーid → 値 */
   readonly colorCounts: ReadonlyMap<string, number>;
+  /** 色の尺度の最大値 */
   readonly maxCount: number;
+  /**
+   * 色にする量が移動距離の時に渡す。ツールチップの1行目を移動距離にし、`totalDistance` を割合の分母にする。
+   * 省くと、色にする量は押下数。
+   */
+  readonly distance?: { readonly totalDistance: number };
   readonly scale: HeatmapColorScale;
   /** キーid → 枠 */
   readonly shiftStyles: ReadonlyMap<string, HeatmapShiftStyle>;
@@ -151,6 +157,7 @@ export function HeatmapDiagram({
   detailOf,
   colorCounts,
   maxCount,
+  distance,
   scale,
   shiftStyles,
   standard,
@@ -222,7 +229,7 @@ export function HeatmapDiagram({
   const blobRuns = blob ? heatBlobRuns(blobSources, { minX: viewX, minY: viewY, maxX: viewX + width, maxY: viewY + height }, BLOB_CELL, KEY_SIZE) : [];
   const labelBlobParts = (item: (typeof keys)[number]) =>
     blob ? heatBlobBlurParts(blobSources, item.x + item.width / 2, item.y + KEY_SIZE / 2, KEY_SIZE) : [];
-  const caption = heatmapCaptionOf(title);
+  const caption = heatmapCaptionOf(title, distance === undefined ? 'presses' : 'distance');
 
   return (
     <figure
@@ -292,7 +299,15 @@ export function HeatmapDiagram({
             );
           }
           const name = keyName(item.key.id, item.label, standard);
-          const tooltip = countOnlyTooltip ? `${name}: ${item.detail?.presses ?? 0}打` : keyDetailTooltip(name, item.detail);
+          const value = colorCounts.get(item.key.id) ?? 0;
+          const tooltip =
+            distance !== undefined
+              ? countOnlyTooltip
+                ? `${name}: ${distanceText(value)}`
+                : keyDistanceTooltip(name, value, distance.totalDistance, item.detail)
+              : countOnlyTooltip
+                ? `${name}: ${item.detail?.presses ?? 0}打`
+                : keyDetailTooltip(name, item.detail);
           const selected = keySelection?.selectedKeyId === item.key.id;
           const interactive =
             keySelection === undefined

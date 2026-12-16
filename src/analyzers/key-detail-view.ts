@@ -77,6 +77,22 @@ export function keyDetailTooltip(name: string, detail: KeyDetail | undefined): s
   return lines.join('\n');
 }
 
+/** 移動距離の表示。単位はu。 */
+export function distanceText(distance: number): string {
+  return `${distance.toFixed(1)}u`;
+}
+
+/**
+ * 移動距離を色にする図のツールチップ。1行目はキーの名前と移動距離（総移動距離に対する割合を添える）、
+ * 2行目以降は押下数のツールチップの内訳をそのまま出す。1行目の押した回数は2行目へ移る。
+ */
+export function keyDistanceTooltip(name: string, distance: number, totalDistance: number, detail: KeyDetail | undefined): string {
+  const share = shareText(distance, totalDistance);
+  const head = `${name}: ${distanceText(distance)}${share === '' ? '' : `（${share}）`}`;
+  const [, ...rest] = keyDetailTooltip(name, detail).split('\n');
+  return [head, `押下: ${detail?.presses ?? 0}打`, ...rest].join('\n');
+}
+
 /** 移動の起点の表示行。 */
 export interface OriginRow {
   /** 位置が物理キーに当たればそのキーの名前、当たらなければ位置 */

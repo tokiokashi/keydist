@@ -7,6 +7,16 @@ import { DEFAULT_HEATMAP_OPTIONS, HEATMAP_FLOW_SOURCE_LABELS, HEATMAP_FLOW_SOURC
  */
 export function useHeatmapFields(options: HeatmapOptions, onOptionsChange: (next: HeatmapOptions) => void): Record<keyof HeatmapOptions, ReactNode> {
   return {
+    quantity: (
+      <SegmentedOptionField
+        label="色にする量"
+        binding={bindOption(options, DEFAULT_HEATMAP_OPTIONS, onOptionsChange, 'quantity')}
+        choices={[
+          { value: 'presses', label: '押下数' },
+          { value: 'distance', label: '移動距離' },
+        ]}
+      />
+    ),
     drawStyle: (
       <SegmentedOptionField
         label="描き方"

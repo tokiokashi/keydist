@@ -10,11 +10,11 @@ import { HeatmapDiagram, type HeatmapDiagramFlow, type HeatmapShiftStyle } from 
 import { baseLayerLegends, type HeatmapDrawStyle, type HeatmapPalette } from '../heatmap-figure.ts';
 import { heatmapBounds, heatmapDrawnKeys, sharedHeatmapBounds } from '../heatmap-keys.ts';
 import type { AnalyzerSettingsProps, SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
-import { heatmapDefinition, heatmapScales, type HeatmapExtracted } from './extract.ts';
+import { heatmapDefinition, heatmapScales, type HeatmapExtracted, type HeatmapScales } from './extract.ts';
 import { HeatmapFlowLegend } from './flow-legend.tsx';
 import { HeatmapPaletteLegend } from './palette-legend.tsx';
 import { DEFAULT_HEATMAP_OPTIONS, HEATMAP_FLOW_SOURCE_LABELS, heatmapOptions, type HeatmapOptions } from './options.ts';
-import { heatmapFlowTableModel, heatmapTableModel } from './table-model.ts';
+import { heatmapDistanceTableModel, heatmapFlowTableModel, heatmapTableModel } from './table-model.ts';
 import { useHeatmapFields } from './option-fields.tsx';
 import { HEATMAP_FIGURE_GROUPS } from './settings-sections.ts';
 import { HEATMAP_PANE_META, HEATMAP_STANDALONE_SET_TARGETS_WIDTH_REM } from './pane-meta.ts';
@@ -103,7 +103,9 @@ function HeatmapTables({
   title,
   flowSource,
   showFlow,
+  quantity,
 }: {
+  readonly quantity: HeatmapOptions['quantity'];
   readonly layout: Layout;
   readonly geometry: Geometry;
   readonly extracted: HeatmapExtracted;
@@ -120,7 +122,15 @@ function HeatmapTables({
   return (
     <div className="heatmap-tables">
       <FigureTable
-        model={heatmapTableModel({ ...source, detailOf: (keyId) => extracted.keyDetails.merged.get(keyId), totalPresses: extracted.presses })}
+        model={
+          quantity === 'distance'
+            ? heatmapDistanceTableModel({
+                ...source,
+                distanceOf: (keyId) => extracted.keyDistance.get(keyId) ?? 0,
+                totalDistance: extracted.totalDistance,
+              })
+            : heatmapTableModel({ ...source, detailOf: (keyId) => extracted.keyDetails.merged.get(keyId), totalPresses: extracted.presses })
+        }
       />
       {showFlow ? (
         <FigureTable
@@ -145,11 +155,18 @@ export function HeatmapBody({
   options,
   onOptionsChange,
 }: SingleBodyProps<HeatmapExtracted, HeatmapOptions>) {
-  const figureSettings = useFigureSettings('打鍵頻度');
+  const quantityName = options.quantity === 'distance' ? '移動距離' : '打鍵頻度';
+  const figureSettings = useFigureSettings(quantityName);
   /** 図の値を表で読む表示にしているか。保存しない */
   const [asTable, setAsTable] = useState(false);
-  const tableSwitch = <FigureTableSwitch pressed={asTable} onToggle={() => setAsTable((current) => !current)} target="打鍵頻度" />;
+  const tableSwitch = <FigureTableSwitch pressed={asTable} onToggle={() => setAsTable((current) => !current)} target={quantityName} />;
   const flowSource = options.flowLineSource;
+  const byDistance = options.quantity === 'distance';
+  /** 図に渡す、色にする量・尺度の最大値・距離の指定。色にする量が押下数なら距離の指定は渡さない */
+  const quantityProps = (figureExtracted: HeatmapExtracted, maxes: HeatmapScales) =>
+    byDistance
+      ? { colorCounts: figureExtracted.keyDistance, maxCount: maxes.maxDistance, distance: { totalDistance: figureExtracted.totalDistance } }
+      : { colorCounts: figureExtracted.keyCounts, maxCount: maxes.maxCount };
   // 線の太さの尺度は、色の尺度と同じ組で決める。一番上の図は自身の値、格子の図は計算できた格子の図の全部
   const scales = heatmapScales(
     extracted,
@@ -176,11 +193,18 @@ export function HeatmapBody({
       {asTable ? (
         <>
           <div className="figure-table-heading">
-            <h3 className="heatmap-table-heading">打鍵頻度</h3>
+            <h3 className="heatmap-table-heading">{quantityName}</h3>
             {tableSwitch}
             {figureSettings.toggle}
           </div>
-          <HeatmapTables layout={layout} geometry={geometry} extracted={extracted} flowSource={flowSource} showFlow={options.flowLines} />
+          <HeatmapTables
+            layout={layout}
+            geometry={geometry}
+            extracted={extracted}
+            flowSource={flowSource}
+            showFlow={options.flowLines}
+            quantity={options.quantity}
+          />
         </>
       ) : (
         <div className="heatmap-diagrams">
@@ -196,8 +220,7 @@ export function HeatmapBody({
             {...(legends === undefined ? {} : { captionNote: legends })}
             {...flowProp(flowOf(extracted, scales.top.flowMaxWeight))}
             detailOf={(keyId) => extracted.keyDetails.merged.get(keyId)}
-            colorCounts={extracted.keyCounts}
-            maxCount={scales.top.maxCount}
+            {...quantityProps(extracted, scales.top)}
             ariaSuffix="（全レイヤー合算・線形）"
             {...(keySelection === undefined ? {} : { keySelection })}
           />
@@ -205,7 +228,7 @@ export function HeatmapBody({
       )}
       {setTargetPicker ?? null}
       {setTargets === undefined ? null : (
-        <ul className="heatmap-set-grid" aria-label="他の対象の打鍵頻度">
+        <ul className="heatmap-set-grid" aria-label={`他の対象の${quantityName}`}>
           {setTargets.map((figure) => (
             <li key={figure.key} className="heatmap-set-cell" data-heatmap-set-target={figure.key} data-state={figure.state.status}>
               <p className="heatmap-set-name" title={figure.fullName}>
@@ -221,6 +244,7 @@ export function HeatmapBody({
                   title={figure.label}
                   flowSource={flowSource}
                   showFlow={options.flowLines}
+                  quantity={options.quantity}
                 />
               ) : figure.state.status === 'ready' ? (
                 <HeatmapDiagram
@@ -229,8 +253,7 @@ export function HeatmapBody({
                   {...flowProp(flowOf(figure.state.extracted, scales.set.flowMaxWeight))}
                   diagramId={`set-${figure.key}`}
                   detailOf={(keyId) => (figure.state.status === 'ready' ? figure.state.extracted.keyDetails.merged.get(keyId) : undefined)}
-                  colorCounts={figure.state.extracted.keyCounts}
-                  maxCount={scales.set.maxCount}
+                  {...quantityProps(figure.state.extracted, scales.set)}
                   ariaSuffix="（全レイヤー合算・線形）"
                   fill
                   countOnlyTooltip
