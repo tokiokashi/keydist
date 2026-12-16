@@ -113,16 +113,14 @@ function DetailTables({ detail, standard }: { readonly detail: KeyDetail; readon
           ]}
         />
       </Section>
-      <Section title="同指連続の連接">
-        {pairs.length === 0 ? (
-          <p className="key-detail-empty">同指連続はありません。</p>
-        ) : (
+      {pairs.length === 0 ? null : (
+        <Section title="同指連続の連接">
           <CountTable
             head={['連接', '打数', '割合']}
             rows={pairs.map((row) => ({ key: row.id, cells: [row.label, row.count, shareText(row.count, presses)] }))}
           />
-        )}
-      </Section>
+        </Section>
+      )}
       <Section title="移動の起点">
         <CountTable
           head={['起点', '直前の位置から', 'ホームから']}
