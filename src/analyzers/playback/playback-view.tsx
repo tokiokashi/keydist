@@ -1,7 +1,6 @@
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { FINGER_LABEL } from '#input/shapes/finger-names.ts';
 import { keyboardStandardForGeometryId } from '#input/shapes/key-labels.ts';
-import { reconcilePlaybackStateAfterAnalysisRefresh, type PlaybackState, type PlaybackTimingStep } from '#interpretation/timing/playback.ts';
 import { useFigureSettings } from '#ui/primitives/figure-settings.tsx';
 import { OptionGroup } from '#ui/primitives/option-fields.tsx';
 import { PersonalSpeedLink } from '#ui/primitives/personal-speed-link.tsx';
@@ -15,22 +14,12 @@ import { derivePlaybackFrame } from './frame.ts';
 import { playbackCalculationNotes } from './calculation-notes.ts';
 import { usePlaybackFields } from './option-fields.tsx';
 import type { PlaybackOptions } from './options.ts';
-import { PlaybackKeyboard, type PlaybackFeedback } from './playback-keyboard.tsx';
-import { usePlaybackAvailability, usePlaybackBroadcastStore, usePlaybackCommand } from './playback-broadcast.tsx';
-import {
-  applyPlaybackAction,
-  initialPlaybackState,
-  pausePlayback,
-  playbackPaneReport,
-  playbackPaneStatus,
-  playbackToggleAction,
-  seekPlayback,
-  seekPlaybackToChar,
-  startPlayback,
-  stepPlaybackBy,
-  stopPlayback,
-  tickPlayback,
-} from './session.ts';
+import { PlaybackKeyboard } from './playback-keyboard.tsx';
+import { PlaybackBroadcastProvider, usePlaybackBroadcastStore } from './playback-broadcast.tsx';
+import { createPlaybackBroadcast } from './playback-broadcast.ts';
+import { PlaybackSetCell } from './playback-set-cell.tsx';
+import { usePlaybackSession } from './use-playback-session.tsx';
+import { pausePlayback, playbackToggleAction, seekPlayback, startPlayback, stepPlaybackBy, stopPlayback } from './session.ts';
 import { PLAYBACK_FIGURE_GROUPS } from './settings-sections.ts';
 import { playbackRangeCount, playbackShownRange } from './step-ranges.ts';
 import { formatRate, rateChartAxisInsets } from './rate-chart-model.ts';
@@ -50,25 +39,11 @@ import './playback-view.css';
  * 変える前の進捗率のまま新しい時間表へ写す（`spec/playback-timing.md` §4.0）。
  */
 
-interface Session {
-  /** この再生位置が属する打鍵の列と構造の入力（`PlaybackExtracted.basisId`）。別の入力に替わったら先頭へ戻す */
-  readonly basisId: string;
-  /** この再生位置の経過時間が基づく時間表。別の時間表に替わったら、進捗率を保って写す */
-  readonly schedule: readonly PlaybackTimingStep[];
-  readonly state: PlaybackState;
-  readonly feedback: PlaybackFeedback;
-}
-
-const NO_KEYS: ReadonlySet<string> = new Set();
 const axisInsets = rateChartAxisInsets();
 
 /** 時間を秒で、小数1桁まで出す。 */
 function formatSeconds(ms: number): string {
   return `${(ms / 1000).toFixed(1)}秒`;
-}
-
-function freshSession(basisId: string, schedule: readonly PlaybackTimingStep[], state: PlaybackState): Session {
-  return { basisId, schedule, state, feedback: { revision: 0, keys: NO_KEYS } };
 }
 
 /** 配列図の見出しのボタンから開く小窓の中身。表示だけが変わる項目を、解析設定の小窓と同じ形のグループで並べる。 */
@@ -93,16 +68,17 @@ function PlaybackFigureSettings({
   );
 }
 
-export function PlaybackBody({
+function PlaybackBodyInner({
   layout,
   geometry,
-  trace: traceSummary,
   extracted,
   options,
   onOptionsChange,
   segmentation,
   playbackSeek,
   initialCharPosition,
+  setTargets,
+  setTargetPicker,
 }: SingleBodyProps<PlaybackExtracted, PlaybackOptions>) {
   const {
     analysis,
@@ -119,12 +95,10 @@ export function PlaybackBody({
     overallRates,
     waitUse,
     bunsetsuUse,
+    layerDefinitions,
   } = extracted;
   // 打鍵の列は構造解析の結果が持つ同じ列を読む。Traceそのものはメインスレッドへ複製しない
-  const trace = useMemo(
-    () => ({ strokes: analysis.strokes, layerDefinitions: traceSummary.layerDefinitions }),
-    [analysis, traceSummary.layerDefinitions],
-  );
+  const trace = useMemo(() => ({ strokes: analysis.strokes, layerDefinitions }), [analysis, layerDefinitions]);
   const total = trace.strokes.length;
   const calculation = playbackCalculationNotes(
     options,
@@ -140,30 +114,15 @@ export function PlaybackBody({
   const figureSettings = useFigureSettings('配列図');
   const language = useTextLanguage();
 
-  // 別の画面の図から開いた時は、その文字位置を含むステップで一時停止した状態から始める（本体を最初に描く時だけ）
-  const [session, setSession] = useState<Session>(() => {
-    const start = initialPlaybackState(timing);
-    return freshSession(basisId, schedule, initialCharPosition === undefined ? start : seekPlaybackToChar(start, trace.strokes, initialCharPosition));
+  const { session, state, status, update, broadcast, availability } = usePlaybackSession({
+    basisId,
+    schedule,
+    timing,
+    analysis,
+    strokes: trace.strokes,
+    playbackSeek,
+    initialCharPosition,
   });
-  if (session.basisId !== basisId) {
-    setSession(freshSession(basisId, schedule, initialPlaybackState(timing)));
-  } else if (session.schedule !== schedule) {
-    // 構造は同じで時間だけが変わった。位置と再生中かどうかを保ち、経過時間を新しい時間表へ写す
-    setSession({
-      ...session,
-      schedule,
-      state: reconcilePlaybackStateAfterAnalysisRefresh(
-        session.state,
-        initialPlaybackState(timing),
-        analysis,
-        analysis,
-        session.state.cursor,
-        session.schedule,
-        schedule,
-      ),
-    });
-  }
-  const { state } = session;
 
   // 図に出す範囲。選んだ範囲を再生位置が出るまで保ち、出たら再生位置を含む範囲に替える。
   // 再生が範囲の終わりを越えた時、別の画面から位置を指定された時、シークバーや速度の図で範囲の外へ動かした時が、これにあたる
@@ -175,84 +134,8 @@ export function PlaybackBody({
   const rangeStart = ranges.bounds[shownRange] ?? 0;
   const rangeEnd = ranges.bounds[shownRange + 1] ?? total;
 
-  // Workspaceでは、再生・一時停止・停止を全部の打鍵再生のペインへ伝える。伝えられた操作は購読で同じ描画の確定の中に届き、
-  // ここで再生位置へ当てる（副作用で遅れて当てると、ペインどうしの開始が1フレーム以上ずれる）。
-  // 個別画面は伝える相手が無く、自分だけを動かす。
-  const broadcast = usePlaybackBroadcastStore();
-  const command = usePlaybackCommand(broadcast);
-  const availability = usePlaybackAvailability(broadcast);
-  const [appliedRevision, setAppliedRevision] = useState(command.revision);
-  if (appliedRevision !== command.revision) {
-    const { action } = command;
-    setAppliedRevision(command.revision);
-    if (action !== undefined) {
-      setSession((previous) => withFeedback(previous, applyPlaybackAction(previous.state, action, total)));
-    }
-  }
-  // Workspaceの別のペインの図（Run Chart）で押された文字位置へ移る。宛先は同じ対象を映すペインで、移ったら一時停止にする。
-  // 本体を描いた時点までの操作は当てない（後から開いたペインが、前の操作で動かないように）
-  const [appliedSeekRevision, setAppliedSeekRevision] = useState(playbackSeek?.revision ?? 0);
-  if (playbackSeek !== undefined && appliedSeekRevision !== playbackSeek.revision) {
-    const { charPosition } = playbackSeek;
-    setAppliedSeekRevision(playbackSeek.revision);
-    if (charPosition !== undefined) {
-      setSession((previous) => withFeedback(previous, seekPlaybackToChar(previous.state, trace.strokes, charPosition)));
-    }
-  }
-  // 押せる条件に使う状態を報告する。本体を描いている間だけ加わり、打鍵の無いペインは加わらない
-  const reportOwner = useId();
-  const status = playbackPaneStatus(state, total);
-  const reported = playbackPaneReport(state, total);
-  const reportedAtStart = reported?.atStart;
-  const reportedPlaying = reported?.playing;
-  const reportedAtEnd = reported?.atEnd;
-  useEffect(() => {
-    if (broadcast === undefined) return;
-    broadcast.report(
-      reportOwner,
-      reportedAtStart === undefined || reportedPlaying === undefined || reportedAtEnd === undefined
-        ? undefined
-        : { atStart: reportedAtStart, playing: reportedPlaying, atEnd: reportedAtEnd },
-    );
-  }, [broadcast, reportOwner, reportedAtStart, reportedPlaying, reportedAtEnd]);
-  useEffect(() => {
-    if (broadcast === undefined) return undefined;
-    return () => broadcast.report(reportOwner, undefined);
-  }, [broadcast, reportOwner]);
-
   const seekWasPlaying = useRef<boolean | undefined>(undefined);
   const seekId = useId();
-
-  // 押した直後の合図。進む向きに動いた時だけ、そのステップで押したキーを光らせる
-  const withFeedback = useCallback(
-    (previous: Session, next: PlaybackState): Session => {
-      if (next.cursor <= previous.state.cursor) return { ...previous, state: next };
-      const stroke = trace.strokes[next.cursor - 1];
-      const keys = new Set(stroke?.presses.flatMap((press) => press.keys.map((key) => key.id)) ?? []);
-      return { ...previous, state: next, feedback: { revision: previous.feedback.revision + 1, keys } };
-    },
-    [trace],
-  );
-
-  // 再生中は描画フレームごとに時間を進める
-  useEffect(() => {
-    if (!state.playing) return undefined;
-    let frame = 0;
-    let last: number | undefined;
-    const tick = (timestamp: number) => {
-      if (last !== undefined) {
-        const elapsed = timestamp - last;
-        setSession((previous) =>
-          previous.basisId !== basisId ? previous : withFeedback(previous, tickPlayback(previous.state, elapsed, analysis, schedule)),
-        );
-      }
-      last = timestamp;
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-    // 再生の開始・停止と、読む対象の替わりでだけ張り直す（フレームごとに張り直すと、経過時間が積算されない）
-  }, [state.playing, basisId, analysis, schedule, withFeedback]);
 
   const frame = useMemo(
     () =>
@@ -278,8 +161,6 @@ export function PlaybackBody({
       </section>
     );
   }
-
-  const update = (change: (previous: PlaybackState) => PlaybackState) => setSession((previous) => withFeedback(previous, change(previous.state)));
 
   const beginSeek = () => {
     if (seekWasPlaying.current !== undefined) return;
@@ -530,6 +411,25 @@ export function PlaybackBody({
         />
       </div>
 
+      {setTargetPicker ?? null}
+      {setTargets === undefined ? null : (
+        <ul className="playback-set-grid" aria-label="並べた配列の再生">
+          {setTargets.map((figure) => (
+            <li key={figure.key} className="playback-set-cell" data-playback-set-target={figure.key} data-state={figure.state.status}>
+              <p className="playback-set-name" title={figure.fullName}>
+                {figure.label}
+              </p>
+              {figure.differences.length === 0 ? null : <p className="playback-set-diff">{figure.differences.join(' ・ ')}</p>}
+              {figure.state.status === 'ready' ? (
+                <PlaybackSetCell layout={figure.state.layout} geometry={figure.state.geometry} extracted={figure.state.extracted} options={options} />
+              ) : (
+                <p className="playback-empty">{figure.state.status === 'failed' ? figure.state.message : '計算中…'}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
       <div className="playback-rate-panel">
         <div className="figure-table-heading">
           <h3 className="playback-rate-heading">{kanaUnitOf(language)}/秒・アクション/秒の平均推移</h3>
@@ -546,5 +446,21 @@ export function PlaybackBody({
         />
       </div>
     </section>
+  );
+}
+
+/**
+ * 打鍵再生の本体。個別画面で配列を並べている間は、並べた配列のセルへ再生・一時停止・停止を伝える所をここで置く
+ * （Workspaceは器が置いた所を使う）。並べる配列が無い間は何も置かず、今までどおり自分だけを動かす。
+ */
+export function PlaybackBody(props: SingleBodyProps<PlaybackExtracted, PlaybackOptions>) {
+  const outer = usePlaybackBroadcastStore();
+  const hasSetTargets = outer === undefined && props.setTargets !== undefined && props.setTargets.length > 0;
+  // 並べる配列が現れるたびに作り直す。前の操作の番号を引き継がず、現れる前の操作が新しいセルに当たらない
+  const own = useMemo(() => (hasSetTargets ? createPlaybackBroadcast() : undefined), [hasSetTargets]);
+  return (
+    <PlaybackBroadcastProvider value={outer ?? own}>
+      <PlaybackBodyInner {...props} />
+    </PlaybackBroadcastProvider>
   );
 }

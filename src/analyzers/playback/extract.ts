@@ -3,6 +3,7 @@ import { plainDisciplineContext } from '#analyzers/discipline-material.ts';
 import type { Geometry } from '#input/shapes/geometry.ts';
 import type { AggregatedAnalysisResult } from '#interpretation/structure/aggregate.ts';
 import type { PlaybackCalibration } from '#interpretation/timing/calibration.ts';
+import type { Trace } from '#trace/generate.ts';
 import type { Metrics } from '#interpretation/metrics.ts';
 import {
   playbackOverallRates,
@@ -39,6 +40,8 @@ import {
  */
 export interface PlaybackExtracted {
   readonly analysis: AggregatedAnalysisResult;
+  /** 打鍵の帰属先（層・コンボ）の名前の定義。並べた配列も同じ部品で描けるよう、Traceの要約を介さず抽出の結果に載せる */
+  readonly layerDefinitions: Trace['layerDefinitions'];
   /** 先読みNかな。これから押すキーと入力の履歴の先読み幅に使う */
   readonly windowSize: number;
   /** 再生の時間を決める条件 */
@@ -81,6 +84,7 @@ export interface BunsetsuWaitUse {
 
 export function computePlaybackExtraction({
   analysis,
+  layerDefinitions,
   metrics,
   geometry,
   options,
@@ -89,6 +93,7 @@ export function computePlaybackExtraction({
   text,
 }: {
   readonly analysis: AggregatedAnalysisResult;
+  readonly layerDefinitions: Trace['layerDefinitions'];
   /** 評価に渡したテキスト。読み飛ばした読点・句点の位置を知るために読む */
   readonly text: string;
   readonly metrics: Metrics;
@@ -118,6 +123,7 @@ export function computePlaybackExtraction({
   );
   return {
     analysis,
+    layerDefinitions,
     windowSize: metrics.conditions.windowSize,
     timing,
     overheadUse: playbackOverheadUse(analysis, timing.sameFingerDelay, timing.calibration),
@@ -142,6 +148,7 @@ export const playbackDefinition: SingleAnalyzerDefinition<PlaybackOptions, Playb
   extract(context: SingleAnalyzerExtractContext<PlaybackOptions>): PlaybackExtracted {
     return computePlaybackExtraction({
       analysis: context.analysis,
+      layerDefinitions: context.trace.layerDefinitions,
       text: context.text,
       metrics: context.metrics,
       geometry: context.geometry,

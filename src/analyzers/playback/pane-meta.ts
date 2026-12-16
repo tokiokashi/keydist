@@ -1,4 +1,5 @@
 import type { TextLanguage } from '#input/text/language.ts';
+import { WIDE_RECOMMENDED_WIDTH_REM } from '../recommended-width.ts';
 import { kanaUnitOf } from '../unit-words.ts';
 
 /**
@@ -28,3 +29,6 @@ export const PLAYBACK_PANE_META = {
   /** 操作・状態の行と配列図が読める高さ [rem]（`analyzers/min-body-height.ts`）。 */
   minBodyHeightRem: 22,
 } as const;
+
+/** 単体の画面で並べた配列の再生を出す間の、ペインの推奨幅 [rem]。Workspaceのペインの推奨幅（既定）は変えない。 */
+export const PLAYBACK_STANDALONE_SET_TARGETS_WIDTH_REM = WIDE_RECOMMENDED_WIDTH_REM;
