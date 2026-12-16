@@ -115,7 +115,9 @@ export function SetAnalyzerStandalonePage<Options, Extracted, RowContext>({
   const { resolved, body: textBody } = useResolvedTextSelection(assets.standaloneTextSelection, assets.textLibrary);
   const resolvedText = useStableResolvedText(resolved);
   // 漢字を含む日本語のテキストは、評価の前に読みに直す。ペインへ渡すのは直した後のテキストと、その状態
-  const evaluation = useHeldEvaluation(useReadingEvaluation(resolvedText, reading, assetsReady), textBody);
+  // テキストの組を測る解析は、選んだテキストを読まないので読みに直さない
+  const evaluation = useHeldEvaluation(useReadingEvaluation(resolvedText, reading, assetsReady && analyzer.textSet === undefined), textBody);
+  const textSet = useMemo(() => ({ reading, library: assets.textLibrary }), [reading, assets.textLibrary]);
 
   // 解析設定は資産（standaloneAnalyzerOptions）が正
   // （SingleAnalyzerStandalonePageと同じ形）。
@@ -124,8 +126,9 @@ export function SetAnalyzerStandalonePage<Options, Extracted, RowContext>({
   // `SingleAnalyzerStandalonePage`と同じ形: 見た目は即座に反映しつつ（controlled）、
   // 資産への書き込みは呼び出し側がdebounceする（`onOptionsCommit`）。
   const [optionsDraft, setOptionsDraft] = useOptionsDraft<Options>(decoded, STANDALONE_WRITE_LOG_KEY);
-  // 表を入力にする解析は、表の元が選んだテキストの時だけテキストを使う。使わない間は、テキストの選択と読みの修正を出さない
-  const usesText = analyzer.ngramTable === undefined || analyzer.ngramTable.usesText(optionsDraft);
+  // 表を入力にする解析は、表の元が選んだテキストの時だけテキストを使う。テキストの組を測る解析は使わない。
+  // 使わない間は、テキストの選択と読みの修正を出さない
+  const usesText = analyzer.textSet === undefined && (analyzer.ngramTable === undefined || analyzer.ngramTable.usesText(optionsDraft));
   // URL経由で解析設定と対象を受け取る（共有リンク。`use-shared-link.ts`）。書き込みは1つのコマンドで、Undo 1回で戻る。
   const shareSource = useTargetShareSource(catalog, assets.setupLibrary.setups);
   const {
@@ -162,6 +165,7 @@ export function SetAnalyzerStandalonePage<Options, Extracted, RowContext>({
       reading: evaluation.state,
       ...(bunsetsu === undefined ? {} : { bunsetsu }),
       ...(ngramTables === undefined ? {} : { ngramTables }),
+      textSet,
       cache,
       dispatch,
       presetLibrary: assets.presetLibrary,
@@ -183,6 +187,7 @@ export function SetAnalyzerStandalonePage<Options, Extracted, RowContext>({
       openPlayback,
       bunsetsu,
       ngramTables,
+      textSet,
     ],
   );
 

@@ -72,3 +72,14 @@
   align-items: center;
   gap: 0.3rem 1rem;
 }
+
+/* 値の列をまとめる見出し。まとまりの列の上に下線を引いて括る */
+.figure-table thead th.figure-table-group {
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+/* まとめる見出しがある表の、列の名前の行。行の見出しは上の行にあるので、どの列の名前も値と同じく右に寄せる */
+.figure-table thead tr + tr th {
+  text-align: right;
+}

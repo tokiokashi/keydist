@@ -11,6 +11,7 @@ import type { PlaybackSeekStore } from '../playback-seek.ts';
 import type { PaneReadingState, PaneText } from '../reading-evaluation.ts';
 import type { BunsetsuSource } from '../segmentation.ts';
 import type { NgramTableSource } from '../ngram-table.ts';
+import type { TextSetSource } from '../text-set.ts';
 import type { PaneCatalog } from '../resolve-pane-input.ts';
 
 /**
@@ -43,6 +44,8 @@ export interface PaneEnvironment {
   readonly bunsetsu?: BunsetsuSource;
   /** 同梱の文節の読みの表の入口。表を入力にする解析のペインだけが呼ぶ。省略すると表を使えない。 */
   readonly ngramTables?: NgramTableSource;
+  /** 組み込みのテキストの組を読みに直す入口と、組み込みのテキストの読みの修正。テキストの組を測るペインだけが使う。省略すると組を用意できない。 */
+  readonly textSet?: TextSetSource;
   /** 抽出・Traceのキャッシュ。器の中のペイン全部で同じものを渡し、計算を共有する。 */
   readonly cache: EngineComputer;
   /** 資産への書き込み（条件のモーダルが全体のレベルの条件を書き換える）。 */
