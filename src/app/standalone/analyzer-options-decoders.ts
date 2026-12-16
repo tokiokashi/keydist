@@ -18,6 +18,7 @@ import { scatterOptions } from '#analyzers/scatter/options.ts';
 import { bandChartOptions } from '#analyzers/band-chart/options.ts';
 import { boxPlotOptions } from '#analyzers/box-plot/options.ts';
 import { ngramTableOptions } from '#analyzers/ngram-table/options.ts';
+import { textComparisonOptions } from '#analyzers/text-comparison/options.ts';
 
 export type AnalyzerOptionsDecoder = (raw: unknown, diagnostics: CodecDiagnostic[]) => unknown;
 
@@ -48,4 +49,5 @@ export const ANALYZER_OPTIONS_DECODERS: ReadonlyMap<string, AnalyzerOptionsDecod
   ['band-chart', bandChartOptions.decodeOptions],
   ['box-plot', boxPlotOptions.decodeOptions],
   ['ngram-table', ngramTableOptions.decodeOptions],
+  ['text-comparison', textComparisonOptions.decodeOptions],
 ]);

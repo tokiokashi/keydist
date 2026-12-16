@@ -142,7 +142,7 @@ Traceは同じまま数値の定義を変える項目（解釈）のうち、今
 保存したWorkspaceを開き、Analyzerをペインとして並べる器。個別画面と同じAnalyzerのcomponent（`hosts/shared/panes/`）を載せる。
 
 - **Single（対象を1つ見るAnalyzer）の配線はAnalyzerごとに持たない。** ペイン（`hosts/shared/panes/SingleAnalyzerPane.tsx`）・個別画面（`hosts/standalone/SingleAnalyzerStandalonePage.tsx`、組み立ては`app/standalone/StandaloneSingleAnalyzerApp.tsx`）・Workspaceのペイン（`hosts/workspace/panes/SingleAnalyzerWorkspacePane.tsx`）は、Analyzerの`definition.tsx`がexportする`SingleAnalyzerPaneParts`（`analyzers/pane-parts.tsx`）を引数に取る。Singleを足す時に書くのは、`definition.tsx`、`analyzer-registry.ts`と`single-analyzers.ts`に1行ずつ、個別画面のroute（`routes/analyzer.<id>.tsx`。`StandaloneSingleAnalyzerApp`に渡すだけ）、`app/standalone/engine-worker.ts`への登録。本体（`Body`）にはどのSingleにも同じprops（`SingleBodyProps`）を渡し、使わないものは受け取らない。例外は、省略できる宣言を持つAnalyzerにだけ渡す項目で、`keyDetailsOf`（宣言すると`keySelection`を渡す）と`standaloneSetTargets`（宣言すると、単体の画面でだけ`setTargets`と、集合を選ぶ操作の`setTargetPicker`を渡す。下の「個別画面どうしで共有する対象」）がある。Workspaceのペインは`setTargets`を渡さず、本体は1つの図を出す
-- **Multi（対象の集合を見るAnalyzer。比較表・指ごとの比較・N感度・Run Chart・文節ごとの統計・対照テキストとの比較・散布図・帯グラフ・箱ひげ図）の配線もAnalyzerごとに持たない。** ペイン（`hosts/shared/panes/SetAnalyzerPane.tsx`）・個別画面（`hosts/standalone/SetAnalyzerStandalonePage.tsx`、組み立ては`app/standalone/StandaloneSetAnalyzerApp.tsx`）・Workspaceのペイン（`hosts/workspace/panes/SetAnalyzerWorkspacePane.tsx`）は、Analyzerの`definition.tsx`がexportする`SetAnalyzerPaneParts`（`analyzers/pane-parts.tsx`）を引数に取る。Singleとは対象の形（集合・色・基準）と本体のpropsが違うので、別の型にしている。Multiを足す時に書くのは、`definition.tsx`、`analyzer-registry.ts`と`set-analyzers.ts`に1行ずつ（足し忘れは`set-analyzers.test.ts`が落とす）、個別画面のroute（`routes/analyzer.<id>.tsx`。`StandaloneSetAnalyzerApp`に渡すだけ）、`app/standalone/engine-worker.ts`の`set:`への登録
+- **Multi（対象の集合を見るAnalyzer。比較表・指ごとの比較・N感度・Run Chart・文節ごとの統計・対照テキストとの比較・テキスト別の比較・散布図・帯グラフ・箱ひげ図）の配線もAnalyzerごとに持たない。** ペイン（`hosts/shared/panes/SetAnalyzerPane.tsx`）・個別画面（`hosts/standalone/SetAnalyzerStandalonePage.tsx`、組み立ては`app/standalone/StandaloneSetAnalyzerApp.tsx`）・Workspaceのペイン（`hosts/workspace/panes/SetAnalyzerWorkspacePane.tsx`）は、Analyzerの`definition.tsx`がexportする`SetAnalyzerPaneParts`（`analyzers/pane-parts.tsx`）を引数に取る。Singleとは対象の形（集合・色・基準）と本体のpropsが違うので、別の型にしている。Multiを足す時に書くのは、`definition.tsx`、`analyzer-registry.ts`と`set-analyzers.ts`に1行ずつ（足し忘れは`set-analyzers.test.ts`が落とす）、個別画面のroute（`routes/analyzer.<id>.tsx`。`StandaloneSetAnalyzerApp`に渡すだけ）、`app/standalone/engine-worker.ts`の`set:`への登録
   - 本体（`Body`）にはどのMultiにも同じprops（`SetBodyProps`）を渡し、使わないものは受け取らない。基準を選ぶ部品（`TargetItem`）を持つ定義にだけ、ホストが対象の選択へ基準の選択を差し込む。共有リンクには基準を持たないAnalyzerでも載せる
   - 行ごとの文脈（表示名・色・解決した配列名など）はホストが集合に対して決めた値を`SetRowSource`で定義の`rowContext`へ渡し、定義が本体向けの形にする。ホストはAnalyzer固有の値を知らない
   - 条件の要約・条件の編集・対象の名前の作り分けから除く項目は、定義の`conditionExcludeIds`に挙げる（N感度が振るN）
@@ -290,10 +290,11 @@ Workspaceで並べたペインは、同じキー（Analyzerと見る量。例: `
 - **Reactとの結び目**は `analyzers/shared-scale.tsx`。Workspaceの器（`hosts/workspace/WorkspacePage.tsx`）が `SharedScaleProvider` で集める所を1つ置く
 - 本体は `useSharedScale(key, 自分の範囲)` で自分の範囲を報告し、全体の範囲を受け取って描く。Providerが無い場所（個別画面）では報告先が無く、自分の範囲がそのまま返るので表示は変わらない
 - 報告は描画のあとの副作用で、最小・最大の値が変わった時だけ出し直す。自分の範囲は全体の範囲に依らないので、報告が循環しない。本体が消える（ペインを閉じる・対象や見る量を変えて別のキーになる・結果が出るまで本体を出さない）と、そのペインの範囲は全体から外れ、残りのペインは残りの範囲に戻る
-- 今の使い手は、指ごとの距離の縦軸（見る量ごと）、箱ひげ図の距離の縦軸、Bigram FlowのRelative vectorsの半径（リングの本数と「最大◯u」）、打鍵再生の速度の推移の縦軸、N感度の縦軸
+- 今の使い手は、指ごとの距離の縦軸（見る量ごと）、箱ひげ図の距離の縦軸、Bigram FlowのRelative vectorsの半径（リングの本数と「最大◯u」）、打鍵再生の速度の推移の縦軸、N感度の縦軸、テキスト別の比較の縦軸（量ごと）
   - 箱ひげ図は1つのキー（`box-plot:segment-per-char`）。見る量が1つで単位が変わらないので、ペインの対象が違っても揃える。報告は0から全配列のひげの上端の最大までで、上端は揃えた最大を含む最小の目盛りの値
   - 打鍵再生は1つのキー。縦軸の単位（1秒あたりの数）が設定で変わらないので、再生倍率・個人速度・平均の方式が違うペインどうしも揃える。報告は0を含む範囲で、上限は揃えた最大値（1未満なら1）の1.1倍
   - N感度は、縦軸の指標と見せ方（相対・実測）と範囲の決め方（`full`・`fit`・`coarse`）の組ごと。指標と見せ方で単位が、決め方で軸の形が違うため。報告は描く値の最小と最大で、揃えた範囲を渡して今までの規則で目盛りを作る
+  - テキスト別の比較は、量ごとのキー（`text-comparison:<量>`）。量で単位が違うため。報告は描く値の最小と最大で、揃えた範囲を含む目盛りの値から目盛りの値までを縦軸にする
   - 描く値が1つも無いペインは報告しない（他のペインの範囲を広げない）
 
 ### Run Chart（位置ごとの推移）
@@ -368,6 +369,18 @@ Workspaceで並べたペインは、同じキー（Analyzerと見る量。例: `
 - **対照テキストのTraceは `TraceRequester` で頼む**（メンバーの配列・物理配列・指の割り当て・条件のまま、テキストだけを替える）。1配列あたり40本（順序破壊20・一様ランダム20）になるので、`warmup` で1本ずつの段に分け、結果はメンバーに覚えさせる
 - **条件の付随**: 対照テキストの値には、実文から作った対照テキストで測った値であることと種の組を付ける。抽出の結果が `conditions` を持ち、画面は表の上の条件の文（`figcaption`。表と同じ `figure` に入れる）と行の名前に出す。表を選択してコピーしても、画面を撮っても、条件の文と行の名前が付いてくる。共有のリンクは対象と条件だけを運び、値は受け取った側が同じ定義で計算し直す
 
+### テキスト別の比較（同梱のテキストを1本ずつ測った値を並べる、もう1つのMulti）
+
+同梱の日本語のテキストのうち、混合を除く13本（青空文庫の4作品とWikipediaの9分野）を1本ずつ、配列・Setupごとに同じ条件で測った値を並べるMulti（`analyzers/text-comparison/`）。横軸にテキスト、縦軸に選んだ量を取って配列ごとに点を線でつなぐ図と、行が配列・列がテキストの表を出す。判断は `docs/adr/0044-text-set-prepared-by-host.md`。距離モデルは変えない。
+
+- **テキストの組は器が用意する。** Analyzerは測るテキストの組を `SetAnalyzerPaneParts.textSet`（組み込みのテキストの並び）で宣言する。器（`hosts/shared/text-set.ts` の `useTextSet`）は、本文を `CorpusBodyLoaderContext` で取得し、`ReadingSource` で読みに直し、`TextLibrary` が持つ組み込みのテキストの読みの修正（表記ごと・語ごと）を当てる。評価に渡すテキストと同じ関数（`evaluationText`）で、記号の区切り（`comboBarriers`）と読みに置き換えた語（`notationWords`）を付けた `SourceText` を作る。組は `resolveEngineInput` の `textSet` から `ExtractionAssets.textSet` に載り、Workerへは他の資産と同じく構造化複製で渡る。テキストを解析した結果はモジュールの中に持ち、同じ本文を2つのペインで解析し直さない
+- **用意が済むまで依頼を出さない。** 13本の全部が値を出せるか失敗かに決まるまで、ペインは本文を取得中か読みに直している間の文（`PaneFrame` の `preparing`）だけを出し、途中の値を出さない。本文を取得できなかったテキストと読みに直せなかったテキストは、その列だけ値を出さず、列の名前と、図の上のまとめた知らせで示す。取得に失敗した本文は他の画面と同じく試し直さない
+- **メンバーは最小のテキストで解決する**（`hosts/shared/resolve-pane-input.ts` の `MINIMAL_PANE_TEXT`。文節の表による解析と共有する）。評価に渡すテキストは読まないので、個別画面は文脈バーにテキストの選択と読みの修正を出さず、選んだテキストを読みに直さない
+- **抽出はテキストごとに、メンバーの条件のまま評価に渡すテキストを作る。** `AnalyzerSetMember.prepareText` が、`resolveEngineInput` と同じ `evaluationInputOf`（`engine/resolved-input.ts`）で、配列の条件で記号と英数字を取り除き、区切りと語の位置を写し直す。そのテキストのTraceを `requestTrace` で頼み、比較表の列と同じ `computeControlColumnValues` で5つの量を取る。各値はそのテキストを選んで比較表で測った値と同じになる。テキストごとの値はメンバーに覚えさせ、量を切り替えても計算し直さない（量は `affects: 'view'`）。`assetsKeyOf` は組の中身を見分ける値（`textSetKey`。テキストごとの照合値と長さ）をキーに入れる
+- **配線**: 抽出は `analyzers/text-comparison/extract.ts`（`engine-worker.ts` と `hosts/workspace/analyzer-registry.ts` に載せる）、可視化は `definition.tsx`（`hosts/workspace/set-analyzers.ts` に載せる）、routeは `/analyzer/text-comparison`。解析設定は量の1つで、比較表の5つの列（対照テキストとの比較と同じ）から選ぶ。ペインの見出しの選択（`HeaderControl`）でも変えられる。値の書式は比較表の列と同じ
+- **座標は `text-comparison/figure-model.ts`**（純粋）。テキストの並びは同梱のテキストの一覧の順で、値で並べ替えない。縦軸は0から始めず、値の最小と最大を含む目盛りの値から目盛りの値までにする（数%の差を読むため）。値の無い列で線を切る。図の幅は領域の実寸で、高さは中身で決まる。テキストの名前は列の幅に横書きで収まれば横書きにし、収まらなければ1字ずつ縦に積み、出どころ（青空文庫・Wikipedia）で括る。凡例は図の中の下に置き、画像のコピーにも名前が入る。表の列の名前は短い名前にし、出どころを列のまとまりの見出し（`FigureTableModel.columnGroups`）にする
+- **出さないもの**: 線が交わったかの判定の文や印、順位、テキストをまとめた値は出さない。線はテキストの並びの順につないだもので、傾きは何も表さないことを図の見方（ⓘ）に書く
+
 ### 箱ひげ図（文節ごとの1かな換算の移動距離の分布）
 
 文節ごとの1かな換算の移動距離の分布を、配列・Setupごとの縦の箱ひげ図で横に並べるMulti（`analyzers/box-plot/`）。定義は `docs/segment-metrics.md`「文節の中と境目の統計」の「表に出ない図だけの量（箱ひげ図）」。距離モデルは変えない。
@@ -384,7 +397,7 @@ Workspaceで並べたペインは、同じキー（Analyzerと見る量。例: `
 
 標準のコーパスか、アプリで選んだテキストの文節の読みの表を、配列・Setupごとに打った指の移動距離を、出現回数で重み付けして出すMulti（`analyzers/ngram-table/`）。定義は `spec/distance-model.md` §13、判断は `docs/adr/0030-ngram-table-analyzer.md`・`docs/adr/0031-ngram-table-from-user-text.md`・`docs/adr/0032-ngram-table-current-analysis-side-by-side.md`。
 
-- **入力は表と対象の条件で、評価に渡すテキストは対象の解決に読まない。** メンバーは固定の最小の日本語のテキストで解決し、抽出は `AnalyzerSetMember.setup`（配列・物理配列・Trace方針・綴りの規則）で表の項目を打つ。表の元が標準のコーパスの間は、テキストの選択を変えても値は動かない
+- **入力は表と対象の条件で、評価に渡すテキストは対象の解決に読まない。** メンバーは固定の最小の日本語のテキスト（`hosts/shared/resolve-pane-input.ts` の `MINIMAL_PANE_TEXT`）で解決し、抽出は `AnalyzerSetMember.setup`（配列・物理配列・Trace方針・綴りの規則）で表の項目を打つ。表の元が標準のコーパスの間は、テキストの選択を変えても値は動かない
 - **表の元が選んだテキストの時は、そのテキストから表を作る**（解析設定 `source`）。読みの修正を当てた読みのテキストは既存の読みの経路、文節の区切りは既存の分割器の経路で得て（`hosts/shared/panes/SetAnalyzerPane.tsx`）、数え上げは計算の窓口の `getNgramTable`（Workerの依頼の種類 `ngram-table`）が行う。結果は `NgramTableSet`（選べる次数と次数ごとの表）で、同梱の表と同じ入口から1つの次数を取り出して `ExtractionAssets.ngramTable` に載せる。個別画面は、表の元が選んだテキストの時だけ、文脈バーにテキストの選択と読みの修正を出す
 - **表は `ExtractionAssets.ngramTable`（選んだ次数の1表）で受ける。** 主スレッドが取得し（`platform/ngram/table-loader.ts`）、`app` が器へ注入する（`hosts/shared/ngram-table.ts`・`analyzers/ngram-table-context.tsx`）。同梱の表は選べる次数の1ファイルで、JavaScriptに含めず、表を使うペインが現れた時に取得する。読み込み中と失敗はペインの状態に載せ、表が無い間は値を出さない。`assetsKeyOf` は表の識別子・中身を見分ける値（`contentKey`）・次数をキーに入れる。選んだテキストの `contentKey` は、読みのテキストと区切りの照合値と長さ、分割器と辞書の版から作る
 - **表の元が選んだテキストの時は、同じテキストを今の解析で測った値を、結果の表に並べる**（`spec/distance-model.md` §13.10）。メンバーの解決は変えず、ホストが同じ対象を評価に渡すテキストで解決し直して、ペインに出さない集合の抽出（`ngram-table/current-extract.ts`。契約は `analyzers/current-analysis.ts`、宣言は `ngramTable.currentAnalysis`）を別の依頼で求め、本体へ `currentAnalysis` で渡す。比較表と同じ`Metrics`から総移動距離・入力1かなあたり・入力かな数・打てなかった文字・かなで数える先読みを読むだけで、新しい量は作らない。結果の表（`side-by-side-table.tsx`）は、配列・Setupごとに表による解析と今の解析の2行を並べ、行の見出しに先読みの数え方（文節かかな）を置く。差・比・順位は出さない。測れない時（評価に渡すテキストが上限を超える・対象を解決できない）は今の解析の行だけ理由を出し、表による解析の行は出し続ける。標準のコーパスの時は並べない
@@ -408,7 +421,7 @@ Workspaceで並べたペインは、同じキー（Analyzerと見る量。例: `
 - モーダルの見出しの「すべて初期化」は、モーダルに行がある項目の全体の上書きと、対象が配列・Setupの時はその配列の上書きを、1コマンドで消す（行の無い項目、他の配列・Setupの上書きは消さない。配列の上書きだけがある時も押せる。元に戻すの1回で全部戻る）。Workspaceのペインでは「Workspaceの変更をすべて戻す」で、Workspaceの上書きだけを消す（全体と今の配列の上書きは、単体ページや他のWorkspaceにも入るので消さない）
 - Workspaceのレベルの値は、変えた項目として数える（出どころは「Workspaceで変更」）。比較表・N感度の共通の行は、全体の値にWorkspaceの値を重ねた値で、出どころもそのレベル。同じ配列・Setupでも、Workspaceが違えば数値が変わるので、出どころは必ず出す
 - 個別画面とWorkspaceで同じ部品を使う（`hosts/shared/ConditionSummary.tsx`）
-- 複数の対象を持つペイン（比較表・指ごとの比較・N感度・Run Chart・文節ごとの統計・対照テキストとの比較・散布図・帯グラフ・箱ひげ図）は、**共通の条件 + 差のある対象だけ**を出す。単一の対象のペインは変えない
+- 複数の対象を持つペイン（比較表・指ごとの比較・N感度・Run Chart・文節ごとの統計・対照テキストとの比較・テキスト別の比較・散布図・帯グラフ・箱ひげ図）は、**共通の条件 + 差のある対象だけ**を出す。単一の対象のペインは変えない
   - 共通の行は**この画面で効く値**（対象ごとの上書きも、配列・物理配列ごとの既定も受けない時の値。全体のレベルの値、それも無ければ項目の既定値。指の割り当ては列固定）。対象の並びに依らず、最初の対象の値を共通として採らない。閉じた1行はこの共通の行だけを、上と同じ規則で数える。効く値が共通の行と違う対象があれば、末尾に「対象ごとに差あり」を添える
   - モーダルの中で、共通の行（出どころ付き）の下に「対象ごとの差」の節を置き、**効く値が共通の行と違う対象だけ**を、違う項目だけで並べる（例: 共通「ローマ字規則 訓令式（既定値）」に対し `大西配列: ローマ字規則=大西式`。全体をAZIKにしても大西配列は大西式のままなので、共通「AZIK（全体）」に対して差に出る）。全対象が共通の行と同じなら節を出さない。全対象が同じ値へ上書きしても、共通の行は画面の値のまま、全対象が差に出る。その項目が効かない対象は数えない
   - ペインが自分で掃引する項目（N感度の先読みN）は、共通の条件にも差にも出さない
@@ -477,7 +490,7 @@ Workspaceで並べたペインは、同じキー（Analyzerと見る量。例: `
     - 適用範囲を選び直した時と、行が開閉する時は、短い動きで切り替える。`prefers-reduced-motion`の時は動きを省く。
 - **URL**: 個別画面は `/analyzer/<analyzer>`。URLで固定された1ペインで、URLはペインの初期値（対象・解析設定）を運ぶ。3つの単体ページの「共有」は、対象と解析設定をURLに載せ、開いた側が取り込む（`hosts/standalone/use-shared-link.ts`が解析設定と対象を1つのコマンドにまとめて書くので、Undo 1回で戻る。読み書きの純粋な部分は`target-share.ts`）。
   - **対象の載せ方**: 組み込みの配列は id（`layout:<id>`）で載せ、受け取った側でそのまま開く。自作の配列・Setup は名前だけ（`user-layout:<名前>` / `setup:<名前>`。Setup は付けたラベル、無ければ「配列名/物理配列名」）で載せる。端末ごとの id は運ばない。受け取った側に同じ名前が無ければ、名前を添えて「見つからなかった」と示す（同じ名前が複数ある時は一覧の先頭）
-  - **画面ごと**: Single（Bigram Flow）は `target`、Multi（比較表・N感度・Run Chart・対照テキストとの比較・散布図・帯グラフ・箱ひげ図）は `targets`（対象ごとに繰り返す。並び順ごと運ぶ。色の番号は運ばず、受け取った側で配る。元から持っていた対象の色は持ち越し、新しい対象にだけ配る）と `baseline`（効いている基準だけ。比較表の基準は集合の値の一部で、受け取った側で見え方が変わるため、基準を使わないN感度のリンクにも載せる）
+  - **画面ごと**: Single（Bigram Flow）は `target`、Multi（比較表・N感度・Run Chart・対照テキストとの比較・テキスト別の比較・散布図・帯グラフ・箱ひげ図）は `targets`（対象ごとに繰り返す。並び順ごと運ぶ。色の番号は運ばず、受け取った側で配る。元から持っていた対象の色は持ち越し、新しい対象にだけ配る）と `baseline`（効いている基準だけ。比較表の基準は集合の値の一部で、受け取った側で見え方が変わるため、基準を使わないN感度のリンクにも載せる）
   - **取り込み**: 資産の読み込み後に1回だけ、手持ちで引けた対象でその画面の対象（Single / Multiの集合と基準）を置き換える。1操作なのでUndoで受け取る前へ戻る。1つも引けなければ今の対象を変えない。取り込んだらURLから消す
   - 外から来る値なので、資産と同じcodecの境界（valibot）を通し、対象は40件まで・1件200文字までに絞る（共有リンクのサイズ上限）
   - 取り込めなかったものは、保存済みの設定の読み直し（「既定値へ戻した」）とは別の文でペインに出す（`PaneFrame`の`linkNotices`）。URLでは、集合の要素を落とした時は残りを取り込み、値全体を捨てた時は今の値が残るので、どちらにも当てはまる「取り込まなかった」と書く。
@@ -595,7 +608,7 @@ src/
   - 単体ページの計算は、ブラウザでは Web Worker で走らせる（長いテキストで入力とスクロールが止まらないため）。ペインが頼む窓口は `engine/computer.ts` の `EngineComputer` で、メインスレッドの `EngineCache` と Worker 越しの `engine/worker-client.ts` のどちらも満たす。Worker の入口は `app/standalone/engine-worker.ts` で、そこに載せた Analyzer の定義だけが Worker で計算できる（Analyzer を足す時は、ここにも足す）。数値は変わらない（Worker の中も同じ `EngineCache` と同じ純関数で、メッセージは値の複製だけ）。Worker から受け取った結果は、メインスレッド側にも同じキー（`engine/keys.ts` の共通の入口）で写しておき、計算済みの入力は `peek*` で同期に引ける
   - 集合対象とN感度の例外向けに、抽出は「Traceを依頼する窓口」（`TraceRequester`、`analyzers/contract.ts`）を受け取れる。窓口の実装（キャッシュ経由でTraceを共有する）は `engine/trace-requester.ts` が持つ
   - Workerは走っている依頼を途中で止められない（止めると立て直しになり、Worker内のキャッシュが空になる）ので、長くなる計算は小さい依頼に分ける。集合のAnalyzerは、メンバー1件・段1つ（N感度ならTrace 1本）の計算を `SetAnalyzerWarmup`（`analyzers/contract.ts`）に切り出せる。`worker-client.ts` は、その段を1件ずつ後回しの依頼として送り、最後に抽出を後回しで頼む。後回しの依頼は、後回しでない依頼が待っていない時にだけWorkerへ送るので、ほかのペインが待つのは走っている段1件が終わるまでになる。段の結果は `AnalyzerSetMember.remember` でWorker内に覚え、抽出が同じキーで読む（段を先に求めても抽出の値は同じ）。段の依頼は短いので、走っている間に打ち切られてもWorkerを止めず終わるまで待つ
-  - 計算が長く、いつも見ているとは限らないAnalyzer（今はN感度）は、Workspaceのペインでは画面に入るまで計算を始めない（`SetAnalyzerPaneParts.computeOnlyWhenOnScreen`）。画面に入っているかは `IntersectionObserver` で読み、別のペインの拡大表示で隠れている間は入っていないものとして扱う（`hosts/shared/use-pane-on-screen.ts`）。始めた計算は画面から出ても続け、結果を残す。個別画面は開いた時に計算する
+  - 計算が長く、いつも見ているとは限らないAnalyzer（今はN感度とテキスト別の比較）は、Workspaceのペインでは画面に入るまで計算を始めない（`SetAnalyzerPaneParts.computeOnlyWhenOnScreen`）。テキストの組を測るAnalyzerは、組の用意（本文の取得と読みの修正）も画面に入るまで始めない。画面に入っているかは `IntersectionObserver` で読み、別のペインの拡大表示で隠れている間は入っていないものとして扱う（`hosts/shared/use-pane-on-screen.ts`）。始めた計算は画面から出ても続け、結果を残す。個別画面は開いた時に計算する
   - **計算をWorkerへ移す基準は、メインスレッドで1回の呼び出しが同期で戻るまでの時間が50msを超えるかどうか。** 50msはブラウザのLong Task（Long Tasks APIが長いタスクと呼ぶ長さ）の下限で、これを超える計算は入力への応答を遅らせる。1回の呼び出しは、Trace生成・解釈・抽出1件・集合の抽出1件のように、窓口（`EngineComputer`）へ1回頼む単位で数える。入力の長さに比例して伸びる計算は、既定のテキスト（約1000字）の値でなく、評価に渡せる最長（`engine/resolved-input.ts` の `MAX_EVALUATION_TEXT_LENGTH`、40万字）で伸びた時の値で判断する。今は、Trace生成・解釈・キーの詳細・抽出・集合の抽出のすべてをWorkerで走らせるので、この基準で移す先が残っている計算は無い。メインスレッドで走るのは、`Worker` が無い環境（事前描画）の代替だけである。計算の時間は `perf.yml` がPRごとに出す（`CONTRIBUTING.md` の「性能の予算」）。メインスレッドへ新しく計算を足す時は、`scripts/bench-engine.ts` と同じ条件で測り、50msを超えるならWorkerへ置く
 - **storageを直接触るのは platform と app だけ。** 保存が要る層（hosts・editors等）は、appが組み立てたアダプタを注入して使う。Testerは当面の例外
 - **import の書き方。** 別のトップディレクトリへは `#<dir>/...`（`package.json` の `imports`）、同じトップディレクトリの中は相対パス。ディレクトリを import しない（`index.ts` の暗黙解決はNodeのstrip-typesで動かない）。拡張子を付けて書く

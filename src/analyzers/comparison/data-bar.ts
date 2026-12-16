@@ -62,6 +62,10 @@ export const COMPARISON_BAR_SCALE: Readonly<Record<ComparisonColumnId, Compariso
   alternationRuns: 'zero',
   alternationMeanLength: 'zero',
   alternationMaxLength: 'zero',
+  // 打鍵の構造の割合（%）。0は該当が無い。
+  rollActionShare: 'zero',
+  arpeggioActionShare: 'zero',
+  redirectPivotShare: 'zero',
 };
 
 /** 相対の長さのバーを持つセルのtooltip。 */

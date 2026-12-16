@@ -1,4 +1,5 @@
 import type { TextLanguage } from '#input/text/language.ts';
+import { ROLL_ACTION_SHARE_NAME } from './structure-quantity-names.ts';
 import { inputUnitNoteOf, type KanaScript, kanaUnitOf } from './unit-words.ts';
 
 /**
@@ -49,6 +50,9 @@ export const COMPARISON_COLUMN_IDS = [
   'alternationRuns',
   'alternationMeanLength',
   'alternationMaxLength',
+  'rollActionShare',
+  'arpeggioActionShare',
+  'redirectPivotShare',
 ] as const;
 
 export type ComparisonColumnId = (typeof COMPARISON_COLUMN_IDS)[number];
@@ -66,6 +70,7 @@ const GROUP = {
   hands: '手',
   bigram: 'Bigram',
   combo: 'コンボ',
+  structure: '打鍵の構造',
 } as const;
 
 export const COMPARISON_COLUMN_GROUPS = [
@@ -76,6 +81,7 @@ export const COMPARISON_COLUMN_GROUPS = [
   GROUP.hands,
   GROUP.bigram,
   GROUP.combo,
+  GROUP.structure,
 ] as const;
 
 export type ComparisonColumnGroup = (typeof COMPARISON_COLUMN_GROUPS)[number];
@@ -120,6 +126,9 @@ export const COMPARISON_COLUMN_GROUP: Readonly<Record<ComparisonColumnId, Compar
   comboDefinitions: GROUP.combo,
   comboMatched: GROUP.combo,
   comboHits: GROUP.combo,
+  rollActionShare: GROUP.structure,
+  arpeggioActionShare: GROUP.structure,
+  redirectPivotShare: GROUP.structure,
 };
 
 /** 小窓に並べる順（まとまりの順、まとまりの中は`COMPARISON_COLUMN_GROUP`に書いた順）の列。 */
@@ -318,6 +327,21 @@ function buildColumnText(language: TextLanguage, script: KanaScript): Readonly<R
       label: '交互打鍵の連続の最長の長さ',
       description: '交互打鍵の連続のうち、最も長いもののアクション数。連続が1件も無い時は値がありません。',
     },
+    rollActionShare: {
+      label: ROLL_ACTION_SHARE_NAME,
+      description:
+        'LongRollかTwoRollに入るアクションの数を、全アクション数で割った割合（%）。Rollは、同じ手のChainの中で、指の並びが小指から人差し指へ、またはその逆へ同じ向きに続く区間です。LongRollとTwoRollの両方に入るアクションは1回だけ数えます。',
+    },
+    arpeggioActionShare: {
+      label: 'Arpeggioのアクションの割合',
+      description:
+        'Arpeggioに入るアクションの数を、全アクション数で割った割合（%）。Arpeggioは、Rollのうち条件の「アルペジオ」に合う区間で、既定では親指を含むRollを除きます。そのため既定ではRollのアクションの割合を超えません。',
+    },
+    redirectPivotShare: {
+      label: '折り返しのアクションの割合',
+      description:
+        'Redirectの真ん中のアクションの数を、全アクション数で割った割合（%）。Redirectは、同じ手のChainの中の3アクションで、指の並びの向きが真ん中のアクションで反転する所です。区間全体ではなく、真ん中の1アクションだけを数えます。',
+    },
   };
 }
 
@@ -388,4 +412,7 @@ export const COMPARISON_COLUMN_FORMAT: Readonly<Record<ComparisonColumnId, (valu
   alternationRuns: count,
   alternationMeanLength: fixed(2),
   alternationMaxLength: count,
+  rollActionShare: percent,
+  arpeggioActionShare: percent,
+  redirectPivotShare: percent,
 };

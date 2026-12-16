@@ -65,7 +65,10 @@ const SPECS: Readonly<Record<ComparisonColumnId, AxisNameSpec>> = {
     name: (_k, language) => sharedMetricText(language, SCATTER_KANA_SCRIPT).perCharSteps.label,
     axisLabel: columnLabel('perCharSteps'),
   },
-  perCharPresses: { name: (k) => `1${k}換算の押下数`, axisLabel: columnLabel('perCharPresses') },
+  perCharPresses: {
+    name: (_k, language) => sharedMetricText(language, SCATTER_KANA_SCRIPT).perCharPresses.label,
+    axisLabel: columnLabel('perCharPresses'),
+  },
   perActionPresses: { name: () => '1アクションの押下数', axisLabel: columnLabel('perActionPresses') },
   perPressUnits: {
     name: (_k, language) => sharedMetricText(language, SCATTER_KANA_SCRIPT).perPressUnits.label,
@@ -107,6 +110,9 @@ const SPECS: Readonly<Record<ComparisonColumnId, AxisNameSpec>> = {
   alternationRuns: {},
   alternationMeanLength: {},
   alternationMaxLength: {},
+  rollActionShare: { unit: '%' },
+  arpeggioActionShare: { unit: '%' },
+  redirectPivotShare: { unit: '%' },
 };
 
 /** 量の名前。単位は含めない。キャプション・点の読み取り・図の見方の文で使う。 */

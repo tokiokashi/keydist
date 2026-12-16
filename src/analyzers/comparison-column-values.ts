@@ -1,4 +1,5 @@
 import { countBigramCombinations } from '#interpretation/bigram-combinations.ts';
+import { analyzeStrokeStructure } from '#interpretation/structure/aggregate.ts';
 import { analyzeHandRhythm, type HandRhythmAggregate } from '#interpretation/structure/hand-rhythm.ts';
 import {
   adjacentMeanStdDev,
@@ -33,11 +34,22 @@ function rightHandActionShare(handRhythm: HandRhythmAggregate): number {
   return left + right === 0 ? 0 : (right / (left + right)) * 100;
 }
 
-/** `Metrics`と`Trace`から全列を読み出す純関数。Bigramの組の種類数の2列と右手キー率とHand Rhythmの10列だけ`Trace`から数え、他の列は`Metrics`を写す。 */
+/**
+ * `Metrics`と`Trace`から全列を読み出す純関数。Bigramの組の種類数の2列と右手キー率とHand Rhythmの10列と打鍵の構造の3列だけ`Trace`から数え、
+ * 他の列は`Metrics`を写す。打鍵の構造は、`Metrics`の条件のスナップショットにあるChainとArpeggioの解釈で数えるので、engineが同じ`Trace`に当てた構造解析と同じ値になる。
+ */
 export function computeComparisonRowValues(metrics: Metrics, trace: Trace): ComparisonRowValues {
   const bigrams = countBigramCombinations(trace);
   // Hand Rhythmの値は`Trace`だけで決まる。集計が持つ条件のスナップショットには、`Trace`を生成したTrigger realizationとAction realizationのPolicyを渡す。
   const handRhythm = analyzeHandRhythm(trace.strokes, metrics.conditions.triggerRealizationPolicy, metrics.conditions.actionRealizationPolicy).aggregate;
+  const { conditions } = metrics;
+  const structure = analyzeStrokeStructure(
+    trace.strokes,
+    conditions.chainInterpretation,
+    conditions.arpeggioInterpretation,
+    conditions.triggerRealizationPolicy,
+    conditions.actionRealizationPolicy,
+  ).aggregate;
   const { mean: adjacentMean, stdDev: adjacentStdDev } = adjacentMeanStdDev(metrics.adjacent);
   return {
     actions: metrics.actions,
@@ -81,6 +93,9 @@ export function computeComparisonRowValues(metrics: Metrics, trace: Trace): Comp
     // 連続が0件の時は平均も最長も値が無い。0を当てはめず、表では「—」、並び替えでは末尾に置く。
     alternationMeanLength: handRhythm.alternation.runs === 0 ? NaN : handRhythm.alternation.meanLength,
     alternationMaxLength: handRhythm.alternation.runs === 0 ? NaN : handRhythm.alternation.maxLength,
+    rollActionShare: structure.roll.anyRoll.rate * 100,
+    arpeggioActionShare: structure.arpeggio.coverage.rate * 100,
+    redirectPivotShare: structure.redirect.pivots.rate * 100,
   };
 }
 

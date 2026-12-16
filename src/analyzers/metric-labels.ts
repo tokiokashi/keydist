@@ -15,6 +15,7 @@ export interface SharedMetricText {
 export interface SharedMetricTexts {
   readonly perCharUnits: SharedMetricText;
   readonly perCharSteps: SharedMetricText;
+  readonly perCharPresses: SharedMetricText;
   readonly meanPerStroke: SharedMetricText;
   readonly perPressUnits: SharedMetricText;
   readonly sameFingerRate: SharedMetricText;
@@ -25,6 +26,7 @@ export function sharedMetricText(language: TextLanguage, script: KanaScript = 'h
   return {
     perCharUnits: { label: `1${k}換算の移動距離`, unit: `u/${k}` },
     perCharSteps: { label: `1${k}換算のアクション数`, unit: `アクション/${k}` },
+    perCharPresses: { label: `1${k}換算の押下数`, unit: `キー/${k}` },
     meanPerStroke: { label: '1アクションの移動距離', unit: 'u/アクション' },
     perPressUnits: { label: '押下1回の移動距離', unit: 'u/キー' },
     sameFingerRate: { label: '同指率', unit: '%' },

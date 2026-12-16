@@ -96,6 +96,10 @@ test('computeComparisonRowValues: interpretation/metrics.tsを同条件で直接
     alternationRuns,
     alternationMeanLength,
     alternationMaxLength,
+    // 打鍵の構造の3列は、別のテストがengineの構造解析の集計と比べる
+    rollActionShare: _rollActionShare,
+    arpeggioActionShare: _arpeggioActionShare,
+    redirectPivotShare: _redirectPivotShare,
     ...existing
   } = row;
   assert.deepEqual(existing, {
@@ -172,10 +176,22 @@ function handRhythmRowOf(layoutId: string, text: string, language: 'en' | 'ja') 
   if (!resolution.ok) throw new Error('unreachable');
   const cache = createEngineCache();
   const { trace } = cache.getTrace(resolution.input);
-  const row = computeComparisonRowValues(cache.getInterpretation(resolution.input).metrics, trace);
+  const { metrics, analysis } = cache.getInterpretation(resolution.input);
+  const row = computeComparisonRowValues(metrics, trace);
   const extracted = cache.getExtraction(resolution.input, handRhythmDefinition, DEFAULT_HAND_RHYTHM_OPTIONS).extracted;
-  return { row, extracted };
+  return { row, extracted, analysis };
 }
+
+test('打鍵の構造の列: engineが同じTraceに当てた構造解析の集計と同じ値で、列どうしを取り違えない', () => {
+  for (const { layoutId, text, language } of HAND_RHYTHM_CASES) {
+    const { row, analysis } = handRhythmRowOf(layoutId, text, language);
+    const { roll, arpeggio, redirect } = analysis.aggregate;
+    assert.equal(row.rollActionShare, roll.anyRoll.rate * 100, layoutId);
+    assert.equal(row.arpeggioActionShare, arpeggio.coverage.rate * 100, layoutId);
+    assert.equal(row.redirectPivotShare, redirect.pivots.rate * 100, layoutId);
+    assert.ok(row.arpeggioActionShare <= row.rollActionShare, layoutId);
+  }
+});
 
 test('Hand Rhythmの列: 左右の手の交互のペインの抽出と同じ値で、列どうしを取り違えない', () => {
   for (const { layoutId, text, language } of HAND_RHYTHM_CASES) {
