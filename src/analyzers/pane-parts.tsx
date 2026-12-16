@@ -43,6 +43,24 @@ export interface AnalyzerTargetItemProps<Value> {
   readonly onChange: (next: Value) => void;
 }
 
+/**
+ * 見ている配列と定義を比べる相手の配列。`SingleAnalyzerPaneParts.comparesLayout` を宣言したAnalyzerにだけ渡す。
+ * 相手の配列は、見ている配列と同じテキスト・条件で解決したもの。
+ */
+export interface LayoutComparison {
+  /** 相手の配列を選ぶ操作（ホストが解析設定の値と結んだもの）。 */
+  readonly picker: ReactNode;
+  /** 相手を選んでいない状態に戻す。選んでいない時は `undefined`。 */
+  readonly clear: (() => void) | undefined;
+  readonly state:
+    | { readonly status: 'none' }
+    | { readonly status: 'ready'; readonly name: string; readonly layout: Layout }
+    /** 選んだ配列が手持ちから消えた */
+    | { readonly status: 'missing' }
+    /** `message`は画面にそのまま出せる文（このテキストで使えない配列など）。 */
+    | { readonly status: 'failed'; readonly message: string };
+}
+
 export interface AnalyzerPaneParts<Definition, Options, BodyProps, TargetItemValue = never> {
   /** engineが扱う純粋な部分（`contract.ts`の`defineSingleAnalyzer`/`defineSetAnalyzer`の結果）。 */
   readonly definition: Definition;
@@ -120,6 +138,8 @@ export interface SingleBodyProps<Extracted, Options> {
    * 集合に並べる対象が無い時も渡す。
    */
   readonly setTargetPicker?: ReactNode;
+  /** 定義を比べる相手の配列。`SingleAnalyzerPaneParts.comparesLayout` を宣言したAnalyzerにだけ渡す。 */
+  readonly comparison?: LayoutComparison;
   readonly layout: Layout;
   readonly geometry: Geometry;
   /** Traceのうち打鍵の列を除いた部分。打鍵の列が要る本体は、抽出の結果に載せて読む（長いテキストでメインスレッドに抱えないため） */
@@ -184,6 +204,14 @@ export interface SingleAnalyzerPaneParts<Options, Extracted>
    * 求めている間だけ、ホストが分割器を読み込み、区切りを入力へ載せる（求めない設定では分割器に触れない）。
    */
   readonly usesSegmentation?: (options: Options) => boolean;
+  /**
+   * 見ている配列と定義を比べる相手の配列を、解析設定で選ぶことの宣言。持つAnalyzerだけが渡す。
+   * 渡すと、ホストが相手の配列を見ている配列と同じテキスト・条件で解決し、選ぶ操作と一緒に本体へ`comparison`で渡す。
+   */
+  readonly comparesLayout?: {
+    readonly layoutIdOf: (options: Options) => string | undefined;
+    readonly withLayoutId: (options: Options, layoutId: string | undefined) => Options;
+  };
 }
 
 /**
