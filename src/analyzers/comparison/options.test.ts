@@ -69,9 +69,9 @@ test('COMPARISON_COLUMNS: 文字数に関わる5つの列は小数第3位まで�
   );
 });
 
-test('COMPARISON_COLUMNS: 全36列表示形式が定義されている', () => {
+test('COMPARISON_COLUMNS: 全39列表示形式が定義されている', () => {
   const ids = Object.keys(COMPARISON_COLUMNS);
-  assert.equal(ids.length, 36);
+  assert.equal(ids.length, 39);
   for (const id of ids) {
     const def = COMPARISON_COLUMNS[id as keyof typeof COMPARISON_COLUMNS];
     assert.equal(typeof def.label, 'string');
