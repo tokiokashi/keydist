@@ -21,5 +21,9 @@ export interface FigureTableModel {
   readonly rowHeader: string;
   /** 値の列の名前 */
   readonly columns: readonly string[];
+  /** 値の列の名前にポインターを合わせた時に出す補足（短い名前の元の名前など）。あれば`columns`と同じ長さ */
+  readonly columnTitles?: readonly string[];
+  /** 値の列をまとめる見出し。あれば列の名前の上に1行足す。`span`の合計は`columns`の長さと同じ。見出しが空のまとまりは空欄にする */
+  readonly columnGroups?: readonly { readonly label: string; readonly span: number }[];
   readonly rows: readonly FigureTableRow[];
 }
