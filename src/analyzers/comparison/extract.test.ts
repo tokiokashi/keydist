@@ -84,6 +84,9 @@ test('computeComparisonRowValues: interpretation/metrics.tsを同条件で直接
     unitsPerTextChar,
     physicalBigramCombinations,
     logicalBigramCombinations,
+    comboDefinitions,
+    comboMatched,
+    comboHits,
     alternationCoverage,
     sameHandContinuationRate,
     handSwitches,
@@ -129,6 +132,9 @@ test('computeComparisonRowValues: interpretation/metrics.tsを同条件で直接
   assert.equal(actionsPerTextChar, directMetrics.actions / directMetrics.inputChars);
   assert.equal(unitsPerTextChar, directMetrics.perCharUnits);
   assert.ok(physicalBigramCombinations > 0 && logicalBigramCombinations >= physicalBigramCombinations);
+  assert.equal(comboDefinitions, directMetrics.combos.definitions);
+  assert.equal(comboMatched, directMetrics.combos.matched);
+  assert.equal(comboHits, directMetrics.combos.hits);
   const { aggregate: handRhythm } = analyzeHandRhythm(traceResult.trace.strokes);
   assert.ok(handRhythm.alternation.coverage.rate !== handRhythm.continuationRate);
   assert.equal(alternationCoverage, handRhythm.alternation.coverage.rate * 100);
