@@ -10,7 +10,7 @@ import { DEFAULT_TRACE_POLICY, generateTrace } from '#trace/generate.ts';
 import { nonStationaryVectors } from '../keyboard-flow-lines.ts';
 import { computeBigramFlowExtraction } from '../bigram-flow/extract.ts';
 import { DEFAULT_BIGRAM_FLOW_OPTIONS } from '../bigram-flow/options.ts';
-import { computeHeatmapExtraction, heatmapScales, sharedMaxCount, sharedMaxFlowWeight } from './extract.ts';
+import { computeHeatmapExtraction, heatmapScales, sharedMaxCount, sharedMaxDistance, sharedMaxFlowWeight } from './extract.ts';
 
 /**
  * ヒートマップの抽出（キーごとの押下数）。期待値は、打つ文字から手で数えられる小さいテキストで固定する。
@@ -111,6 +111,22 @@ test('色の尺度の最大値: 格子の図の全部の最大値を取り、全
   assert.equal(sharedMaxCount([]), 1);
 });
 
+test('移動距離の尺度の最大値は、1未満の値も1で下げず、全部0なら1にする', () => {
+  assert.equal(sharedMaxDistance([0.4, 0.25]), 0.4);
+  assert.equal(sharedMaxDistance([2.5, 0.25]), 2.5);
+  assert.equal(sharedMaxDistance([0, 0]), 1);
+  assert.equal(sharedMaxDistance([]), 1);
+});
+
+test('キーごとの移動距離を持ち、和は総移動距離で、最大値はキーの最大になる', () => {
+  // "aAa": a・shift-r・a。aは単打なので2回目は直前の位置に居て距離0、Shiftは右小指がホームから動く
+  const extracted = extractFor('qwerty', 'aAa');
+  const sum = [...extracted.keyDistance.values()].reduce((a, b) => a + b, 0);
+  assert.equal(extracted.totalDistance, sum);
+  assert.equal(extracted.maxDistance, Math.max(...extracted.keyDistance.values()));
+  assert.ok(extracted.maxDistance > 0);
+});
+
 test('色の尺度と同じく、線の太さの尺度の最大値は格子の図の全部の最大値を取り、線が無ければ1にする', () => {
   assert.equal(sharedMaxFlowWeight([3, 10, 7]), 10);
   assert.equal(sharedMaxFlowWeight([1, 1]), 1);
@@ -126,8 +142,12 @@ test('一番上の図の尺度は自身の値だけで決め、格子の図の�
   const qwerty = LAYOUT_BY_ID.get('qwerty')!;
   const ready = (extracted: typeof large) => ({ status: 'ready' as const, layout: qwerty, geometry, extracted });
   const scales = heatmapScales(small, 'actual', [ready(large), ready(small)]);
-  assert.deepEqual(scales.top, { maxCount: small.maxCount, flowMaxWeight: Math.max(1, small.flowLines.actual.maxWeight) });
-  assert.deepEqual(scales.set, { maxCount: large.maxCount, flowMaxWeight: large.flowLines.actual.maxWeight });
+  assert.deepEqual(scales.top, {
+    maxCount: small.maxCount,
+    maxDistance: small.maxDistance,
+    flowMaxWeight: Math.max(1, small.flowLines.actual.maxWeight),
+  });
+  assert.deepEqual(scales.set, { maxCount: large.maxCount, maxDistance: large.maxDistance, flowMaxWeight: large.flowLines.actual.maxWeight });
   // 一番上の図の方が大きくても、格子の図の尺度は格子の図だけで決める
   const reversed = heatmapScales(large, 'actual', [ready(small)]);
   assert.equal(reversed.top.maxCount, large.maxCount);
@@ -142,7 +162,7 @@ test('格子の図の尺度は、計算できていない格子の図の値を�
   const computing = { status: 'computing' as const };
   const failed = { status: 'failed' as const, message: '失敗' };
   const none = heatmapScales(top, 'within-hand', [computing, failed]);
-  assert.deepEqual(none.set, { maxCount: 1, flowMaxWeight: 1 });
+  assert.deepEqual(none.set, { maxCount: 1, maxDistance: 1, flowMaxWeight: 1 });
   const qwerty = LAYOUT_BY_ID.get('qwerty')!;
   const readyLarge = { status: 'ready' as const, layout: qwerty, geometry, extracted: large };
   const withinHand = heatmapScales(top, 'within-hand', [readyLarge, computing]);
