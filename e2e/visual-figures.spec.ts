@@ -35,3 +35,11 @@ test('ヒートマップの図', async ({ page }) => {
   await openAnalyzer(page, '/analyzer/heatmap', 'heatmap', 'qwerty');
   await expect(page.locator('[data-react-feature="heatmap"]')).toHaveScreenshot('heatmap.png', { animations: 'disabled' });
 });
+
+test('打鍵の構造の図', async ({ page }) => {
+  // 混在の内訳が0にならず、遷移の向きの5色のうち4色が出る配列で撮る
+  await openAnalyzer(page, '/analyzer/structure', 'structure', 'naginata-v18');
+  const feature = page.locator('[data-react-feature="structure"]');
+  await expect(feature.locator('[data-structure-figure="elements"]')).toHaveScreenshot('structure-elements.png');
+  await expect(feature.locator('[data-structure-figure="transitions"]')).toHaveScreenshot('structure-transitions.png');
+});

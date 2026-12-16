@@ -1,4 +1,5 @@
 import type { HandRhythmExtracted } from './extract.ts';
+import { formatActionCount } from '../unit-words.ts';
 import { formatContinuationRate, formatMeanLength, formatRate, formatShareOf, formatTurnCount } from './format.ts';
 
 /**
@@ -17,7 +18,7 @@ export function pairRowsOf(extracted: HandRhythmExtracted): ValueRow[] {
   const { aggregate, pairCount } = extracted;
   const { bothHandStrokes } = aggregate;
   return [
-    { id: 'strokes', label: 'アクション', text: `${aggregate.strokeCount}アクション` },
+    { id: 'strokes', label: 'アクション', text: formatActionCount(aggregate.strokeCount) },
     { id: 'switches', label: '手の切り替え', text: `${formatTurnCount(aggregate.switches)}回` },
     { id: 'continuations', label: '同じ手の続き', text: `${formatTurnCount(aggregate.continuations)}回` },
     {

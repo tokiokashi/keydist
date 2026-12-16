@@ -218,7 +218,7 @@ maximalな区間。部分LongRollを重ねて作らない。finger jumpだけを
 **RollElement** はRollの構成を参照するための概念で、Transition詳細を重複コピーしない。
 
 **TwoRoll** はLongRollに含まれない独立した2 Stroke directional pair。
-LongRollとTwoRollは排他的で、`AnyRoll = LongRoll ∪ TwoRoll`。
+LongRollとTwoRollは遷移が排他で、`AnyRoll = LongRoll ∪ TwoRoll`。Strokeは、LongRollの最後と逆向きのTwoRollの最初で重なることがある。
 
 ### RedirectEvent / RedirectCandidate
 
