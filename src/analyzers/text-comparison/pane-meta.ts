@@ -2,7 +2,7 @@ import type { TextLanguage } from '#input/text/language.ts';
 import { COMPARISON_COLUMN_FORMAT, COMPARISON_UNIT_NOTE, comparisonColumnText } from '../comparison-column-text.ts';
 import { CONTROL_COLUMN_IDS, type ControlColumnId } from '../comparison-column-values.ts';
 import { WIDE_RECOMMENDED_WIDTH_REM } from '../recommended-width.ts';
-import { kanaUnitOf } from '../unit-words.ts';
+import { sharedMetricText } from '../metric-labels.ts';
 
 /**
  * 画面に出す名前と短い説明（docs/architecture.md「Analyzerがペインに渡すもの」）。
@@ -12,15 +12,16 @@ import { kanaUnitOf } from '../unit-words.ts';
 
 const LANGUAGE: TextLanguage = 'ja';
 
-/** 量の名前。選択肢と、図の見方の文に出す。 */
+/** 量の名前。選択肢と、図の見方の文に出す。他の図と同じ量は同じ名前にし、名前が列名と同じ量は比較表の列名を使う。 */
 export const TEXT_COMPARISON_QUANTITY_NAME: Readonly<Record<ControlColumnId, string>> = (() => {
-  const k = kanaUnitOf(LANGUAGE);
+  const shared = sharedMetricText(LANGUAGE);
+  const columns = comparisonColumnText(LANGUAGE);
   return {
-    perCharUnits: `1${k}換算の移動距離`,
-    perCharPresses: `1${k}換算の押下数`,
-    sameFingerRate: '同指率',
-    sameHandContinuationRate: '同じ手が続く割合',
-    rightHandDistanceShare: '右手距離率',
+    perCharUnits: shared.perCharUnits.label,
+    perCharPresses: shared.perCharPresses.label,
+    sameFingerRate: shared.sameFingerRate.label,
+    sameHandContinuationRate: columns.sameHandContinuationRate.label,
+    rightHandDistanceShare: columns.rightHandDistanceShare.label,
   };
 })();
 
