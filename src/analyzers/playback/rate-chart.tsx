@@ -56,7 +56,7 @@ export function PlaybackRateChart({ points, cursor, showChain, showArpeggio, spa
     return rateChartTableModel(points, { chain: showChain, arpeggio: showArpeggio }, language, tableSpan);
   }, [asTable, points, showChain, showArpeggio, language, spanStart, spanEnd]);
   if (model === undefined) {
-    return <p className="playback-empty">打鍵するデータがありません。</p>;
+    return <p className="playback-empty">打てる文字がありません。</p>;
   }
 
   const positionOf = (event: MouseEvent<SVGRectElement>) => {

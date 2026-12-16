@@ -223,11 +223,11 @@ test('保存済みの解析設定は、操作可能になった瞬間から表�
       storageKey: 'keydist:standalone-analyzer-options',
       storageValue: JSON.stringify({ version: 1, 'bigram-flow': { lineScale: 'sqrt' } }),
     },
-    // 紐の太さは図の表示の小窓にあり、小窓のボタンは図が描かれてから（読み込みが済んでから）出る。
+    // 線の太さは図の表示の小窓にあり、小窓のボタンは図が描かれてから（読み込みが済んでから）出る。
     { selector: '[data-figure-settings-window] select', read: 'value' },
   );
   await page.goto('/analyzer/bigram-flow');
-  const lineScale = (await openFigureSettings(page, 'Keyboard Flow')).getByLabel('紐の太さ', { exact: true });
+  const lineScale = (await openFigureSettings(page, 'Keyboard Flow')).getByLabel('線の太さ', { exact: true });
   await expect(lineScale).toBeEnabled({ timeout: 10_000 });
   await expect(lineScale).toHaveValue('sqrt');
   expect(await enabledValues(page)).toEqual(['sqrt']);

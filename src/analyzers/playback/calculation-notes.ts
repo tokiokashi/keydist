@@ -58,7 +58,7 @@ export function playbackCalculationNotes(
     changes.push(options.sameFingerDelay ? '同じ指の移動時間を考慮する' : '同じ指の移動時間を考慮しない');
   }
   if (options.allFingerMovementDelay !== defaults.allFingerMovementDelay) {
-    changes.push(options.allFingerMovementDelay ? '全指の移動時間で律速する' : '全指の移動時間で律速しない');
+    changes.push(options.allFingerMovementDelay ? '全指の移動時間を考慮する' : '全指の移動時間を考慮しない');
   }
   if (options.applyPersonalSpeed !== defaults.applyPersonalSpeed) {
     changes.push(options.applyPersonalSpeed ? '個人速度を適用する' : '個人速度を適用しない');

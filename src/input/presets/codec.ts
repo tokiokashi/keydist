@@ -12,7 +12,7 @@ import type { Preset, PresetLibrary } from './types.ts';
  * - `values`の項目 → `decodeLevelOverrides`が、不正な値・未知の項目・予約名を捨てる。
  *   すべて捨てて空になっても**プリセットは残す**（空は「すべて既定値」という有効な値）
  *
- * レベルの許可（`allowedLevels`）は検査しない。流し込む時に先のレベルで絞る
+ * レベルの許可（`allowedLevels`）は検査しない。適用する時に先のレベルで絞る
  * （`decodeCascadeOverrides`と同じ方針。判断を1箇所に置く）。
  */
 export function decodePresets<V>(itemSchemas: ItemSchemaMap<V>, raw: unknown, path: string, diagnostics: CodecDiagnostic[]): Preset<V>[] {

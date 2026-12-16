@@ -28,7 +28,7 @@ export interface BoxPlotModel {
   readonly rows: readonly BoxDisplayRow[];
   /** 箱を描けない行。対象の順 */
   readonly excluded: readonly BoxExcludedRow[];
-  /** 評価に渡したテキストまたは区切りが基準の対象と違う配列。対象の順 */
+  /** 計算に使ったテキストまたは区切りが基準の対象と違う配列。対象の順 */
   readonly differentText: readonly BoxRowContext[];
   /** テキストと区切りを比べる基準にした対象 */
   readonly reference: BoxRowContext | undefined;

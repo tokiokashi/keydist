@@ -1,13 +1,10 @@
 // 同梱する評価テキスト（src/input/text/corpus/）の原文と、そこから取る範囲。generate-eval-texts.tsが読む。
 //
-// 原文は取得元とsha256を固定する。青空文庫は作品のzip、Wikipediaは記事ごとの本文。
+// 原文は取得元とsha256を固定する。青空文庫は作品のzip、Project Gutenbergは作品のテキスト、Wikipediaは記事ごとの本文。
 // どの記事・作品から、評価に渡す字数でどれだけ取るかもここに置く。
 
 /** 分野別のテキストの目安の字数（既定の条件で評価に渡す字数）。 */
 export const CATEGORY_TARGET_EVAL_CHARS = 10000;
-
-/** 分野を混ぜたテキストで、出どころ（青空文庫の作品1つ・Wikipediaの分野1つ）ごとに取る字数。出どころは13。 */
-export const MIXED_PER_SOURCE_EVAL_CHARS = Math.round(CATEGORY_TARGET_EVAL_CHARS / 13);
 
 /** 分野を混ぜたテキストで、1つの出どころから取る塊の数。出どころを順に回って塊を並べる。 */
 export const MIXED_CHUNKS_PER_SOURCE = 3;
@@ -91,9 +88,9 @@ export const AOZORA_WORKS: readonly AozoraWork[] = [
 /** Wikipediaの記事。取得元のデータセットの1行で、本文は `sha256` で固定する。 */
 export interface WikipediaArticle {
   readonly title: string;
-  /** ja.wikipedia.orgのページID。取得した行と照合する。 */
+  /** その言語版のページID。取得した行と照合する。 */
   readonly pageId: number;
-  /** データセットの `20231101.ja` の `train` の中での行の位置。 */
+  /** データセットの言語版の設定（`20231101.ja` など）の `train` の中での行の位置。 */
   readonly rowOffset: number;
   /** 取得した本文（UTF-8）のsha256。 */
   readonly sha256: string;
@@ -108,22 +105,52 @@ export interface WikipediaCategory {
   readonly articles: readonly WikipediaArticle[];
 }
 
+/** Wikipediaの本文の取得元。言語版ごとに1つ。 */
+export interface WikipediaSource {
+  readonly dataset: string;
+  readonly datasetUrl: string;
+  /** 固定したデータセットの版（Hugging Faceのコミット）。 */
+  readonly datasetRevision: string;
+  readonly config: string;
+  readonly rowsUrl: string;
+  /** 取得した本文を置くディレクトリの名前（`.cache/` の下）。 */
+  readonly cacheDir: string;
+  /** 記事のページ。 */
+  readonly articleUrl: (title: string) => string;
+  /** 記事の履歴のページ。執筆者の一覧を辿れる。 */
+  readonly historyUrl: (title: string) => string;
+}
+
+/** 記事のページのURL。英語版の記事名は、空白を `_` にした形がURLになる。 */
+function wikipediaUrls(host: string): Pick<WikipediaSource, 'articleUrl' | 'historyUrl'> {
+  const encode = (title: string): string => encodeURIComponent(title.replaceAll(' ', '_'));
+  return {
+    articleUrl: (title) => `https://${host}/wiki/${encode(title)}`,
+    historyUrl: (title) => `https://${host}/w/index.php?title=${encode(title)}&action=history`,
+  };
+}
+
 /**
- * Wikipediaの本文の取得元。Hugging Faceのデータセット `wikimedia/wikipedia` の `20231101.ja`。
+ * Wikipedia日本語版の本文の取得元。Hugging Faceのデータセット `wikimedia/wikipedia` の `20231101.ja`。
  * 本文はdatasets-serverの `rows` から行の位置を指定して取り、タイトルとページIDを照合してからsha256を照合する。
  */
-export const WIKIPEDIA_SOURCE = {
+export const WIKIPEDIA_SOURCE: WikipediaSource = {
   dataset: 'wikimedia/wikipedia',
   datasetUrl: 'https://huggingface.co/datasets/wikimedia/wikipedia',
-  /** 固定したデータセットの版（Hugging Faceのコミット）。 */
   datasetRevision: 'b04c8d1ceb2f5cd4588862100d08de323dccfbaa',
   config: '20231101.ja',
   rowsUrl: 'https://datasets-server.huggingface.co/rows',
-  /** 記事のページ。 */
-  articleUrl: (title: string): string => `https://ja.wikipedia.org/wiki/${encodeURIComponent(title)}`,
-  /** 記事の履歴のページ。執筆者の一覧を辿れる。 */
-  historyUrl: (title: string): string => `https://ja.wikipedia.org/w/index.php?title=${encodeURIComponent(title)}&action=history`,
-} as const;
+  cacheDir: 'wikipedia',
+  ...wikipediaUrls('ja.wikipedia.org'),
+};
+
+/** Wikipedia英語版の本文の取得元。日本語版と同じデータセットの同じ版の `20231101.en`。 */
+export const WIKIPEDIA_EN_SOURCE: WikipediaSource = {
+  ...WIKIPEDIA_SOURCE,
+  config: '20231101.en',
+  cacheDir: 'wikipedia-en',
+  ...wikipediaUrls('en.wikipedia.org'),
+};
 
 export const WIKIPEDIA_CATEGORIES: readonly WikipediaCategory[] = [
   {
@@ -229,3 +256,175 @@ export const WIKIPEDIA_CATEGORIES: readonly WikipediaCategory[] = [
 
 /** 分野を混ぜたテキストの `sampleId` と名前。 */
 export const MIXED_TEXT = { id: 'mixed', name: '混合（青空文庫4作品とWikipedia9分野）' } as const;
+
+/**
+ * Project Gutenbergの、著作権の保護期間が切れた英語の作品。作者は没後70年を過ぎ、翻訳でない原文に限る。
+ * 本文は、テキストの `*** START OF` と `*** END OF` の行の間から取り、Project Gutenbergへの言及を含まない。
+ */
+export interface GutenbergWork {
+  /** `sampleId`。 */
+  readonly id: string;
+  /** 選択肢に出す分野の名前。 */
+  readonly kind: string;
+  readonly title: string;
+  readonly author: string;
+  /** 作者の没年。著作権の保護期間（没後70年）が切れていることの根拠として書く。 */
+  readonly authorDeathYear: number;
+  /** 初めに刊行された年。 */
+  readonly published: number;
+  /** eBookの番号。 */
+  readonly ebook: number;
+  /** 取得したテキスト（UTF-8）のsha256。 */
+  readonly sha256: string;
+  /** 本文の始まりの行（前後の空白を除いた行の全体）と、その行が何回目に出た所から始めるか。目次と前書きを飛ばす。 */
+  readonly start: { readonly line: string; readonly occurrence: number };
+}
+
+export const GUTENBERG_SOURCE = {
+  /** 作品のテキストのURL。 */
+  textUrl: (ebook: number): string => `https://www.gutenberg.org/cache/epub/${ebook}/pg${ebook}.txt`,
+  /** 作品のページ。 */
+  pageUrl: (ebook: number): string => `https://www.gutenberg.org/ebooks/${ebook}`,
+} as const;
+
+export const GUTENBERG_WORKS: readonly GutenbergWork[] = [
+  {
+    id: 'gutenberg-novel',
+    kind: '小説',
+    title: 'The Adventures of Sherlock Holmes',
+    author: 'Arthur Conan Doyle',
+    authorDeathYear: 1930,
+    published: 1892,
+    ebook: 1661,
+    sha256: '922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0',
+    start: { line: 'I. A SCANDAL IN BOHEMIA', occurrence: 1 },
+  },
+  {
+    id: 'gutenberg-fairy-tale',
+    kind: '童話',
+    title: "Alice's Adventures in Wonderland",
+    author: 'Lewis Carroll',
+    authorDeathYear: 1898,
+    published: 1865,
+    ebook: 11,
+    sha256: '01b38ea4c710a84bc18d0bd41271a5a1a92b94e97b2812f4dece97d4a694725e',
+    start: { line: 'CHAPTER I.', occurrence: 1 },
+  },
+  {
+    id: 'gutenberg-essay',
+    kind: '随筆',
+    title: 'Walden',
+    author: 'Henry David Thoreau',
+    authorDeathYear: 1862,
+    published: 1854,
+    ebook: 205,
+    sha256: '2d9a76a2e3e8195c69430516ebd33c4d0757a53ad432ff6186b7b794e6fe99f9',
+    start: { line: 'Economy', occurrence: 2 },
+  },
+  {
+    id: 'gutenberg-lecture',
+    kind: '講演',
+    title: 'The Chemical History of a Candle',
+    author: 'Michael Faraday',
+    authorDeathYear: 1867,
+    published: 1861,
+    ebook: 14474,
+    sha256: 'ee17c709443e87dd8d36e2f8d7065e54344bc5182e0dc856c08f058fbd9b013f',
+    start: { line: 'LECTURE I.', occurrence: 2 },
+  },
+];
+
+/** Wikipedia英語版の分野。並びと記事の選び方は日本語版にそろえる。 */
+export const WIKIPEDIA_EN_CATEGORIES: readonly WikipediaCategory[] = [
+  {
+    id: 'en-wiki-science',
+    name: '自然科学',
+    articles: [
+      { title: 'Atom', pageId: 902, rowOffset: 167, sha256: 'cdda9f429b84c78a35bc1d93579f2306f8749247994a9658dd4482b6878e19ac' },
+      { title: 'Black hole', pageId: 4650, rowOffset: 2042, sha256: '32f1ad5f98975c929b9c97209f6bcc90e81eeb6d9d4f42f0ecfe65c74d1a8610' },
+      { title: 'Brain', pageId: 3717, rowOffset: 1558, sha256: '61f97a29a0b3d18fbc8d55a4f3fcaef368bbff9e7f55c4268c34264432cbbe3e' },
+      { title: 'Bird', pageId: 3410, rowOffset: 1448, sha256: '035981c2838baced729a6bf08d50fa8b3e5606faef560aa1177d740fdd488c3a' },
+      { title: 'Carbon dioxide', pageId: 5906, rowOffset: 2655, sha256: '370b015fed594884bf2862d4ce6082e272aee4356e9c7bedc6e7d0bf09896330' },
+    ],
+  },
+  {
+    id: 'en-wiki-technology',
+    name: '技術',
+    articles: [
+      { title: 'Bicycle', pageId: 3973, rowOffset: 1677, sha256: '33aca6b4ca6525119bfd14bc53ea584b0d0d64fc992fd0bdfcd4de8d39476494' },
+      { title: 'Concrete', pageId: 5371, rowOffset: 2367, sha256: '842a903e9ae0b1cac6016499e7f9a71f3a2392f96f1fa1c5096cffe31c765d7b' },
+      { title: 'Canal', pageId: 5623, rowOffset: 2499, sha256: '1b80a4fcf3142c4f598755f9bae87ee548dbbcd5f07aa88fd365f09bd567e954' },
+      { title: 'Computer network', pageId: 4122592, rowOffset: 12832, sha256: 'e0eee1103b511767805a6b9630883b1b0d5ef5e3cd20c6038b61df165e3ca999' },
+      { title: 'Artificial intelligence', pageId: 1164, rowOffset: 278, sha256: 'c703afa8a77d4445d8d5c791468104de7072b28bbce9e627d1b809582685c864' },
+    ],
+  },
+  {
+    id: 'en-wiki-history',
+    name: '歴史',
+    articles: [
+      { title: 'Ancient Egypt', pageId: 874, rowOffset: 148, sha256: '5f3b94d94fd1ff378c798963bef88707bf62d31708cb50e6920daf5dce256b7a' },
+      { title: 'American Revolution', pageId: 1973, rowOffset: 748, sha256: '2ce6c028eb2859e7e9bac381ce93c698a22ca49f9f5d7c425227bae80c7e8d1f' },
+      { title: 'Black Death', pageId: 4501, rowOffset: 1959, sha256: 'b55a0cd8d4afdfb45bc6afedf7c76f7573ab772684b5f3706d5ef19295ac72fc' },
+      { title: 'British Empire', pageId: 4721, rowOffset: 2078, sha256: 'f21d3ef2003954731f7720da6e7ada3ae528dd4584e9a19926a91bbf07614b65' },
+      { title: 'Crusades', pageId: 4412145, rowOffset: 52055, sha256: 'b1b0e6b87c82b97d586f4a31823ef444f45121b27ed23cf6ed1fe13e89e623df' },
+    ],
+  },
+  {
+    id: 'en-wiki-philosophy',
+    name: '哲学',
+    articles: [
+      { title: 'Aristotle', pageId: 308, rowOffset: 6, sha256: 'c4da7a8a341ad6562a96a2c98ba86e0f1ebb5d8d7624ea697638d45ebef095ae' },
+      { title: 'Aesthetics', pageId: 2130, rowOffset: 835, sha256: 'd8987d13661f5c08c904eca4f3135cff0bf490b4522995160b9f5aa11b20381e' },
+      { title: 'Altruism', pageId: 336, rowOffset: 13, sha256: '5677dadf237e43cbba219c5b753201ef90574f7a44ae7734c0446b4c75ea237e' },
+      { title: 'Consciousness', pageId: 5664, rowOffset: 2525, sha256: '975a12ef7f12a492b9896fd363e2c60bd3b321c67e4b02900f2f2a31f317c3c6' },
+      { title: 'Baruch Spinoza', pageId: 3408, rowOffset: 1447, sha256: 'efa2778d926c3f95ab550f97ea267647d92a12b4ba09132a28104f3b9426626f' },
+    ],
+  },
+  {
+    id: 'en-wiki-religion',
+    name: '宗教',
+    articles: [
+      { title: 'Christianity', pageId: 5211, rowOffset: 2292, sha256: '5e693729aa507882a6f7e107306280f84e4f4d83895218c819a57f2ce571c4c7' },
+      { title: 'Confucianism', pageId: 5820, rowOffset: 2609, sha256: 'dfbf5554a85f80e24f28ee54696447ffb62c1db0029959c378223c3a4736b32f' },
+      { title: 'Anglicanism', pageId: 1214, rowOffset: 312, sha256: 'ce408c7b5034c7eb6535880f54371224dd83e51d54f335f507f5f9d8bdff05bf' },
+      { title: 'Afterlife', pageId: 1178, rowOffset: 289, sha256: '7bb5d68332f94e940ad0d549e216f32e3f03a1e6999443a08593676a7eda2d68' },
+      { title: 'Animism', pageId: 1423, rowOffset: 410, sha256: 'c2217d25a52b5b7d665173f925179d35bb67955e419ac40e868cc99289428d99' },
+    ],
+  },
+  {
+    id: 'en-wiki-social-science',
+    name: '社会科学',
+    articles: [
+      { title: 'Capitalism', pageId: 5416, rowOffset: 2395, sha256: '42ddd8280eda7d265cad96b9e70590013dcbeef3b126b1582cc43e73ec2ee189' },
+      { title: 'Central bank', pageId: 5666, rowOffset: 2527, sha256: '0a1475c5ff6da7cebc137f5db0076096035c42005613fda9fbb9dd4c93527679' },
+      { title: 'Copyright', pageId: 5278, rowOffset: 2323, sha256: 'd74e928fa8f4d02b0219209099b25c60bed5ab89389f1c9b308e23e0cd719cde' },
+      { title: 'Common law', pageId: 5254, rowOffset: 2314, sha256: '0aea0fcea11ce0a8af586287bc6ee66276e5f8777c52e94eb0a55af32d3ddfbf' },
+      { title: 'Anthropology', pageId: 569, rowOffset: 19, sha256: 'df4fa5a5cfd0fa31065bca89babd101eef4843e50ed79085c844a49c99e308e3' },
+    ],
+  },
+  {
+    id: 'en-wiki-language-arts',
+    name: '言語と芸術',
+    articles: [
+      { title: 'Art', pageId: 752, rowOffset: 98, sha256: '0b5327a4667ffc5c379f1d2a5339542979ea025e3aad3af18d000db408ffb03f' },
+      { title: 'Baroque', pageId: 3957, rowOffset: 1667, sha256: '3680295353f110309e419a31835409d6535b6021df862fdaf1838d6f5f4ea9c9' },
+      { title: 'Blues', pageId: 3352, rowOffset: 1417, sha256: 'e1676ebe06dd1bd698b72cc7c4e5f3522e72536ff533bb86c35f1338b0849d18' },
+      { title: 'Animation', pageId: 593, rowOffset: 26, sha256: '50d1afc2af7be1be4368e55951a5874ab91e107a1c278119242346cbb02c8647' },
+      { title: 'Braille', pageId: 3933, rowOffset: 1656, sha256: 'a08b623b9577e39c35369eb1fa543250792e773bbe401a20896e7b0d87ca48f3' },
+    ],
+  },
+  {
+    id: 'en-wiki-life-culture',
+    name: '生活と文化',
+    articles: [
+      { title: 'Beer', pageId: 3363, rowOffset: 1425, sha256: 'cf9afe736b0b90fcf3ce42567c5bf76fb97b0cec3b6ad4005aa16b6380971936' },
+      { title: 'Chess', pageId: 5134, rowOffset: 2271, sha256: '6b43fdcd977727bb0c598b0edf7645ed55ea339889103920748c0d520efb9302' },
+      { title: 'Baseball', pageId: 3850, rowOffset: 1630, sha256: '68f36b0edbe220a3d8b29582ddbc94c9fd0f1d1c0f42403b6c70f0f9e28f1f68' },
+      { title: 'American cuisine', pageId: 2175, rowOffset: 858, sha256: '1501c4d03335eb66ed3bd4dbb1520b8c51da853c4bfe98d4cb6a43b05c0dda4c' },
+      { title: 'Coffee preparation', pageId: 4604645, rowOffset: 77974, sha256: '7cd398b444a0d1a80c6c32ba8d01bd0d01e5fb59e6c2212b0bb4f2027b5b38d1' },
+    ],
+  },
+];
+
+/** 英語の、分野を混ぜたテキストの `sampleId` と名前。 */
+export const MIXED_TEXT_EN = { id: 'en-mixed', name: '英文・混合（著作権の切れた4作品とWikipedia8分野）' } as const;

@@ -13,7 +13,7 @@ export interface PlaybackTimingConditions {
   readonly speedMultiplier: number;
   /** 同じ指の移動時間を考慮するか */
   readonly sameFingerDelay: boolean;
-  /** 全指の移動時間で律速するか */
+  /** 全指の移動時間を考慮するか */
   readonly allFingerMovementDelay: boolean;
   /** 実際に使う個人速度。適用しない設定か保存値が無ければ`undefined` */
   readonly calibration: PlaybackCalibration | undefined;

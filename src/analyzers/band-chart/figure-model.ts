@@ -45,9 +45,9 @@ export interface BandChartModel {
   readonly excluded: readonly BandExcludedRow[];
   /** 打てない文字がある配列。対象の順 */
   readonly skipped: readonly BandSkippedNote[];
-  /** 評価に渡したテキストが基準の対象と違う配列。対象の順 */
+  /** 計算に使ったテキストが基準の対象と違う配列。対象の順 */
   readonly differentText: readonly BandRowContext[];
-  /** 評価に渡したテキストを比べる基準にした対象 */
+  /** 計算に使ったテキストを比べる基準にした対象 */
   readonly reference: BandRowContext | undefined;
 }
 

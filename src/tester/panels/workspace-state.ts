@@ -66,7 +66,7 @@ export function createWorkspaceState(definitions: readonly WorkspacePanelDefinit
 }
 
 /**
- * 現在のdefinitionsに無い動的レイヤーカンペだけをdormantとして保持する。
+ * 現在のdefinitionsに無い動的レイヤーの早見表だけをdormantとして保持する。
  * A→B→Aの復元に必要だが、無制限に保持すると自作layout/layerの履歴で増え続けるため
  * first-seen順の末尾128件へ上限を設ける。未知/廃止済みの静的panel IDはpruneする。
  * zOrderには現行definitionsだけを残す。

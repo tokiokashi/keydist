@@ -338,7 +338,7 @@ test('既定と違う計算の知らせ: 使われない項目は挙げず、個
   assert.deepEqual(notes({ stepsPerSecond: 2, speedMultiplier: 3 }, 'applied').changes, ['再生倍率: 3倍']);
   assert.deepEqual(notes({ sameFingerDelay: false, allFingerMovementDelay: false, applyPersonalSpeed: false }, 'not-applied').changes, [
     '同じ指の移動時間を考慮しない',
-    '全指の移動時間で律速しない',
+    '全指の移動時間を考慮しない',
     '個人速度を適用しない',
   ]);
   // 平均の方式で使われない側の窓幅・半減時間は挙げない
@@ -513,7 +513,7 @@ test('基準速度・再生倍率・同じ指の移動時間の考慮の設定�
   assert.equal(off.timing.sameFingerDelay, false);
 });
 
-test('全指の移動時間で律速する設定が、抽出の時間表に届く', () => {
+test('全指の移動時間を考慮する設定が、抽出の時間表に届く', () => {
   // 条件: 配列qwerty・物理配列row-staggered・テキスト「fv」。fからvへ移る指の移動時間が基本の時間を超えれば、終了時刻が延びる。
   const fv = resolve('qwerty', 'fv');
   const on = extractionOf(fv);
@@ -960,7 +960,7 @@ test('同指移動の動的表示: 設定が真の時だけ、同じ指の移動
   assert.ok(on.frame.motions[0].durationMs >= 150 && on.frame.motions[0].durationMs <= 1500);
 });
 
-test('Arpeggioの動的表示: 動きの種類はArpeggioの値になる', () => {
+test('アルペジオの動的表示: 動きの種類はArpeggioの値になる', () => {
   // 条件: 配列qwerty・テキスト「asdf」。Arpeggioだけを出す
   const { frame } = frameAt('qwerty', 'asdf', 2, { showArpeggio: true });
   assert.ok(frame.motions.length > 0);
@@ -980,7 +980,7 @@ test('ChainとArpeggioの両方に入るキーは、動くキーが1つでArpegg
   }
 });
 
-test('Chainの動的表示: 設定が真の時だけ、区間の中の順番が出る', () => {
+test('チェーンの動的表示: 設定が真の時だけ、区間の中の順番が出る', () => {
   // 同じ手の指を内側へ4打。構造解析がChainを作る並びを使う。
   const text = 'asdf';
   const { extracted } = frameAt('qwerty', text, 0);
@@ -1395,7 +1395,7 @@ test('待機: 文末の打てない句点の待機は、総時間にだけ入る
   assert.equal(waited.timeTotals.totalMs, plain.timeTotals.typingMs + 600);
 });
 
-test('待機: 打鍵の時間は待機の有無で変わらない（全指の移動時間で律速する設定でも）', () => {
+test('待機: 打鍵の時間は待機の有無で変わらない（全指の移動時間を考慮する設定でも）', () => {
   // 条件: 配列qwerty・ローマ字・テキストは同指連続・続け打ちを含む。待機は挿入だけなので、指が待機の間に動けた分の短縮は起きない。
   for (const text of ['ああ、ああ。', 'えでc、ふぇ。ふぇ', 'ああ、ああ。ええ、']) {
     const input = resolve('qwerty', text, 'ja');
@@ -1652,7 +1652,7 @@ test('文節の区切りの待機: 読点の後の待機と同じ間に入る時
   assert.deepEqual(waitsOf(extractionOf(input, { commaBeforeMs: 300, bunsetsuWaitMs: 400 })), [0, 300, 400, 0]);
 });
 
-test('文節の区切りの待機: 再生倍率を掛けず、打鍵の時間も変えない（全指の移動時間で律速する設定でも）', () => {
+test('文節の区切りの待機: 再生倍率を掛けず、打鍵の時間も変えない（全指の移動時間を考慮する設定でも）', () => {
   // 条件: 配列qwerty・ローマ字・テキスト「ああ、ええ」・区切りは位置3・再生倍率2。
   const input = bunsetsuInput('ああ、ええ', [3]);
   for (const allFingerMovementDelay of [true, false]) {

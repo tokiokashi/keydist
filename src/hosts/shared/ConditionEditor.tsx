@@ -63,7 +63,7 @@ export interface ConditionEditorContext {
   readonly dispatch: (command: Command<KeydistAssets>) => void;
   /** 既定の物理配列に選べるもの。 */
   readonly shapes: ReadonlyMap<string, PhysicalShape>;
-  /** 自作の指の割当（組み込みの2つに足して選べる）。 */
+  /** 自作の指の割り当て（組み込みの2つに足して選べる）。 */
   readonly customFingerAssignments?: ReadonlyMap<string, FingerAssignment> | undefined;
   /** 自作のローマ字規則（組み込みに足して選べる）。 */
   readonly customRomajiRules?: readonly UserRomajiRule[] | undefined;
@@ -110,7 +110,7 @@ export interface ConditionEditorContext {
   readonly generatePresetId: PresetIdGenerator;
   /**
    * 直前の操作を元に戻す（文脈バーの元に戻すと同じもの）。モーダルは背後を操作できなくするので、
-   * プリセットの流し込み・削除の直後に、モーダルの中から戻せるようにするために渡す。
+   * プリセットの適用・削除の直後に、モーダルの中から戻せるようにするために渡す。
    */
   readonly undo: () => void;
 }
@@ -344,7 +344,7 @@ export function ConditionEditor({ editor, rows }: ConditionEditorProps) {
         )}
         {notApplicable ? (
           <p className="condition-row-flag">
-            {summary?.inapplicableBecause === 'text' ? 'このテキストでは数値が変わりません' : 'この配列・Setupでは効きません'}
+            {summary?.inapplicableBecause === 'text' ? 'このテキストでは数値が変わりません' : 'この配列・Setupでは数値が変わりません'}
           </p>
         ) : null}
         {notice === undefined ? null : (
@@ -380,7 +380,7 @@ export function ConditionEditor({ editor, rows }: ConditionEditorProps) {
     value: assignment.id,
     label: assignment.name,
   }));
-  // 指の割当の既定は物理配列で決まる。ここで見せる既定は、編集しているレベルから見た既定の物理配列で決まる値
+  // 指の割り当ての既定は物理配列で決まる。ここで見せる既定は、編集しているレベルから見た既定の物理配列で決まる値
   // （全体の行は全体の物理配列、Workspaceの行はWorkspaceの物理配列。配列の値で決めない）。
   const globalShapeId = globalOverrideOf(overrides, 'defaultShapeId') ?? DEFAULT_SHAPE_ID;
   const workspaceShapeId = workspaceOverrideOf(overrides, 'defaultShapeId') ?? globalShapeId;
@@ -545,13 +545,13 @@ export function ConditionEditor({ editor, rows }: ConditionEditorProps) {
           </section>
         )}
 
-        <section className="condition-group" aria-label="物理配列と指の割当">
-          <h3 className="condition-group-title">物理配列と指の割当</h3>
+        <section className="condition-group" aria-label="物理配列と指の割り当て">
+          <h3 className="condition-group-title">物理配列と指の割り当て</h3>
           {row('defaultShapeId', (badge) => (
             <SelectOptionField label="既定の物理配列" binding={shapeBinding} choices={shapeChoices} badge={badge} />
           ))}
           {row('fingerAssignmentId', (badge) => (
-            <SelectOptionField label="指の割当" binding={fingerBinding} choices={fingerChoices} badge={badge} />
+            <SelectOptionField label="指の割り当て" binding={fingerBinding} choices={fingerChoices} badge={badge} />
           ))}
         </section>
 

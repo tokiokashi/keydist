@@ -5,7 +5,6 @@
   min-width: 0;
 }
 
-.control-texts-notice,
 .control-texts-empty {
   margin: 0;
   color: var(--text-muted);

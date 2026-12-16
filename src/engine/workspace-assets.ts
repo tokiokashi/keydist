@@ -8,9 +8,9 @@ import { workspaceReferencedTargets, type LinkGroup, type Workspace, type Worksp
 import { withWorkspaceColors } from './workspace-colors.ts';
 
 /**
- * Workspaceの書き出しに同梱する自作の資産と、読み込み時の参照の付け替え（DOMを使わない計算）。
+ * Workspaceの書き出しに同梱する自作のデータと、読み込み時の参照の付け替え（DOMを使わない計算）。
  *
- * 同梱するのは、Workspaceから参照をたどって届く自作の資産だけ（組み込みの資産・物理配列・自作のテキストは入れない）:
+ * 同梱するのは、Workspaceから参照をたどって届く自作のデータだけ（組み込みの資産・物理配列・自作のテキストは入れない）:
  * - Workspaceが映す対象と、どのペインも従っていない組の対象（`workspaceReferencedTargets`）の配列とSetup
  * - `Workspace.conditions`の指の割り当てとローマ字規則
  * - 同梱するSetupが指す配列・コンボの組と、Setupのレベルの条件の指の割り当て・ローマ字規則
@@ -27,7 +27,7 @@ function conditionReferences(conditions: object | undefined): { readonly rule?: 
   };
 }
 
-/** Workspaceから参照をたどって届く、手元の自作の資産。手元の並びのまま。 */
+/** Workspaceから参照をたどって届く、手元の自作のデータ。手元の並びのまま。 */
 export function workspaceAssetsOf(workspaces: readonly Workspace[], holdings: UserAssetsHoldings): UserAssetsBundle {
   const layoutIds = new Set<string>();
   const setupIds = new Set<string>();

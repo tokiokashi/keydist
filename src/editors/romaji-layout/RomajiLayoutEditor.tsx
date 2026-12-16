@@ -293,7 +293,7 @@ function LayoutForm({ initial, isNew, fingerAssignments, ruleOptions, onSubmit }
 
       <div className="romaji-layout-actions">
         <button type="submit" data-layout-submit disabled={blocked || (!isNew && !dirty)}>
-          {isNew ? '追加する' : '保存する'}
+          {isNew ? '新規作成' : '保存する'}
         </button>
         {blocked ? <span className="romaji-layout-note">保存できない入力があります</span> : null}
       </div>

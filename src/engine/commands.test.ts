@@ -64,6 +64,7 @@ function emptyAssets(): KeydistAssets {
   return {
     setupLibrary,
     fingerAssignments: [],
+    userShapes: [],
     comboSets: [],
     textLibrary: emptyTextLibrary(),
     standaloneTextSelection: initialTextSelection(),
@@ -240,7 +241,7 @@ test('relabelSetupCommand: 同じラベルへの付け直しはno-op', () => {
   assert.equal(relabeledDifferent.assets.setupLibrary.setups[0]!.label, '別名');
 });
 
-test('createFingerAssignmentCommand: 指割り当てを1件作成する。undoで手持ちが空に戻る', () => {
+test('createFingerAssignmentCommand: 指の割り当てを1件作成する。undoで手持ちが空に戻る', () => {
   const assets = emptyAssets();
   const history = emptyCommandHistory<KeydistAssets>();
 
@@ -255,7 +256,7 @@ test('createFingerAssignmentCommand: 指割り当てを1件作成する。undo�
   assert.equal(undone.assets.fingerAssignments.length, 0);
 });
 
-test('duplicateFingerAssignmentCommand: 存在しない指割り当ての複製はno-op', () => {
+test('duplicateFingerAssignmentCommand: 存在しない指の割り当ての複製はno-op', () => {
   const assets = emptyAssets();
   const history = emptyCommandHistory<KeydistAssets>();
 
@@ -264,7 +265,7 @@ test('duplicateFingerAssignmentCommand: 存在しない指割り当ての複製�
   assert.equal(step.assets, assets);
 });
 
-test('duplicateFingerAssignmentCommand: 実在する指割り当てを複製する', () => {
+test('duplicateFingerAssignmentCommand: 実在する指の割り当てを複製する', () => {
   const assets = emptyAssets();
   const history = emptyCommandHistory<KeydistAssets>();
 

@@ -9,7 +9,7 @@ import { FigureTable, FigureTableSwitch } from '../figure-table-view.tsx';
 import { HeatmapDiagram, type HeatmapDiagramFlow, type HeatmapShiftStyle } from '../heatmap-diagram.tsx';
 import { baseLayerLegends, type HeatmapDrawStyle, type HeatmapPalette } from '../heatmap-figure.ts';
 import { heatmapBounds, heatmapDrawnKeys, sharedHeatmapBounds } from '../heatmap-keys.ts';
-import type { AnalyzerSettingsProps, SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
+import type { SingleAnalyzerPaneParts, SingleBodyProps } from '../pane-parts.tsx';
 import { heatmapDefinition, heatmapScales, type HeatmapExtracted, type HeatmapScales } from './extract.ts';
 import { HeatmapFlowLegend } from './flow-legend.tsx';
 import { HeatmapPaletteLegend } from './palette-legend.tsx';
@@ -270,17 +270,11 @@ export function HeatmapBody({
   );
 }
 
-/** 解析設定の小窓に置く項目は無い（描き方は図の表示の小窓）。 */
-export function HeatmapSettings(_props: AnalyzerSettingsProps<HeatmapOptions>) {
-  return <p className="heatmap-empty">このAnalyzerに解析設定はありません。</p>;
-}
-
 /** ペインに渡すもの（`analyzers/pane-parts.tsx`）。 */
 export const heatmapAnalyzer = {
   definition: heatmapDefinition,
   ...HEATMAP_PANE_META,
   Body: HeatmapBody,
-  Settings: HeatmapSettings,
   defaultOptions: DEFAULT_HEATMAP_OPTIONS,
   urlOptions: heatmapOptions,
   keyDetailsOf: (extracted) => extracted.keyDetails,

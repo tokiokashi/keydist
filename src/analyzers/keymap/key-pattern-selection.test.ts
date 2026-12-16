@@ -10,7 +10,6 @@ import {
   keyPatternSelectionView,
   KEY_PATTERN_CONTINUATION_DESCRIPTION,
   KEY_PATTERN_OUTPUT_DESCRIPTION,
-  KEY_PATTERN_PROMPT,
   toggleSelectedKey,
 } from './key-pattern-selection.ts';
 import { fixedTestText } from '../../../test/kana-test-text.ts';
@@ -86,9 +85,9 @@ test('順次打鍵の配列は、3打の字を1打目から順に選び、2打�
   assert.deepEqual(keyPatternSelectionView(layout, ['e', 'thumb-r']).exactOutputs, ['ー']);
 });
 
-test('キーを選んでいない時は、キーを選ぶよう促す文だけを出す', () => {
+test('キーを選んでいない時は、文を出さない', () => {
   const view = keyPatternSelectionView(resolvedLayout('tk-onchoku', 'ja'), []);
-  assert.equal(view.message, KEY_PATTERN_PROMPT);
+  assert.equal(view.message, undefined);
   assert.equal(view.candidateLegends.size, 0);
   assert.equal(view.continuationKeys.size, 0);
 });
@@ -106,7 +105,7 @@ test('3キーのコンボは、1キーずつ選ぶと出る文字までたどれ
 
   const three = keyPatternSelectionView(layout, ['k', 'l', 'm']);
   assert.ok(three.exactOutputs.includes('desita'));
-  assert.match(three.message, /^確定: /);
+  assert.match(three.message ?? '', /^確定: /);
 });
 
 test('物理キーのj・l・m（ローマ字のd + s + t）を同時に押しても desita にならない（大西配列のカスタム・日本語）', () => {

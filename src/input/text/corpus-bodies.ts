@@ -8,6 +8,7 @@
  */
 
 import { isAlphanumericChar } from './evaluation-text.ts';
+import type { TextLanguage } from './language.ts';
 
 /** ファイル名から本文を取る。 */
 export type CorpusBodyLoader = (fileName: string) => Promise<string>;
@@ -24,10 +25,14 @@ function notify(): void {
 }
 
 /**
- * 組み込みの日本語の本文の空白の処理。空白と改行はすべて取り除く。ただし、英字と数字どうしに挟まれた、改行を含まない空白は
- * 1つの半角の空白に畳んで残す（`the Internet` を `theInternet` にしない。自作のテキストを英数字を残す条件で評価した時と同じ語の区切りになる）。
+ * 組み込みの本文の空白の処理。
+ *
+ * - 日本語: 空白と改行はすべて取り除く。ただし、英字と数字どうしに挟まれた、改行を含まない空白は
+ *   1つの半角の空白に畳んで残す（`the Internet` を `theInternet` にしない。自作のテキストを英数字を残す条件で評価した時と同じ語の区切りになる）
+ * - 英語: 空白と改行の連なりを1つの半角の空白に畳み、先頭と末尾の空白を取り除く。英語の既定のテキストと同じ処理である
  */
-export function corpusBodyText(raw: string): string {
+export function corpusBodyText(raw: string, language: TextLanguage): string {
+  if (language === 'en') return raw.replace(/\s+/gu, ' ').trim();
   return raw.replace(/\s+/gu, (run, offset: number, whole: string) => {
     if (/[\r\n]/u.test(run)) return '';
     const before = [...whole.slice(Math.max(0, offset - 2), offset)].at(-1);
@@ -36,11 +41,9 @@ export function corpusBodyText(raw: string): string {
   });
 }
 
-const preprocess = corpusBodyText;
-
 /** 読み込んだ本文を置く。ブラウザ以外（検査・テスト）が本文を直接置く時にも使う。 */
-export function setCorpusBody(sampleId: string, raw: string): void {
-  bodies.set(sampleId, preprocess(raw));
+export function setCorpusBody(sampleId: string, raw: string, language: TextLanguage): void {
+  bodies.set(sampleId, corpusBodyText(raw, language));
   failed.delete(sampleId);
   notify();
 }
@@ -63,7 +66,7 @@ export function corpusBodyStatus(sampleId: string): CorpusBodyStatus {
  * 本文を読み込む。読み込み済みか読み込み中なら何もしない。失敗は `failed` に記録し、例外は投げない
  * （呼び出し側が、失敗の後に `requestCorpusBody` をもう一度呼んで試し直す）。
  */
-export function requestCorpusBody(sampleId: string, fileName: string, loader: CorpusBodyLoader): Promise<void> {
+export function requestCorpusBody(sampleId: string, fileName: string, language: TextLanguage, loader: CorpusBodyLoader): Promise<void> {
   if (bodies.has(sampleId)) return Promise.resolve();
   const running = inFlight.get(sampleId);
   if (running !== undefined) return running;
@@ -71,7 +74,7 @@ export function requestCorpusBody(sampleId: string, fileName: string, loader: Co
   const task = loader(fileName).then(
     (raw) => {
       inFlight.delete(sampleId);
-      bodies.set(sampleId, preprocess(raw));
+      bodies.set(sampleId, corpusBodyText(raw, language));
       notify();
     },
     () => {
