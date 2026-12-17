@@ -1,0 +1,50 @@
+/* 編集画面の、保存済みの版と下書きの数値の表 */
+.layout-draft-measure {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.layout-draft-measure h3 {
+  margin: 0;
+}
+
+.layout-draft-measure [data-layout-draft-measure-conditions] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.layout-draft-measure-busy {
+  margin: 0;
+  padding: 0.75rem 0;
+  color: var(--text-muted);
+}
+
+.layout-draft-measure-table {
+  min-width: 0;
+}
+
+.layout-draft-measure-table[data-stale="true"] {
+  opacity: 0.6;
+}
+
+/* 編集画面のボタンの見た目（枠と余白）を、表の列の見出しには付けない */
+.layout-draft-measure .sort-column-button {
+  all: unset;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.layout-draft-measure button.sort-column-button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+}
+
+.layout-draft-measure .sort-column-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

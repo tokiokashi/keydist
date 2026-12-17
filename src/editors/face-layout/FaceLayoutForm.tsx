@@ -28,6 +28,8 @@ export interface FaceLayoutFormProps {
   readonly renderAfterFaces?: (context: FaceLayoutKindFieldsContext) => ReactNode;
   /** ホームキーの欄の次に出す、種類ごとの欄 */
   readonly renderAfterHome?: (context: FaceLayoutKindFieldsContext) => ReactNode;
+  /** 保存のボタンの次に出す、下書きを測る欄。保存を止める誤りがある間は、保存する中身の代わりに `undefined` を渡す */
+  readonly renderMeasure?: (content: FaceLayoutContent | undefined) => ReactNode;
   /** JSONの貼り付けと書き出しの次に出す、種類ごとの欄 */
   readonly renderAfterJson?: (context: FaceLayoutKindFieldsContext) => ReactNode;
 }
@@ -47,6 +49,7 @@ export function FaceLayoutForm({
   onDownload,
   renderAfterFaces,
   renderAfterHome,
+  renderMeasure,
   renderAfterJson,
 }: FaceLayoutFormProps) {
   const [draft, setDraft] = useState<FaceLayoutDraft>(initial);
@@ -298,6 +301,8 @@ export function FaceLayoutForm({
           {isNew ? '新規作成' : '保存する'}
         </button>
       </div>
+
+      {renderMeasure?.(check.content)}
     </form>
   );
 }
