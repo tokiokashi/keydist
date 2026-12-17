@@ -1,5 +1,5 @@
 import { countBigramCombinations } from '#interpretation/bigram-combinations.ts';
-import { analyzeStrokeStructure } from '#interpretation/structure/aggregate.ts';
+import type { AggregatedAnalysisResult } from '#interpretation/structure/aggregate.ts';
 import { analyzeHandRhythm, type HandRhythmAggregate } from '#interpretation/structure/hand-rhythm.ts';
 import {
   adjacentMeanStdDev,
@@ -35,21 +35,14 @@ function rightHandActionShare(handRhythm: HandRhythmAggregate): number {
 }
 
 /**
- * `Metrics`と`Trace`から全列を読み出す純関数。Bigramの組の種類数の2列と右手キー率とHand Rhythmの10列と打鍵の構造の3列だけ`Trace`から数え、
- * 他の列は`Metrics`を写す。打鍵の構造は、`Metrics`の条件のスナップショットにあるChainとArpeggioの解釈で数えるので、engineが同じ`Trace`に当てた構造解析と同じ値になる。
+ * `Metrics`と`Trace`と構造解析の集計から全列を読み出す純関数。Bigramの組の種類数の2列と右手キー率とHand Rhythmの10列だけ`Trace`から数え、
+ * 打鍵の構造の3列はengineが同じ`Trace`に当てた構造解析の集計を写し、他の列は`Metrics`を写す。
  */
-export function computeComparisonRowValues(metrics: Metrics, trace: Trace): ComparisonRowValues {
+export function computeComparisonRowValues(metrics: Metrics, trace: Trace, analysis: Pick<AggregatedAnalysisResult, 'aggregate'>): ComparisonRowValues {
   const bigrams = countBigramCombinations(trace);
   // Hand Rhythmの値は`Trace`だけで決まる。集計が持つ条件のスナップショットには、`Trace`を生成したTrigger realizationとAction realizationのPolicyを渡す。
   const handRhythm = analyzeHandRhythm(trace.strokes, metrics.conditions.triggerRealizationPolicy, metrics.conditions.actionRealizationPolicy).aggregate;
-  const { conditions } = metrics;
-  const structure = analyzeStrokeStructure(
-    trace.strokes,
-    conditions.chainInterpretation,
-    conditions.arpeggioInterpretation,
-    conditions.triggerRealizationPolicy,
-    conditions.actionRealizationPolicy,
-  ).aggregate;
+  const structure = analysis.aggregate;
   const { mean: adjacentMean, stdDev: adjacentStdDev } = adjacentMeanStdDev(metrics.adjacent);
   return {
     actions: metrics.actions,

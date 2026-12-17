@@ -33,8 +33,8 @@ function builtinRows() {
     });
     if (!resolution.ok) continue;
     const { trace } = cache.getTrace(resolution.input);
-    const { metrics } = cache.getInterpretation(resolution.input);
-    rows.push(computeComparisonRowValues(metrics, trace));
+    const { metrics, analysis } = cache.getInterpretation(resolution.input);
+    rows.push(computeComparisonRowValues(metrics, trace, analysis));
   }
   return rows;
 }

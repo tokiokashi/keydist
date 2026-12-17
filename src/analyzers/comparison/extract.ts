@@ -64,7 +64,7 @@ export interface ComparisonExtracted {
 }
 
 function memberToRow(member: AnalyzerSetMember): ComparisonOkRow {
-  return { kind: 'ok', targetKey: analysisTargetKey(member.target), values: computeComparisonRowValues(member.metrics, member.trace) };
+  return { kind: 'ok', targetKey: analysisTargetKey(member.target), values: computeComparisonRowValues(member.metrics, member.trace, member.analysis) };
 }
 
 function failureToRow(failure: AnalyzerSetMemberFailure): ComparisonFailedRow {
