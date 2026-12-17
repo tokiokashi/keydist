@@ -20,6 +20,9 @@ export const NAME_REQUIRED_MESSAGE = '名前を入力してください';
 /** 選んでいた推奨のローマ字規則が見つからない時の注意文。段の配列と面の配列の画面で同じ文を出す。 */
 export const ROMAJI_RULE_MISSING_MESSAGE = '選んでいたローマ字規則が見つかりません。全体の値の規則で打ちます。規則を選び直すと、その規則で打ちます';
 
+/** 自作の配列を複製した時の名前。 */
+export const copiedLayoutName = (name: string): string => `${name}のコピー`;
+
 export const newUserLayoutId = (): string => `${USER_LAYOUT_ID_PREFIX}${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 /** 配列の中身（idを除く）。画面の入力欄がそのまま持つ形。 */
