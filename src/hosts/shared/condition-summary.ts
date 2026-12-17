@@ -477,6 +477,8 @@ export function conditionTriggerTitle(input: {
   readonly hasTargetDiffs: boolean;
   /** 数値の出どころとして添える項目。見出しの1行に置く小さい形のhoverに出す。 */
   readonly provenance?: readonly { readonly label: string; readonly value: string }[];
+  /** 押してもモーダルを開かない要約。開く操作の案内を付けない。 */
+  readonly readOnly?: boolean;
 }): string {
   const examples = input.rows
     .filter((row) => !input.hiddenIds.includes(row.id))
@@ -486,7 +488,7 @@ export function conditionTriggerTitle(input: {
     examples.length === 0
       ? '条件は、結果に影響する設定をまとめたものです。'
       : `条件は、結果に影響する設定をまとめたものです。例: ${examples.join('・')}。`;
-  if (!input.compact) return `${intro}条件を見る・変える`;
+  if (!input.compact) return input.readOnly === true ? intro : `${intro}条件を見る・変える`;
   const { line } = input;
   const detail =
     line.changedCount === 0

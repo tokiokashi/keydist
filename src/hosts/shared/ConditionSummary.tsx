@@ -159,6 +159,7 @@ export function ConditionSummary({ rows, header, targetDiffs = [], provenance = 
     line,
     hasTargetDiffs: targetDiffs.length > 0,
     provenance,
+    readOnly,
   });
 
   const content = (
