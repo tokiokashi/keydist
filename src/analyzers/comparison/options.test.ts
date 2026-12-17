@@ -69,9 +69,9 @@ test('COMPARISON_COLUMNS: 文字数に関わる5つの列は小数第3位まで�
   );
 });
 
-test('COMPARISON_COLUMNS: 全42列表示形式が定義されている', () => {
+test('COMPARISON_COLUMNS: 全44列表示形式が定義されている', () => {
   const ids = Object.keys(COMPARISON_COLUMNS);
-  assert.equal(ids.length, 42);
+  assert.equal(ids.length, 44);
   for (const id of ids) {
     const def = COMPARISON_COLUMNS[id as keyof typeof COMPARISON_COLUMNS];
     assert.equal(typeof def.label, 'string');
@@ -79,7 +79,7 @@ test('COMPARISON_COLUMNS: 全42列表示形式が定義されている', () => {
   }
 });
 
-test('表示する列: 既定は、全列から既定で表示しない列（動いた押下の割合・動いた押下1回あたりの距離・文字数に関わる5つの比・Arpeggioのアクションの割合）を除いた並び', () => {
+test('表示する列: 既定は、全列から既定で表示しない列（動いた押下の割合・動いた押下1回あたりの距離・文字数に関わる5つの比・Arpeggioのアクションの割合・切り替えのキーの2列）を除いた並び', () => {
   assert.deepEqual(
     [...COMPARISON_DEFAULT_HIDDEN_COLUMNS],
     [
@@ -91,6 +91,8 @@ test('表示する列: 既定は、全列から既定で表示しない列（動
       'textCharsPerUnit',
       'unitsPerTextChar',
       'arpeggioActionShare',
+      'triggerParticipationRate',
+      'triggerSameHandRate',
     ],
   );
   const expected = COMPARISON_COLUMN_IDS.filter((id) => !COMPARISON_DEFAULT_HIDDEN_COLUMNS.has(id));

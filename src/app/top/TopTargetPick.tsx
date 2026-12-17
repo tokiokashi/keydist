@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { BIGRAM_FLOW_PANE_META } from '#analyzers/bigram-flow/pane-meta.ts';
 import { FINGER_DISTANCE_PANE_META } from '#analyzers/finger-distance/pane-meta.ts';
@@ -22,7 +22,7 @@ import { BOX_PLOT_PANE_META } from '#analyzers/box-plot/pane-meta.ts';
 import { NGRAM_TABLE_PANE_META } from '#analyzers/ngram-table/pane-meta.ts';
 import { setTargetForSingleAndMultiCommand } from '#engine/commands.ts';
 import { effectiveSingleTarget } from '#engine/single-target-selection.ts';
-import { setupNumbersOf, targetChoiceGroups, TargetSelection } from '#hosts/shared/index.ts';
+import { PaneErrorBoundary, setupNumbersOf, targetChoiceGroups, TargetSelection } from '#hosts/shared/index.ts';
 import { textInapplicableIdsOf } from '#hosts/shared/condition-summary.ts';
 import { targetNameSource } from '#hosts/shared/target-name-source.ts';
 import { resolvePaneInput } from '#hosts/shared/resolve-pane-input.ts';
@@ -30,6 +30,9 @@ import { nameTargets } from '#input/setup/index.ts';
 import { resolveTextSelection } from '#input/text/resolve.ts';
 import { useKeydistAssets } from '../standalone/use-keydist-assets.ts';
 import { usePaneCatalog } from '../standalone/use-pane-catalog.ts';
+
+// 打鍵再生と読みの辞書のコードは、選ぶ操作をするまで取得しない
+const TopPlayback = lazy(() => import('./TopPlayback.tsx').then((module) => ({ default: module.TopPlayback })));
 
 /**
  * トップで気になる配列を1つ選ぶ部品。選んだ配列は Single の対象になり、Multi の組にも入る
@@ -41,6 +44,7 @@ import { usePaneCatalog } from '../standalone/use-pane-catalog.ts';
  * 対象の選択に触れていれば、戻せない扱いになる。
  * 資産にはこの部品が書き込むまで Single の対象が無い。無い間は各画面と同じく既定の配列を
  * 選択中として見せ、Analyzerへのリンクは「選んだ後」にだけ出す。
+ * このページで選ぶ操作をした時だけ、リンクの上に選んだ配列の打鍵再生を出す。保存済みの対象で開いた時は出さない。
  */
 export function TopTargetPick() {
   const { assets, ready, dispatch } = useKeydistAssets({ history: false });
@@ -78,6 +82,7 @@ export function TopTargetPick() {
   );
 
   const picked = assets.singleTargetSelection.target !== undefined;
+  const [pickedHere, setPickedHere] = useState(false);
 
   return (
     <div className="top-pick">
@@ -89,10 +94,20 @@ export function TopTargetPick() {
           selected={[target]}
           summary={named === undefined ? [] : [{ key: named.key, label: named.displayName, fullName: named.fullName }]}
           onChange={(next) => {
-            if (next[0] !== undefined) dispatch(setTargetForSingleAndMultiCommand(next[0]));
+            if (next[0] === undefined) return;
+            dispatch(setTargetForSingleAndMultiCommand(next[0]));
+            setPickedHere(true);
           }}
         />
       </fieldset>
+      {pickedHere ? (
+        // 遅延読み込みに失敗しても、トップの他の部分は残す
+        <PaneErrorBoundary>
+          <Suspense fallback={<p className="top-playback-loading">読み込み中…</p>}>
+            <TopPlayback />
+          </Suspense>
+        </PaneErrorBoundary>
+      ) : null}
       {picked ? (
         <p className="top-pick-links">
           <Link className="top-pick-link" to="/analyzer/bigram-flow">

@@ -11,7 +11,7 @@ export interface PlaybackTimingConditions {
   readonly stepsPerSecond: number;
   /** 再生倍率 */
   readonly speedMultiplier: number;
-  /** 同じ指の移動時間を考慮するか */
+  /** 同指の移動時間を考慮するか */
   readonly sameFingerDelay: boolean;
   /** 全指の移動時間を考慮するか */
   readonly allFingerMovementDelay: boolean;
@@ -63,7 +63,7 @@ export function calibrationWithParts(calibration: PlaybackCalibration, parts: Ca
   return next;
 }
 
-/** 保存値の、文章を打つ速さで測った打鍵の上乗せが、時間に足されうるか（§2.2）。0でない値を持ち、同指連続の値は同じ指の移動時間を考慮する時だけ数える。 */
+/** 保存値の、文章を打つ速さで測った打鍵の上乗せが、時間に足されうるか（§2.2）。0でない値を持ち、同指連続の値は同指の移動時間を考慮する時だけ数える。 */
 export function keystrokeOverheadAdds(calibration: PlaybackCalibration | undefined, sameFingerDelay: boolean): boolean {
   return Object.entries(calibration?.keystrokeOverheadMs ?? {}).some(([kind, ms]) => ms !== 0 && (kind !== 'sfb' || sameFingerDelay));
 }
