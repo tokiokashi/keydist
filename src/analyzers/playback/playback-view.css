@@ -517,6 +517,29 @@
   pointer-events: none;
 }
 
+/*
+ * ステップの時間が延びた理由の帯。図の下端の細い段なので、ChainとArpeggioの帯より濃く塗る。
+ * 同指の移動は動きの種類の色と同じ赤にする。全指の移動は線の色（橙と青）と見分けられる緑、待機は打鍵でない時間なので地に近い灰色にする。
+ */
+.playback-rate-band-sameFingerMovement,
+.playback-rate-band-allFingerMovement,
+.playback-rate-band-wait {
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.playback-rate-band-sameFingerMovement {
+  fill: var(--series-8);
+}
+
+.playback-rate-band-allFingerMovement {
+  fill: var(--series-3);
+}
+
+.playback-rate-band-wait {
+  fill: var(--text-muted);
+}
+
 .playback-rate-cursor {
   stroke: var(--text);
   stroke-width: 1.5;

@@ -2,8 +2,11 @@ import { useMemo, useState, type MouseEvent } from 'react';
 import type { PlaybackRateChartPoint } from '#interpretation/timing/playback.ts';
 import {
   RATE_CHART_HEIGHT,
+  RATE_CHART_LEGEND_LABEL_GAP,
+  RATE_CHART_LEGEND_SWATCH_WIDTH,
   RATE_CHART_MARGIN,
   RATE_CHART_WIDTH,
+  rateChartLegend,
   rateChartModel,
   rateChartOwnRange,
   rateChartPositionAt,
@@ -24,6 +27,7 @@ const PLAYBACK_RATE_SCALE_KEY = 'playback:rate';
 /**
  * かな毎秒・アクション毎秒の平均の推移。値は抽出が出した点を並べるだけで、ここでは計算しない。
  * グラフを押すと、その位置へ再生位置を移す。ChainとArpeggioの区間は、配列図の表示の小窓で表示を選んだものだけを帯で示す。
+ * ステップの時間が延びた理由（同指の移動・全指の移動・待機）は、図の下端に細い帯で常に示す。
  */
 export interface PlaybackRateChartProps {
   readonly points: readonly PlaybackRateChartPoint[];
@@ -46,7 +50,9 @@ export function PlaybackRateChart({ points, cursor, showChain, showArpeggio, spa
   const kana = kanaUnitOf(language);
   // 縦軸は、並んだ打鍵再生のペイン全部を含む範囲（配るものが無ければ自分の範囲）
   const sharedRange = useSharedScale(PLAYBACK_RATE_SCALE_KEY, rateChartOwnRange(points));
-  const model = rateChartModel(points, { chain: showChain, arpeggio: showArpeggio }, sharedRange, span);
+  const display = { chain: showChain, arpeggio: showArpeggio };
+  const model = rateChartModel(points, display, sharedRange, span);
+  const legend = rateChartLegend(display, kana);
   // 表の中身は再生位置に依らない。再生中は毎ステップ描画し直すので、区間と表示が変わった時だけ作り直す
   const spanStart = span?.start;
   const spanEnd = span?.end;
@@ -81,30 +87,18 @@ export function PlaybackRateChart({ points, cursor, showChain, showArpeggio, spa
           data-playback-rate-total={model.total}
         >
           <g aria-label="凡例" className="playback-rate-legend">
-            <line x1={RATE_CHART_MARGIN.left} y1={14} x2={RATE_CHART_MARGIN.left + 18} y2={14} className="playback-rate-line-kana" />
-            <text x={RATE_CHART_MARGIN.left + 24} y={18}>
-              {kana}/秒
-            </text>
-            <line x1={RATE_CHART_MARGIN.left + 100} y1={14} x2={RATE_CHART_MARGIN.left + 118} y2={14} className="playback-rate-line-action" />
-            <text x={RATE_CHART_MARGIN.left + 124} y={18}>
-              アクション/秒
-            </text>
-            {showChain ? (
-              <>
-                <rect x={RATE_CHART_MARGIN.left + 230} y={8} width={14} height={12} className="playback-rate-band-chain" />
-                <text x={RATE_CHART_MARGIN.left + 250} y={18}>
-                  Chain
+            {legend.map((item) => (
+              <g key={item.kind}>
+                {item.kind === 'kana' || item.kind === 'action' ? (
+                  <line x1={item.x} y1={14} x2={item.x + RATE_CHART_LEGEND_SWATCH_WIDTH} y2={14} className={`playback-rate-line-${item.kind}`} />
+                ) : (
+                  <rect x={item.x} y={8} width={RATE_CHART_LEGEND_SWATCH_WIDTH} height={12} className={`playback-rate-band-${item.kind}`} />
+                )}
+                <text x={item.x + RATE_CHART_LEGEND_SWATCH_WIDTH + RATE_CHART_LEGEND_LABEL_GAP} y={18}>
+                  {item.label}
                 </text>
-              </>
-            ) : null}
-            {showArpeggio ? (
-              <>
-                <rect x={RATE_CHART_MARGIN.left + 300} y={8} width={14} height={12} className="playback-rate-band-arpeggio" />
-                <text x={RATE_CHART_MARGIN.left + 320} y={18}>
-                  Arpeggio
-                </text>
-              </>
-            ) : null}
+              </g>
+            ))}
           </g>
 
           {model.yTicks.map((tick) => (
@@ -120,9 +114,9 @@ export function PlaybackRateChart({ points, cursor, showChain, showArpeggio, spa
             <rect
               key={`${band.kind}-${band.x}`}
               x={band.x}
-              y={RATE_CHART_MARGIN.top}
+              y={band.y}
               width={band.width}
-              height={PLOT_HEIGHT}
+              height={band.height}
               className={`playback-rate-band-${band.kind}`}
               data-playback-rate-band={band.kind}
             />

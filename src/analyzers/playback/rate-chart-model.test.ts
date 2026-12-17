@@ -3,7 +3,9 @@ import test from 'node:test';
 import type { PlaybackRateChartPoint } from '#interpretation/timing/playback.ts';
 import {
   RATE_CHART_DOT_LIMIT,
+  RATE_CHART_HEIGHT,
   RATE_CHART_MARGIN,
+  RATE_CHART_REASON_LANE_HEIGHT,
   RATE_CHART_WIDTH,
   rateChartAxisInsets,
   rateChartModel,
@@ -20,6 +22,8 @@ function points(entries: readonly Partial<PlaybackRateChartPoint>[]): PlaybackRa
 
 const BOTH = { chain: true, arpeggio: true };
 const NONE = { chain: false, arpeggio: false };
+/** ChainとArpeggioの帯の縦の位置。図の縦いっぱい */
+const FULL = { y: RATE_CHART_MARGIN.top, height: RATE_CHART_HEIGHT - RATE_CHART_MARGIN.top - RATE_CHART_MARGIN.bottom };
 
 test('打鍵が無い時はモデルを作らない', () => {
   assert.equal(rateChartModel([{ cursor: 0, inputText: '' }], BOTH), undefined);
@@ -56,9 +60,9 @@ test('帯: 連続する区間を1本にまとめ、表示を選んだ種類だ�
   const both = rateChartModel(data, BOTH)!;
   const span = (from: number, to: number) => ({ x: rateChartX(from, 6), width: rateChartX(to, 6) - rateChartX(from, 6) });
   assert.deepEqual(both.bands, [
-    { kind: 'chain', ...span(0, 2) },
-    { kind: 'chain', ...span(4, 6) },
-    { kind: 'arpeggio', ...span(3, 4) },
+    { kind: 'chain', ...span(0, 2), ...FULL },
+    { kind: 'chain', ...span(4, 6), ...FULL },
+    { kind: 'arpeggio', ...span(3, 4), ...FULL },
   ]);
   assert.deepEqual(
     rateChartModel(data, { chain: true, arpeggio: false })!.bands.map((band) => band.kind),
@@ -69,6 +73,29 @@ test('帯: 連続する区間を1本にまとめ、表示を選んだ種類だ�
     ['arpeggio'],
   );
   assert.deepEqual(rateChartModel(data, NONE)!.bands, []);
+});
+
+test('帯: 延びた理由は表示の選択に依らず、図の下端の段に置く。待機は打鍵の時間を延ばした項と別の段に置く', () => {
+  // 位置1・2が同指の移動、位置3が全指の移動と待機、位置5が待機
+  const data = points([
+    { lengthenedBy: 'sameFingerMovement' },
+    { lengthenedBy: 'sameFingerMovement' },
+    { lengthenedBy: 'allFingerMovement', wait: true },
+    {},
+    { wait: true },
+  ]);
+  const span = (from: number, to: number) => ({ x: rateChartX(from, 5), width: rateChartX(to, 5) - rateChartX(from, 5) });
+  const bottom = RATE_CHART_HEIGHT - RATE_CHART_MARGIN.bottom;
+  const lane0 = { y: bottom - RATE_CHART_REASON_LANE_HEIGHT, height: RATE_CHART_REASON_LANE_HEIGHT };
+  const lane1 = { y: bottom - 2 * RATE_CHART_REASON_LANE_HEIGHT, height: RATE_CHART_REASON_LANE_HEIGHT };
+  const expected = [
+    { kind: 'sameFingerMovement', ...span(0, 2), ...lane0 },
+    { kind: 'allFingerMovement', ...span(2, 3), ...lane0 },
+    { kind: 'wait', ...span(2, 3), ...lane1 },
+    { kind: 'wait', ...span(4, 5), ...lane1 },
+  ];
+  assert.deepEqual(rateChartModel(data, NONE)!.bands, expected);
+  assert.deepEqual(rateChartModel(data, BOTH)!.bands, expected);
 });
 
 test('点の丸は、点が多い時は描かない', () => {
@@ -149,5 +176,5 @@ test('区間: 帯は区間の左端から数える', () => {
   const data = points([{}, { chain: true }, { chain: true }, { chain: true }, {}, {}]);
   const part = rateChartModel(data, BOTH, undefined, { start: 2, end: 6 })!;
   // 位置3・4のステップがChain。区間の左端は位置2
-  assert.deepEqual(part.bands, [{ kind: 'chain', x: rateChartX(0, 4), width: rateChartX(2, 4) - rateChartX(0, 4) }]);
+  assert.deepEqual(part.bands, [{ kind: 'chain', x: rateChartX(0, 4), width: rateChartX(2, 4) - rateChartX(0, 4), ...FULL }]);
 });
