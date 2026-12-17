@@ -1,4 +1,5 @@
 import { useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { builtInLayoutsOf, contentOfBuiltInLayout } from '#input/layouts/builtin-duplicate.ts';
 import { blankFaceLayoutDraft, contentOfFaceLayout, draftOf } from '#input/layouts/face-layout-edit.ts';
 import type { AlphaLayoutContent, FaceLayoutContent } from '#input/layouts/face-layout-file.ts';
 import { importRomajiLayoutFile } from '#input/layouts/import.ts';
@@ -35,6 +36,8 @@ import { FaceLayoutForm, type FaceLayoutKindFieldsContext } from '../face-layout
 const NEW = 'new';
 /** 保存していない新しい配列。面で作る。種類は英字に決まる */
 const NEW_FACE = 'new-face';
+/** 一覧に並べる組み込みのローマ字配列。編集はできず、複製だけができる。 */
+const BUILT_IN_LAYOUTS = builtInLayoutsOf('romaji');
 
 /** 新規作成の入力欄の初期値。ローマ字規則は先頭の組み込みの規則から始める。 */
 const blankContent = (romaji: string): UserLayoutContent => ({ name: '', rows: ['', '', '', ''], romaji, homeKeys: {} });
@@ -341,10 +344,12 @@ export function RomajiLayoutEditor({
   const ruleOptions = useMemo(() => allRomajiRules([...rules]), [rules]);
   const defaultRomaji = ruleOptions[0]?.id ?? 'kunrei';
 
+  const builtIn = BUILT_IN_LAYOUTS.find((candidate) => candidate.id === selectedId);
+  const builtInContent = useMemo(() => (builtIn === undefined ? undefined : contentOfBuiltInLayout(builtIn)), [builtIn]);
   // 選んでいた配列が元に戻すなどで無くなった時は、先頭の配列（無ければ新規作成）に移る
   const creating = selectedId === NEW || selectedId === NEW_FACE;
-  const layout = creating ? undefined : (editable.find((candidate) => candidate.id === selectedId) ?? editable[0]);
-  const isNew = layout === undefined;
+  const layout = creating || builtIn !== undefined ? undefined : (editable.find((candidate) => candidate.id === selectedId) ?? editable[0]);
+  const isNew = layout === undefined && builtIn === undefined;
   // 開いている（または新しく作る）配列の形。面の形の配列は英字の種類に決まる
   const faceLayout = layout === undefined ? undefined : isAlphaFaceUserLayout(layout) ? layout : undefined;
   const faceForm = faceLayout !== undefined || (isNew && selectedId === NEW_FACE);
@@ -381,13 +386,19 @@ export function RomajiLayoutEditor({
     }
   };
 
-  // 保存済みの中身を写す。取り込み形式の配列は、段の文字・同時押しなどの出力・表示ラベルもそのまま写す
+  // 保存済みの中身を写す。取り込み形式の配列は、段の文字・同時押しなどの出力・表示ラベルもそのまま写す。
+  // 組み込みの配列は、複製できる配列だけを面の形で写す
   const duplicate = () => {
-    if (layout === undefined) return;
     const id = newUserLayoutId();
-    const name = copiedLayoutName(layout.name);
-    if (isAlphaFaceUserLayout(layout)) onCreateFace(id, { ...contentOfFaceLayout(layout), name });
-    else onCreate(id, { ...contentOf(layout), name });
+    if (layout !== undefined) {
+      const name = copiedLayoutName(layout.name);
+      if (isAlphaFaceUserLayout(layout)) onCreateFace(id, { ...contentOfFaceLayout(layout), name });
+      else onCreate(id, { ...contentOf(layout), name });
+    } else if (builtInContent?.ok === true) {
+      onCreateFace(id, { ...builtInContent.content, name: copiedLayoutName(builtInContent.content.name) });
+    } else {
+      return;
+    }
     setSelectedId(id);
   };
 
@@ -423,20 +434,33 @@ export function RomajiLayoutEditor({
       {!ready ? null : (
         <>
           <div className="romaji-layout-actions">
-            {editable.length === 0 ? null : (
-              <label>
-                編集する配列
-                <select value={layout?.id ?? (faceForm ? NEW_FACE : NEW)} data-layout-pick onChange={(event) => setSelectedId(event.currentTarget.value)}>
-                  {editable.map((item) => (
+            <label>
+              配列
+              <select
+                value={builtIn?.id ?? layout?.id ?? (faceForm ? NEW_FACE : NEW)}
+                data-layout-pick
+                onChange={(event) => setSelectedId(event.currentTarget.value)}
+              >
+                {editable.length === 0 && !isNew ? null : (
+                  <optgroup label="自作">
+                    {editable.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                    {isNew ? <option value={faceForm ? NEW_FACE : NEW}>{faceForm ? '新しい配列（面）' : '新しい配列（段の文字）'}</option> : null}
+                  </optgroup>
+                )}
+                <optgroup label="組み込み">
+                  {BUILT_IN_LAYOUTS.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name}
                     </option>
                   ))}
-                  {isNew ? <option value={faceForm ? NEW_FACE : NEW}>{faceForm ? '新しい配列（面）' : '新しい配列（段の文字）'}</option> : null}
-                </select>
-              </label>
-            )}
-            <button type="button" data-layout-duplicate disabled={isNew} onClick={duplicate}>
+                </optgroup>
+              </select>
+            </label>
+            <button type="button" data-layout-duplicate disabled={isNew || builtInContent?.ok === false} onClick={duplicate}>
               複製
             </button>
             <button
@@ -500,8 +524,10 @@ export function RomajiLayoutEditor({
               )}
             </div>
           )}
-          <h2>{isNew ? '新しい配列' : layout.name}</h2>
-          {faceForm ? (
+          <h2>{builtIn?.name ?? layout?.name ?? '新しい配列'}</h2>
+          {builtIn !== undefined ? (
+            <p className="romaji-layout-note">組み込みの配列のため、編集できません。</p>
+          ) : faceForm ? (
             <FaceLayoutForm
               key={formKey}
               initial={faceInitial}

@@ -85,3 +85,4 @@
 | [0043](0043-structure-quantities-without-structural-sfb.md) | 打鍵の構造の量は、構造解析の結果の数と割り算だけで出し、構造上のSFBは独立の量にしない | 採用 |
 | [0044](0044-text-set-prepared-by-host.md) | 複数のテキストを測るAnalyzerには、器が読みに直したテキストの組を渡し、抽出がテキストごとにTraceを頼む | 採用 |
 | [0045](0045-measure-layout-draft-in-substituted-catalog.md) | 配列の編集画面の下書きは、計算の対象の種類に足さず、保存済みの配列と同じidで中身を差し替えたカタログで測る | 採用 |
+| [0046](0046-duplicate-builtin-layouts-by-rebuild-comparison.md) | 組み込みの配列は、写した中身から組み立て直した配列が元と同じになる時だけ、自作の面の形の配列として複製する | 採用 |
