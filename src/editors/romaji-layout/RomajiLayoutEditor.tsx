@@ -2,10 +2,12 @@ import { useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { blankFaceLayoutDraft, contentOfFaceLayout, draftOf } from '#input/layouts/face-layout-edit.ts';
 import type { AlphaLayoutContent, FaceLayoutContent } from '#input/layouts/face-layout-file.ts';
 import { importRomajiLayoutFile } from '#input/layouts/import.ts';
+import type { LayoutDraftMeasureRequest } from '#input/layouts/layout-draft.ts';
 import {
   chordOutputCount,
   contentOf,
   contentOfImported,
+  copiedLayoutName,
   hasBlockingProblem,
   isStageUserLayout,
   isImportedContent,
@@ -63,6 +65,8 @@ export interface RomajiLayoutEditorProps {
   readonly onDownload: (filename: string, text: string) => void;
   /** かな配列の画面へのリンク。ルーターを使えるのは `app` だけなので、`app` が渡す */
   readonly KanaLayoutLink: ComponentType<{ readonly children: ReactNode }>;
+  /** 下書きを保存済みの版と並べて測る欄。条件の解決と計算は `editors` が持てないので、`app` が渡す */
+  readonly renderDraftMeasure: (request: LayoutDraftMeasureRequest) => ReactNode;
 }
 
 function Problems({ problems }: { readonly problems: readonly LayoutProblem[] }) {
@@ -88,6 +92,8 @@ interface LayoutFormProps {
   readonly fingerAssignments: readonly FingerAssignment[];
   readonly ruleOptions: readonly { readonly id: string; readonly name: string }[];
   readonly onSubmit: (content: UserLayoutContent) => void;
+  /** 保存のボタンの次に出す、下書きを測る欄。保存を止める不備がある間は、入力の値の代わりに `undefined` を渡す */
+  readonly renderMeasure: (content: UserLayoutContent | undefined) => ReactNode;
 }
 
 /** 取り込んだ配列の段の文字と、段の文字では表せない出力。ここでは直せない。 */
@@ -152,7 +158,7 @@ function RomajiRuleField({ draft, setDraft, ruleOptions }: RomajiRuleFieldProps)
 }
 
 /** 入力中の値はこの中だけで持ち、保存を押した時に親へ渡す。 */
-function LayoutForm({ initial, isNew, fingerAssignments, ruleOptions, onSubmit }: LayoutFormProps) {
+function LayoutForm({ initial, isNew, fingerAssignments, ruleOptions, onSubmit, renderMeasure }: LayoutFormProps) {
   const [draft, setDraft] = useState<UserLayoutContent>(initial);
   const knownRuleIds = useMemo(() => new Set(ruleOptions.map((option) => option.id)), [ruleOptions]);
   const problems = useMemo(() => layoutProblems(draft, knownRuleIds, fingerAssignments), [draft, knownRuleIds, fingerAssignments]);
@@ -297,6 +303,8 @@ function LayoutForm({ initial, isNew, fingerAssignments, ruleOptions, onSubmit }
         </button>
         {blocked ? <span className="romaji-layout-note">保存できない入力があります</span> : null}
       </div>
+
+      {renderMeasure(blocked ? undefined : draft)}
     </form>
   );
 }
@@ -320,6 +328,7 @@ export function RomajiLayoutEditor({
   onUpdateFace,
   onDownload,
   KanaLayoutLink,
+  renderDraftMeasure,
 }: RomajiLayoutEditorProps) {
   useHistoryShortcuts({ canUndo, canRedo, undo: onUndo, redo: onRedo });
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
@@ -372,6 +381,16 @@ export function RomajiLayoutEditor({
     }
   };
 
+  // 保存済みの中身を写す。取り込み形式の配列は、段の文字・同時押しなどの出力・表示ラベルもそのまま写す
+  const duplicate = () => {
+    if (layout === undefined) return;
+    const id = newUserLayoutId();
+    const name = copiedLayoutName(layout.name);
+    if (isAlphaFaceUserLayout(layout)) onCreateFace(id, { ...contentOfFaceLayout(layout), name });
+    else onCreate(id, { ...contentOf(layout), name });
+    setSelectedId(id);
+  };
+
   const importFile = async (file: File) => {
     const result = importRomajiLayoutFile(file.name, await file.arrayBuffer());
     if (!result.ok) {
@@ -417,6 +436,9 @@ export function RomajiLayoutEditor({
                 </select>
               </label>
             )}
+            <button type="button" data-layout-duplicate disabled={isNew} onClick={duplicate}>
+              複製
+            </button>
             <button
               type="button"
               data-layout-create
@@ -488,9 +510,22 @@ export function RomajiLayoutEditor({
               onSubmit={submitFace}
               onDownload={onDownload}
               renderAfterHome={(context) => <RomajiRuleField {...context} ruleOptions={ruleOptions} />}
+              renderMeasure={(content) =>
+                renderDraftMeasure({ savedLayoutId: faceLayout?.id, draft: content === undefined ? undefined : { form: 'face', content } })
+              }
             />
           ) : (
-            <LayoutForm key={formKey} initial={initial} isNew={isNew} fingerAssignments={fingerAssignments} ruleOptions={ruleOptions} onSubmit={submit} />
+            <LayoutForm
+              key={formKey}
+              initial={initial}
+              isNew={isNew}
+              fingerAssignments={fingerAssignments}
+              ruleOptions={ruleOptions}
+              onSubmit={submit}
+              renderMeasure={(content) =>
+                renderDraftMeasure({ savedLayoutId: stageLayout?.id, draft: content === undefined ? undefined : { form: 'stage', content } })
+              }
+            />
           )}
         </>
       )}

@@ -1,4 +1,4 @@
-import type { DraftFace } from '#input/layouts/face-layout-edit.ts';
+import type { DraftFace, FaceLayoutDraft } from '#input/layouts/face-layout-edit.ts';
 import type { FaceMode, InputRole, LayerKind, TriggerOrder, TriggerPersistence } from '#input/layouts/types.ts';
 import { gridPositionOf } from '#input/layouts/face-layout.ts';
 import { physicalKeyDisplayLabel } from '#input/shapes/key-labels.ts';
@@ -71,6 +71,24 @@ export function setModifierGroup(face: DraftFace, key: string, group: string): D
   if (group === '') delete groups[key];
   else groups[key] = group;
   return normalizeFace({ ...face, modifierGroups: groups });
+}
+
+/**
+ * 2つのキーの割り当てを全部の面で入れ替える。出力、切り替えのキー（並びの位置は保つ）、修飾の組を入れ替え、
+ * ホームキーは入れ替えない（指が置く物理キーの指定で、キーの割り当てではない）。
+ */
+export function swapKeys(draft: FaceLayoutDraft, a: string, b: string): FaceLayoutDraft {
+  const other = (key: string) => (key === a ? b : key === b ? a : key);
+  const swapEntries = (record: Readonly<Record<string, string>>) => Object.fromEntries(Object.entries(record).map(([key, value]) => [other(key), value]));
+  const faces = draft.faces.map((face) =>
+    normalizeFace({
+      ...face,
+      trigger: face.trigger.map(other),
+      outputs: swapEntries(face.outputs),
+      ...(face.modifierGroups === undefined ? {} : { modifierGroups: swapEntries(face.modifierGroups) }),
+    }),
+  );
+  return { ...draft, faces };
 }
 
 /** 面の項目を書き換える。`undefined` を渡した項目は、未選択に戻す。 */

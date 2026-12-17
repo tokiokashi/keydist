@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { DraftFace } from '#input/layouts/face-layout-edit.ts';
+import type { DraftFace, FaceLayoutDraft } from '#input/layouts/face-layout-edit.ts';
 import { buildGeometry, DEFAULT_FINGER_ASSIGNMENT } from '#input/shapes/geometry.ts';
-import { faceIndexOfPath, faceSummary, nextOutputKey, patchFace, setFaceOutput, setModifierGroup, toggleTriggerKey } from './face-editing.ts';
+import { faceIndexOfPath, faceSummary, nextOutputKey, patchFace, setFaceOutput, setModifierGroup, swapKeys, toggleTriggerKey } from './face-editing.ts';
 
 const SINGLE: DraftFace = { trigger: [], inputRole: 'layer', outputs: { a: 'あ' } };
 
@@ -111,4 +111,30 @@ test('次の出力キーは、最後のキーと、その先が切り替えの�
 test('面の上の位置を持たないキーからは進まない', () => {
   assert.equal(nextOutputKey(ANSI_KEYS, 'thumb-l', []), undefined);
   assert.equal(nextOutputKey(ANSI_KEYS, 'shift-l', []), undefined);
+});
+
+test('キーの入れ替えは、全部の面の出力・切り替えのキー・修飾の組を入れ替え、ホームキーは残す', () => {
+  const draft: FaceLayoutDraft = {
+    name: '配列',
+    kind: 'kana',
+    faces: [
+      { trigger: [], inputRole: 'layer', outputs: { j: 'あ', f: 'い', k: 'う' } },
+      {
+        trigger: ['shift-l', 'j'],
+        mode: 'simultaneous',
+        triggerPersistence: 'hold-capable',
+        inputRole: 'modifier',
+        modifierGroups: { 'shift-l': 'Shift', j: '中指' },
+        outputs: { f: 'え' },
+      },
+    ],
+    composition: { dakuten: false, handakuten: false },
+    homeKeys: { LI: 'f', RI: 'j' },
+  };
+  const swapped = swapKeys(draft, 'j', 'f');
+  assert.deepEqual(swapped.faces[0]?.outputs, { f: 'あ', j: 'い', k: 'う' });
+  assert.deepEqual(swapped.faces[1]?.trigger, ['shift-l', 'f']);
+  assert.deepEqual(swapped.faces[1]?.modifierGroups, { 'shift-l': 'Shift', f: '中指' });
+  assert.deepEqual(swapped.faces[1]?.outputs, { j: 'え' });
+  assert.deepEqual(swapped.homeKeys, { LI: 'f', RI: 'j' });
 });

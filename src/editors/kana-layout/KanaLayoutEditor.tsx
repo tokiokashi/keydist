@@ -2,8 +2,9 @@ import { useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { blankFaceLayoutDraft, contentOfFaceLayout, draftOf } from '#input/layouts/face-layout-edit.ts';
 import type { FaceLayoutContent, KanaLayoutContent } from '#input/layouts/face-layout-file.ts';
 import { importKanaLayoutFile } from '#input/layouts/import.ts';
+import type { LayoutDraftMeasureRequest } from '#input/layouts/layout-draft.ts';
 import { KANA_COVERAGE_GROUPS } from '#input/layouts/kana-coverage.ts';
-import { newUserLayoutId } from '#input/layouts/layout-edit.ts';
+import { copiedLayoutName, newUserLayoutId } from '#input/layouts/layout-edit.ts';
 import { isKanaFaceUserLayout, type UserLayout } from '#input/layouts/user-layouts.ts';
 import type { FingerAssignment } from '#input/shapes/geometry.ts';
 import { useHistoryShortcuts } from '#ui/primitives/use-history-shortcuts.ts';
@@ -33,6 +34,8 @@ export interface KanaLayoutEditorProps {
   readonly onDownloadTable: (filename: string, text: string) => void;
   /** ローマ字配列の画面へのリンク。ルーターを使えるのは `app` だけなので、`app` が渡す */
   readonly RomajiLayoutLink: ComponentType<{ readonly children: ReactNode }>;
+  /** 下書きを保存済みの版と並べて測る欄。条件の解決と計算は `editors` が持てないので、`app` が渡す */
+  readonly renderDraftMeasure: (request: LayoutDraftMeasureRequest) => ReactNode;
 }
 
 /** 濁点・半濁点の合成。かなの種類だけが持つ。 */
@@ -111,6 +114,7 @@ export function KanaLayoutEditor({
   onDownload,
   onDownloadTable,
   RomajiLayoutLink,
+  renderDraftMeasure,
 }: KanaLayoutEditorProps) {
   useHistoryShortcuts({ canUndo, canRedo, undo: onUndo, redo: onRedo });
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
@@ -140,6 +144,14 @@ export function KanaLayoutEditor({
     } else {
       onUpdate(layout.id, content);
     }
+  };
+
+  // 保存済みの中身を写す。編集中で保存していない変更は写さない
+  const duplicate = () => {
+    if (layout === undefined) return;
+    const id = newUserLayoutId();
+    onCreate(id, { ...contentOfFaceLayout(layout), name: copiedLayoutName(layout.name) });
+    setSelectedId(id);
   };
 
   const importFile = async (file: File) => {
@@ -182,6 +194,9 @@ export function KanaLayoutEditor({
                 </select>
               </label>
             )}
+            <button type="button" data-kana-duplicate disabled={isNew} onClick={duplicate}>
+              複製
+            </button>
             <button
               type="button"
               data-kana-create
@@ -241,6 +256,9 @@ export function KanaLayoutEditor({
             onDownload={onDownload}
             renderAfterFaces={(context) => <CompositionFields {...context} />}
             renderAfterHome={(context) => <CoverageSection {...context} />}
+            renderMeasure={(content) =>
+              renderDraftMeasure({ savedLayoutId: layout?.id, draft: content === undefined ? undefined : { form: 'face', content } })
+            }
             renderAfterJson={(context) => <GoogleImeTableSection {...context} onDownload={onDownloadTable} />}
           />
         </>

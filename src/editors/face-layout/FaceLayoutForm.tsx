@@ -8,7 +8,7 @@ import { FINGER_LABEL } from '#input/shapes/finger-names.ts';
 import { FINGERS, HOME_ROW, LEFT_COLUMN_KEYS, type FingerAssignment, type PhysicalKeyboardStandard } from '#input/shapes/geometry.ts';
 import { InfoButton } from '#ui/primitives/info-button.tsx';
 import { HOME_KEY_RULE_DESCRIPTION } from '../home-key/home-key-text.ts';
-import { faceSummary, keyLabel } from './face-editing.ts';
+import { faceSummary, keyLabel, swapKeys } from './face-editing.ts';
 import { FacePanel, geometryOf, initialStandard, NoticeList, ProblemList } from './FacePanel.tsx';
 
 /** 種類ごとの欄（かなの濁点・半濁点、英字のローマ字規則など）が、下書きと検査結果を読み書きするための引数。 */
@@ -28,6 +28,8 @@ export interface FaceLayoutFormProps {
   readonly renderAfterFaces?: (context: FaceLayoutKindFieldsContext) => ReactNode;
   /** ホームキーの欄の次に出す、種類ごとの欄 */
   readonly renderAfterHome?: (context: FaceLayoutKindFieldsContext) => ReactNode;
+  /** 保存のボタンの次に出す、下書きを測る欄。保存を止める誤りがある間は、保存する中身の代わりに `undefined` を渡す */
+  readonly renderMeasure?: (content: FaceLayoutContent | undefined) => ReactNode;
   /** JSONの貼り付けと書き出しの次に出す、種類ごとの欄 */
   readonly renderAfterJson?: (context: FaceLayoutKindFieldsContext) => ReactNode;
 }
@@ -47,6 +49,7 @@ export function FaceLayoutForm({
   onDownload,
   renderAfterFaces,
   renderAfterHome,
+  renderMeasure,
   renderAfterJson,
 }: FaceLayoutFormProps) {
   const [draft, setDraft] = useState<FaceLayoutDraft>(initial);
@@ -176,6 +179,7 @@ export function FaceLayoutForm({
           homeKeys={homeKeySet}
           problems={problemsOfFace(shownIndex)}
           onChange={setFace}
+          onSwapKeys={(a, b) => setDraft(swapKeys(draft, a, b))}
         />
       </fieldset>
 
@@ -297,6 +301,8 @@ export function FaceLayoutForm({
           {isNew ? '新規作成' : '保存する'}
         </button>
       </div>
+
+      {renderMeasure?.(check.content)}
     </form>
   );
 }
