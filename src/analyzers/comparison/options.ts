@@ -8,8 +8,8 @@ export { COMPARISON_COLUMN_IDS, COMPARISON_UNIT_NOTE, type ComparisonColumnId } 
 /**
  * 比較表Analyzerの列。
  *
- * 並べる列は42列。列の値は`analyzers/comparison-column-values.ts`の`computeComparisonRowValues`が、`interpretation/metrics.ts`の
- * `computeMetrics`が返す`Metrics`と`Trace`から読み出すだけの写像で（Bigramの組の種類数の2列とHand Rhythmの10列だけが`Trace`から数える）、
+ * 並べる列は44列。列の値は`analyzers/comparison-column-values.ts`の`computeComparisonRowValues`が、`interpretation/metrics.ts`の
+ * `computeMetrics`が返す`Metrics`と`Trace`から読み出すだけの写像で（Bigramの組の種類数の2列と切り替えのキーの2列とHand Rhythmの10列だけが`Trace`から数える）、
  * 独自の派生指標・合成スコアは作らない
  * （AGENTS.md「優劣の判定・順位付け・合成スコアを作らない」）。
  * 列の名前・説明・表示形式は`analyzers/comparison-column-text.ts`（見出しのⓘから開く説明と散布図も読むため分けてある）。
@@ -67,6 +67,9 @@ export const COMPARISON_DEFAULT_HIDDEN_COLUMNS: ReadonlySet<ComparisonColumnId> 
   'unitsPerTextChar',
   // Rollのアクションの割合と相関し、既定の解釈では親指を含むRollの分だけ小さい
   'arpeggioActionShare',
+  // 切り替えのキーを使う配列どうしを比べる場面に限られ、切り替えのキーを持たない配列は値が無い
+  'triggerParticipationRate',
+  'triggerSameHandRate',
 ]);
 
 /** 「表示する列」の既定。全列から、既定で表示しない列を除いた並び。 */

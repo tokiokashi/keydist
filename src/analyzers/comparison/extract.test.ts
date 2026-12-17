@@ -17,6 +17,8 @@ import { pairRowsOf } from '#analyzers/hand-rhythm/value-rows.ts';
 import { computeComparisonExtraction, computeComparisonRowValues } from './extract.ts';
 import { DISCIPLINE_TRACE, disciplineMetrics, disciplinePress, disciplineStroke } from '../set-discipline-material.ts';
 import { DEFAULT_HAND_RHYTHM_OPTIONS } from '#analyzers/hand-rhythm/options.ts';
+import { layerComboPressesDefinition } from '#analyzers/layer-combo-presses/extract.ts';
+import { DEFAULT_LAYER_COMBO_PRESSES_OPTIONS } from '#analyzers/layer-combo-presses/options.ts';
 import { ALTERNATE_COMPARISON_OPTIONS, COMPARISON_COLUMNS, DEFAULT_COMPARISON_OPTIONS, comparisonOptions } from './options.ts';
 
 /** テスト用の`Trace`の打鍵に、既定の解釈で構造解析を当てた集計。打鍵の構造の列を見ないテストと、3列を上書きして使うテストに渡す。 */
@@ -91,6 +93,9 @@ test('computeComparisonRowValues: interpretation/metrics.tsを同条件で直接
     comboDefinitions,
     comboMatched,
     comboHits,
+    // 切り替えのキーの2列は、別のテストがレイヤーとコンボのキー数のペインの全体の行と比べる
+    triggerParticipationRate: _triggerParticipationRate,
+    triggerSameHandRate: _triggerSameHandRate,
     alternationCoverage,
     sameHandContinuationRate,
     handSwitches,
@@ -183,8 +188,26 @@ function handRhythmRowOf(layoutId: string, text: string, language: 'en' | 'ja') 
   const { metrics, analysis } = cache.getInterpretation(resolution.input);
   const row = computeComparisonRowValues(metrics, trace, analysis);
   const extracted = cache.getExtraction(resolution.input, handRhythmDefinition, DEFAULT_HAND_RHYTHM_OPTIONS).extracted;
-  return { row, extracted, analysis };
+  const layerCombo = cache.getExtraction(resolution.input, layerComboPressesDefinition, DEFAULT_LAYER_COMBO_PRESSES_OPTIONS).extracted;
+  return { row, extracted, analysis, layerCombo };
 }
+
+test('切り替えのキーの列: レイヤーとコンボのキー数のペインの全体の行と同じ値で、切り替えのキーを使わない配列は値が無い', () => {
+  for (const { layoutId, text, language } of HAND_RHYTHM_CASES) {
+    const { row, layerCombo } = handRhythmRowOf(layoutId, text, language);
+    const all = layerCombo.triggerGroups.find((group) => group.id === 'all')?.rows[0];
+    assert.ok(all !== undefined, layoutId);
+    if (layoutId === 'qwerty') {
+      assert.equal(all.participated, 0);
+      assert.ok(Number.isNaN(row.triggerParticipationRate));
+      assert.ok(Number.isNaN(row.triggerSameHandRate));
+      continue;
+    }
+    assert.ok(all.participated > 0, layoutId);
+    assert.equal(row.triggerParticipationRate, (all.participated / layerCombo.strokes) * 100, layoutId);
+    assert.equal(row.triggerSameHandRate, (all.sameHand / all.participated) * 100, layoutId);
+  }
+});
 
 test('打鍵の構造の列: engineが同じTraceに当てた構造解析の集計と同じ値で、列どうしを取り違えない', () => {
   for (const { layoutId, text, language } of HAND_RHYTHM_CASES) {
