@@ -352,19 +352,21 @@ export function SingleAnalyzerPane<Options, Extracted>({
         }
         {...(named === undefined || !assetsReady ? {} : { targetName: named.displayName })}
         target={
-          <TargetSelection
-            mode="single"
-            groups={choiceGroups}
-            selected={[target]}
-            // 資産の読み込み前の対象は、保存済みの対象が未反映なだけの既定値（QWERTY）。比較表・N感度が
-            // 空の対象を出さないのと同じく、読み込みが済むまで名前を出さず、保存済みの名前へ置き換わる所を見せない
-            summary={named === undefined || !assetsReady ? [] : [{ key: named.key, label: named.displayName, fullName: named.fullName }]}
-            onChange={(next) => {
-              if (next[0] !== undefined) onTargetChange(next[0]);
-            }}
-          />
+          chrome.withoutTargetSelection === true ? null : (
+            <TargetSelection
+              mode="single"
+              groups={choiceGroups}
+              selected={[target]}
+              // 資産の読み込み前の対象は、保存済みの対象が未反映なだけの既定値（QWERTY）。比較表・N感度が
+              // 空の対象を出さないのと同じく、読み込みが済むまで名前を出さず、保存済みの名前へ置き換わる所を見せない
+              summary={named === undefined || !assetsReady ? [] : [{ key: named.key, label: named.displayName, fullName: named.fullName }]}
+              onChange={(next) => {
+                if (next[0] !== undefined) onTargetChange(next[0]);
+              }}
+            />
+          )
         }
-        {...(Settings === undefined
+        {...(Settings === undefined || chrome.withoutSettings === true
           ? {}
           : {
               settings: (
