@@ -398,6 +398,7 @@ export function SingleAnalyzerPane<Options, Extracted>({
           ...(resolution.ok ? { layout: { id: resolution.input.layout.id, name: resolution.input.layout.name } } : {}),
           ...(target.kind === 'setup' ? { openSetups: [{ id: target.setupId }] } : {}),
         }}
+        conditionReadOnly={chrome.conditionsReadOnly}
         conditionProvenance={provenanceItems}
         reading={env.reading}
         engineState={combinePaneStates(extraction, pane.trace)}

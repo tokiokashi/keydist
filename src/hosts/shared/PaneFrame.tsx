@@ -98,6 +98,8 @@ export interface PaneFrameProps {
   readonly conditionRows: readonly ConditionSummaryRow[];
   /** 条件のモーダルが全体のレベルの条件を書き換えるための手持ち。 */
   readonly conditionEditor: ConditionEditorContext;
+  /** 条件の要約を読むだけにする（`ConditionSummary`の`readOnly`）。 */
+  readonly conditionReadOnly?: boolean | undefined;
   /** 数値の出どころとして条件の要約に添える項目（読みの辞書の名前と版など）。条件の設定値ではないので、行とは別に渡す。 */
   readonly conditionProvenance?: readonly ConditionProvenanceItem[] | undefined;
   /**
@@ -196,6 +198,7 @@ export function PaneFrame({
   header,
   conditionRows,
   conditionEditor,
+  conditionReadOnly = false,
   conditionTargetDiffs,
   conditionProvenance,
   reading,
@@ -295,6 +298,7 @@ export function PaneFrame({
       provenance={conditionProvenance}
       editor={conditionEditor}
       compact={nameInLead}
+      readOnly={conditionReadOnly}
     />
   );
 

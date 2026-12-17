@@ -50,6 +50,10 @@ export interface ConditionSummaryProps {
    * 変えた項目の中身はchipに出さず、押して開くモーダルと、hoverの説明が出す。
    */
   readonly compact?: boolean;
+  /**
+   * 1行を読むだけにし、押してモーダルを開かない（トップ。履歴を持たない画面では、モーダルの中の書き込みを元に戻せないため）。
+   */
+  readonly readOnly?: boolean;
 }
 
 /** 見出しの1行に置く形の、chipの文字。 */
@@ -116,14 +120,15 @@ function measureProvenanceFit(trigger: HTMLElement): ProvenanceFit {
   return { shown, minWidths };
 }
 
-export function ConditionSummary({ rows, header, targetDiffs = [], provenance = [], editor, compact = false }: ConditionSummaryProps) {
+export function ConditionSummary({ rows, header, targetDiffs = [], provenance = [], editor, compact = false, readOnly = false }: ConditionSummaryProps) {
   const [open, setOpen] = useState(false);
   const [fit, setFit] = useState<ProvenanceFit>(FIT_ALL);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const readOnlyRef = useRef<HTMLDivElement>(null);
 
   // 閉じた1行の幅が変わるたびに、並べる札を決め直す。描いた直後に測り、断片の札が一瞬も見えないようにする
   useLayoutEffect(() => {
-    const trigger = buttonRef.current;
+    const trigger = buttonRef.current ?? readOnlyRef.current;
     if (compact || trigger === null) return undefined;
     const measure = () => {
       const next = measureProvenanceFit(trigger);
@@ -156,51 +161,65 @@ export function ConditionSummary({ rows, header, targetDiffs = [], provenance = 
     provenance,
   });
 
+  const content = (
+    <>
+      {compact ? (
+        <>
+          {/* 解析設定のボタン（スライダーの絵）と取り違えないよう、項目を並べた一覧の絵にする */}
+          <svg className="pane-condition-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M6 4h7.5M6 8h7.5M6 12h7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+            <circle cx="2.8" cy="4" r="0.9" fill="currentColor" />
+            <circle cx="2.8" cy="8" r="0.9" fill="currentColor" />
+            <circle cx="2.8" cy="12" r="0.9" fill="currentColor" />
+          </svg>
+          <span className="pane-condition-chip-text">{compactLabel(line.changedCount, targetDiffs.length > 0)}</span>
+          {differs ? <span className="pane-condition-dot" aria-hidden="true" /> : null}
+        </>
+      ) : (
+        <>
+          <svg className="pane-condition-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M2.5 4.5h7M12.5 4.5h1M2.5 11.5h2M7.5 11.5h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+            <circle cx="11" cy="4.5" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+            <circle cx="6" cy="11.5" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+          <span className="pane-condition-key">条件</span>
+          {line.changedCount === 0 ? (
+            <span className="pane-condition-default">すべて既定値</span>
+          ) : (
+            <>
+              <span className="pane-condition-items">{line.shown.map((row) => `${row.label}: ${row.displayValue}`).join(' · ')}</span>
+              {line.restCount > 0 ? <span className="pane-condition-more">他{line.restCount}件</span> : null}
+            </>
+          )}
+          {targetDiffs.length > 0 ? <span className="pane-condition-diff-flag">対象ごとに差あり</span> : null}
+          {renderProvenance(provenance, fit)}
+        </>
+      )}
+    </>
+  );
+
   return (
     <div className="pane-condition-summary" data-changed-count={line.changedCount} data-compact={compact || undefined}>
-      <button
-        ref={buttonRef}
-        type="button"
-        className="pane-condition-trigger"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        title={title}
-        onClick={() => setOpen(true)}
-      >
-        {compact ? (
-          <>
-            {/* 解析設定のボタン（スライダーの絵）と取り違えないよう、項目を並べた一覧の絵にする */}
-            <svg className="pane-condition-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-              <path d="M6 4h7.5M6 8h7.5M6 12h7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-              <circle cx="2.8" cy="4" r="0.9" fill="currentColor" />
-              <circle cx="2.8" cy="8" r="0.9" fill="currentColor" />
-              <circle cx="2.8" cy="12" r="0.9" fill="currentColor" />
-            </svg>
-            <span className="pane-condition-chip-text">{compactLabel(line.changedCount, targetDiffs.length > 0)}</span>
-            {differs ? <span className="pane-condition-dot" aria-hidden="true" /> : null}
-          </>
-        ) : (
-          <>
-            <svg className="pane-condition-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <path d="M2.5 4.5h7M12.5 4.5h1M2.5 11.5h2M7.5 11.5h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-              <circle cx="11" cy="4.5" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-              <circle cx="6" cy="11.5" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-            </svg>
-            <span className="pane-condition-key">条件</span>
-            {line.changedCount === 0 ? (
-              <span className="pane-condition-default">すべて既定値</span>
-            ) : (
-              <>
-                <span className="pane-condition-items">{line.shown.map((row) => `${row.label}: ${row.displayValue}`).join(' · ')}</span>
-                {line.restCount > 0 ? <span className="pane-condition-more">他{line.restCount}件</span> : null}
-              </>
-            )}
-            {targetDiffs.length > 0 ? <span className="pane-condition-diff-flag">対象ごとに差あり</span> : null}
-            {renderProvenance(provenance, fit)}
-          </>
-        )}
-      </button>
-      {open ? <ConditionModal rows={rows} header={header} targetDiffs={targetDiffs} provenance={provenance} editor={editor} onClose={close} /> : null}
+      {readOnly ? (
+        <div ref={readOnlyRef} className="pane-condition-trigger" data-readonly="true" title={title}>
+          {content}
+        </div>
+      ) : (
+        <button
+          ref={buttonRef}
+          type="button"
+          className="pane-condition-trigger"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          title={title}
+          onClick={() => setOpen(true)}
+        >
+          {content}
+        </button>
+      )}
+      {open && !readOnly ? (
+        <ConditionModal rows={rows} header={header} targetDiffs={targetDiffs} provenance={provenance} editor={editor} onClose={close} />
+      ) : null}
     </div>
   );
 }

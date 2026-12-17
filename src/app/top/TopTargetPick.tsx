@@ -22,7 +22,7 @@ import { BOX_PLOT_PANE_META } from '#analyzers/box-plot/pane-meta.ts';
 import { NGRAM_TABLE_PANE_META } from '#analyzers/ngram-table/pane-meta.ts';
 import { setTargetForSingleAndMultiCommand } from '#engine/commands.ts';
 import { effectiveSingleTarget } from '#engine/single-target-selection.ts';
-import { setupNumbersOf, targetChoiceGroups, TargetSelection } from '#hosts/shared/index.ts';
+import { PaneErrorBoundary, setupNumbersOf, targetChoiceGroups, TargetSelection } from '#hosts/shared/index.ts';
 import { textInapplicableIdsOf } from '#hosts/shared/condition-summary.ts';
 import { targetNameSource } from '#hosts/shared/target-name-source.ts';
 import { resolvePaneInput } from '#hosts/shared/resolve-pane-input.ts';
@@ -101,9 +101,12 @@ export function TopTargetPick() {
         />
       </fieldset>
       {pickedHere ? (
-        <Suspense fallback={<p className="top-playback-loading">読み込み中…</p>}>
-          <TopPlayback />
-        </Suspense>
+        // 遅延読み込みに失敗しても、トップの他の部分は残す
+        <PaneErrorBoundary>
+          <Suspense fallback={<p className="top-playback-loading">読み込み中…</p>}>
+            <TopPlayback />
+          </Suspense>
+        </PaneErrorBoundary>
       ) : null}
       {picked ? (
         <p className="top-pick-links">

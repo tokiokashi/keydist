@@ -135,4 +135,6 @@ export interface PaneChrome {
   readonly withoutTargetSelection?: boolean;
   /** 解析設定の小窓とそのボタンを置かない（トップ。解析設定は器が読んだ値のまま使う）。 */
   readonly withoutSettings?: boolean;
+  /** 条件の要約を読むだけにし、条件のモーダルを開かない（トップ。履歴を持たず、モーダルの中の書き込みを元に戻せないため）。 */
+  readonly conditionsReadOnly?: boolean;
 }

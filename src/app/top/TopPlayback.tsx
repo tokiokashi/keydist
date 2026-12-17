@@ -16,8 +16,11 @@ import { sharedReadingSource } from '../standalone/reading-source.ts';
 import { useKeydistAssets } from '../standalone/use-keydist-assets.ts';
 import { usePaneCatalog } from '../standalone/use-pane-catalog.ts';
 
-/** トップの「配列の選択」の節の中に置くので、見出しは節の見出し（h2）の下の段にする。対象はトップの選択が持つ。 */
-const TOP_CHROME: PaneChrome = { headingLevel: 3, withoutTargetSelection: true, withoutSettings: true };
+/**
+ * トップの「配列の選択」の節の中に置くので、見出しは節の見出し（h2）の下の段にする。対象はトップの選択が持つ。
+ * トップは履歴を持たないので、条件の要約は読むだけにする。
+ */
+const TOP_CHROME: PaneChrome = { headingLevel: 3, withoutTargetSelection: true, withoutSettings: true, conditionsReadOnly: true };
 
 /**
  * トップで配列を選んだ後に出す、その配列の打鍵再生のペイン。トップの部品から遅延読み込みする
