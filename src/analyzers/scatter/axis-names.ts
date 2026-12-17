@@ -101,6 +101,8 @@ const SPECS: Readonly<Record<ComparisonColumnId, AxisNameSpec>> = {
   comboDefinitions: {},
   comboMatched: {},
   comboHits: {},
+  triggerParticipationRate: { unit: '%' },
+  triggerSameHandRate: { unit: '%' },
   alternationCoverage: { unit: '%' },
   sameHandContinuationRate: { unit: '%' },
   handSwitches: { name: () => '手を切り替える回数' },

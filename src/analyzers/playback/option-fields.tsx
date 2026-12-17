@@ -91,7 +91,7 @@ export function usePlaybackFields(options: PlaybackOptions, onOptionsChange: (ne
         unit="倍"
       />
     ),
-    sameFingerDelay: <SegmentedOptionField label="同じ指の移動時間を考慮" binding={bindOnOff('sameFingerDelay')} choices={ON_OFF} />,
+    sameFingerDelay: <SegmentedOptionField label="同指の移動時間を考慮" binding={bindOnOff('sameFingerDelay')} choices={ON_OFF} />,
     allFingerMovementDelay: <SegmentedOptionField label="全指の移動時間を考慮" binding={bindOnOff('allFingerMovementDelay')} choices={ON_OFF} />,
     applyPersonalSpeed: (
       <SegmentedOptionField
@@ -227,7 +227,7 @@ export function usePlaybackFields(options: PlaybackOptions, onOptionsChange: (ne
     ),
     showChain: <CheckboxOptionField label="チェーンの動的表示" binding={bind('showChain')} />,
     showArpeggio: <CheckboxOptionField label="アルペジオの動的表示" binding={bind('showArpeggio')} />,
-    showSameFingerMotion: <CheckboxOptionField label="同指移動の動的表示" binding={bind('showSameFingerMotion')} />,
+    showSameFingerMotion: <CheckboxOptionField label="同指の移動の動的表示" binding={bind('showSameFingerMotion')} />,
     showFingerPositions: <CheckboxOptionField label="指の位置を表示" binding={bind('showFingerPositions')} />,
     showPlannedKeys: <CheckboxOptionField label="押下予定キーを表示" binding={bind('showPlannedKeys')} />,
     showRomajiInput: <CheckboxOptionField label="入力の行にローマ字を表示" binding={bind('showRomajiInput')} />,

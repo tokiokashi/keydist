@@ -51,6 +51,9 @@ export const COMPARISON_BAR_SCALE: Readonly<Record<ComparisonColumnId, Compariso
   comboDefinitions: 'zero',
   comboMatched: 'zero',
   comboHits: 'zero',
+  // 切り替えのキーの割合（%）。値が無い行（切り替えのキーを使ったアクションが無い）はバーを出さない。
+  triggerParticipationRate: 'zero',
+  triggerSameHandRate: 'zero',
   // 割合（%）。0は該当が無い。
   alternationCoverage: 'zero',
   sameHandContinuationRate: 'zero',

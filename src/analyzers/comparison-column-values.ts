@@ -10,6 +10,7 @@ import {
   type Metrics,
   type MetricConditions,
 } from '#interpretation/metrics.ts';
+import { computeTriggerParticipation, type TriggerParticipation } from '#interpretation/trigger-participation.ts';
 import type { Trace } from '#trace/generate.ts';
 import type { ComparisonColumnId } from './comparison-column-text.ts';
 
@@ -19,7 +20,7 @@ import type { ComparisonColumnId } from './comparison-column-text.ts';
  * `Metrics`と`Trace`から読み出すだけの写像で、独自の派生指標・合成スコアは作らない。
  */
 
-/** 1行（1 Setup）ぶんの、全列の生値。値が無い列（連続が0件の平均と最長の長さ、分母が0の時の文字数に関わる5つの比）は`NaN`。 */
+/** 1行（1 Setup）ぶんの、全列の生値。値が無い列（連続が0件の平均と最長の長さ、分母が0の時の文字数に関わる5つの比、切り替えのキーを使ったアクションが無い時の切り替えのキーの2列）は`NaN`。 */
 export type ComparisonRowValues = Readonly<Record<ComparisonColumnId, number>>;
 
 /** 両手のアクションを含む組の割合（%）。分母はどちらも押下を持つ隣り合う組（手の切り替え + 同じ手の継続）で、押す手が無いアクションを含む組は入れない。分母が0なら0。 */
@@ -34,8 +35,18 @@ function rightHandActionShare(handRhythm: HandRhythmAggregate): number {
   return left + right === 0 ? 0 : (right / (left + right)) * 100;
 }
 
+/** 切り替えのキーを使ったアクションの割合（%）。使ったアクションが無い時は値が無い。 */
+function triggerParticipationRate({ all, strokes }: TriggerParticipation): number {
+  return all.participated === 0 ? NaN : (all.participated / strokes) * 100;
+}
+
+/** 切り替えのキーを使ったアクションのうち、切り替えのキーと出力が同じ手のアクションの割合（%）。使ったアクションが無い時は値が無い。 */
+function triggerSameHandRate({ all }: TriggerParticipation): number {
+  return all.participated === 0 ? NaN : (all.sameHand / all.participated) * 100;
+}
+
 /**
- * `Metrics`と`Trace`と構造解析の集計から全列を読み出す純関数。Bigramの組の種類数の2列と右手キー率とHand Rhythmの10列だけ`Trace`から数え、
+ * `Metrics`と`Trace`と構造解析の集計から全列を読み出す純関数。Bigramの組の種類数の2列と右手キー率と切り替えのキーの2列とHand Rhythmの10列だけ`Trace`から数え、
  * 打鍵の構造の3列はengineが同じ`Trace`に当てた構造解析の集計を写し、他の列は`Metrics`を写す。
  */
 export function computeComparisonRowValues(metrics: Metrics, trace: Trace, analysis: Pick<AggregatedAnalysisResult, 'aggregate'>): ComparisonRowValues {
@@ -43,6 +54,7 @@ export function computeComparisonRowValues(metrics: Metrics, trace: Trace, analy
   // Hand Rhythmの値は`Trace`だけで決まる。集計が持つ条件のスナップショットには、`Trace`を生成したTrigger realizationとAction realizationのPolicyを渡す。
   const handRhythm = analyzeHandRhythm(trace.strokes, metrics.conditions.triggerRealizationPolicy, metrics.conditions.actionRealizationPolicy).aggregate;
   const structure = analysis.aggregate;
+  const trigger = computeTriggerParticipation(trace);
   const { mean: adjacentMean, stdDev: adjacentStdDev } = adjacentMeanStdDev(metrics.adjacent);
   return {
     actions: metrics.actions,
@@ -76,6 +88,9 @@ export function computeComparisonRowValues(metrics: Metrics, trace: Trace, analy
     comboDefinitions: metrics.combos.definitions,
     comboMatched: metrics.combos.matched,
     comboHits: metrics.combos.hits,
+    // 切り替えのキーを使ったアクションが無い配列に0%を出すと、使ったが割合が小さい配列と区別できない。表では「—」、散布図では点を描かない。
+    triggerParticipationRate: triggerParticipationRate(trigger),
+    triggerSameHandRate: triggerSameHandRate(trigger),
     alternationCoverage: handRhythm.alternation.coverage.rate * 100,
     sameHandContinuationRate: handRhythm.continuationRate * 100,
     handSwitches: handRhythm.switches,

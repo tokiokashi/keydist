@@ -41,6 +41,8 @@ export const COMPARISON_COLUMN_IDS = [
   'comboDefinitions',
   'comboMatched',
   'comboHits',
+  'triggerParticipationRate',
+  'triggerSameHandRate',
   'alternationCoverage',
   'sameHandContinuationRate',
   'handSwitches',
@@ -70,6 +72,7 @@ const GROUP = {
   hands: '手',
   bigram: 'Bigram',
   combo: 'コンボ',
+  trigger: '切り替えのキー',
   structure: '打鍵の構造',
 } as const;
 
@@ -81,6 +84,7 @@ export const COMPARISON_COLUMN_GROUPS = [
   GROUP.hands,
   GROUP.bigram,
   GROUP.combo,
+  GROUP.trigger,
   GROUP.structure,
 ] as const;
 
@@ -126,6 +130,8 @@ export const COMPARISON_COLUMN_GROUP: Readonly<Record<ComparisonColumnId, Compar
   comboDefinitions: GROUP.combo,
   comboMatched: GROUP.combo,
   comboHits: GROUP.combo,
+  triggerParticipationRate: GROUP.trigger,
+  triggerSameHandRate: GROUP.trigger,
   rollActionShare: GROUP.structure,
   arpeggioActionShare: GROUP.structure,
   redirectPivotShare: GROUP.structure,
@@ -285,6 +291,16 @@ function buildColumnText(language: TextLanguage, script: KanaScript): Readonly<R
       label: 'コンボ命中回数',
       description: 'テキストを打つ間に、コンボが命中した延べの回数。同じコンボが複数回命中した時は、その回数を合わせて数えます。',
     },
+    triggerParticipationRate: {
+      label: '切り替えのキーの参加率',
+      description:
+        '全アクションのうち、シフトキーやレイヤーの切り替えのキーを押すか押し続けているアクションの割合（%）。1つのアクションで切り替えのキーを複数押しても、1回と数えます。切り替えのキーを使ったアクションが無い時は値がありません。',
+    },
+    triggerSameHandRate: {
+      label: '切り替えのキーの同手率',
+      description:
+        '切り替えのキーを使ったアクションのうち、切り替えのキーと出力のキーを打つ指が同じ手のアクションの割合（%）。切り替えのキーだけを押すアクションは、同じ入力で出力を持つ隣のアクションの手と比べます。切り替えのキーを使ったアクションが無い時は値がありません。',
+    },
     alternationCoverage: {
       label: '交互打鍵の連続の割合',
       description:
@@ -403,6 +419,8 @@ export const COMPARISON_COLUMN_FORMAT: Readonly<Record<ComparisonColumnId, (valu
   comboDefinitions: count,
   comboMatched: count,
   comboHits: count,
+  triggerParticipationRate: percent,
+  triggerSameHandRate: percent,
   alternationCoverage: percent,
   sameHandContinuationRate: percent,
   handSwitches: fixed(1),

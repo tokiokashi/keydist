@@ -165,7 +165,7 @@ test('同じキーを続けて打つ速さの欄はアクション/秒で編集�
   const edited = applyCalibrationField(SAVED, calibrationFingerRepeatFieldId('LI'), '8', 2);
   assert.ok(edited.ok);
   assert.equal(edited.calibration.fingerRepeatMs.LI, 125);
-  // 同じ指の移動の時間と、ほかの指の値は変わらない。
+  // 同指の移動の時間と、ほかの指の値は変わらない。
   assert.equal(edited.calibration.fingerMoveMsPerUnit.LI, 125);
   assert.equal(edited.calibration.fingerRepeatMs.RP, 160);
   const fallback = applyCalibrationField(SAVED, CALIBRATION_FALLBACK_REPEAT_FIELD, '5', 2);

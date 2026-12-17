@@ -136,13 +136,13 @@ h1 {
   counter-reset: top-point;
 }
 
-.top-points li {
+.top-points > li {
   position: relative;
   padding-left: 2.25rem;
   counter-increment: top-point;
 }
 
-.top-points li::before {
+.top-points > li::before {
   content: counter(top-point);
   position: absolute;
   top: 0.1rem;
@@ -157,17 +157,37 @@ h1 {
   font: 600 0.8rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.top-points h2 {
+.top-points > li > h2 {
   margin: 0 0 0.25rem;
   font-size: 1.1rem;
   font-weight: 650;
 }
 
-.hero .top-points p {
+.hero .top-points > li > p,
+.hero .top-points .top-pick-links,
+.hero .top-points .top-playback-loading {
   margin: 0;
   color: var(--text-muted);
   font-size: 0.95rem;
   line-height: 1.75;
+}
+
+/* 配列を選んだ後の打鍵再生のペイン。節の本文と同じ字下げの中で、横幅いっぱいに出す */
+.top-playback,
+.hero .top-points .top-playback-loading {
+  margin-top: 0.75rem;
+}
+
+/* スマホ幅では、番号の字下げの分も配列図に使う */
+@media (max-width: 760px) {
+  .top-playback {
+    margin-left: -2.25rem;
+  }
+}
+
+/* ペインの名前は節の見出し（h2）より一段下に見せる */
+.top-playback .pane-frame-title {
+  font-size: 1rem;
 }
 
 /* 配列の選択の注記。本文より控えめにする */

@@ -92,7 +92,7 @@ export const playbackOptions = defineOptions({
     default: DEFAULT_PLAYBACK_SAME_FINGER_DELAY,
     affects: 'extract',
     url: booleanUrlCodec('fingerDelay'),
-    label: '同じ指の移動時間を考慮',
+    label: '同指の移動時間を考慮',
   }),
   allFingerMovementDelay: defineOption<boolean>({
     schema: v.boolean(),
@@ -218,7 +218,7 @@ export const playbackOptions = defineOptions({
     default: false,
     affects: 'view',
     url: booleanUrlCodec('sameFinger'),
-    label: '同指移動の動的表示',
+    label: '同指の移動の動的表示',
   }),
   showFingerPositions: defineOption<boolean>({
     schema: v.boolean(),

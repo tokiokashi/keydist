@@ -506,8 +506,12 @@ h2.pane-frame-title {
   white-space: nowrap;
 }
 
-.pane-condition-summary[data-compact] .pane-condition-trigger:hover {
+.pane-condition-summary[data-compact] .pane-condition-trigger:not([data-readonly]):hover {
   background: var(--surface-muted);
+}
+
+.pane-condition-trigger[data-readonly] {
+  cursor: default;
 }
 
 .pane-condition-summary[data-compact][data-changed-count]:not([data-changed-count="0"]) .pane-condition-chip-text {
@@ -872,7 +876,7 @@ h2.pane-frame-title {
   cursor: pointer;
 }
 
-.pane-condition-trigger:hover {
+.pane-condition-trigger:not([data-readonly]):hover {
   background: var(--surface-muted);
 }
 

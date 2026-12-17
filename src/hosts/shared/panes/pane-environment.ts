@@ -100,7 +100,7 @@ export interface PaneChrome {
    * 省略すると、ペイン自身が自分の印を作る。
    */
   readonly paneKey?: string;
-  readonly headingLevel?: 1 | 2;
+  readonly headingLevel?: 1 | 2 | 3;
   readonly stickyHeader?: boolean;
   readonly menuItems?: readonly PaneMenuItem[];
   /** 見出しの右端に置く操作（個別画面の「Workspaceに追加」）。Workspaceのペインは置かない。 */
@@ -131,4 +131,10 @@ export interface PaneChrome {
    * 判断は最初の1回で固定されるので、判断を先送りせずfalseを渡すためのもの。
    */
   readonly holdTargetSelectionClosed?: boolean;
+  /** 見出しに対象の選択を置かない（トップ。対象はペインの外の選択が持つ）。 */
+  readonly withoutTargetSelection?: boolean;
+  /** 解析設定の小窓とそのボタンを置かない（トップ。解析設定は器が読んだ値のまま使う）。 */
+  readonly withoutSettings?: boolean;
+  /** 条件の要約を読むだけにし、条件のモーダルを開かない（トップ。履歴を持たず、モーダルの中の書き込みを元に戻せないため）。 */
+  readonly conditionsReadOnly?: boolean;
 }
