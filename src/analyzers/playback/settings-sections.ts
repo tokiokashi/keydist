@@ -69,5 +69,5 @@ export const PLAYBACK_FIGURE_GROUPS: readonly PlaybackSettingsGroup[] = [
       'fingerPreparationSeconds',
     ],
   },
-  { id: 'layoutFigure', title: '配列図', keys: ['scale'] },
+  { id: 'layoutFigure', title: '配列図', keys: ['showFingerDistance', 'scale'] },
 ];

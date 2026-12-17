@@ -268,6 +268,7 @@ export function usePlaybackFields(options: PlaybackOptions, onOptionsChange: (ne
         format={(value) => `${value.toFixed(2)}秒`}
       />
     ),
+    showFingerDistance: <CheckboxOptionField label="指ごとの移動距離の累計を表示" binding={bind('showFingerDistance')} />,
     scale: (
       <RangeOptionField
         label="倍率"

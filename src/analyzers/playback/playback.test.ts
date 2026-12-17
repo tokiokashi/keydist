@@ -21,6 +21,10 @@ import {
 } from '#interpretation/timing/playback.ts';
 import { bigramFlowDefinition } from '#analyzers/bigram-flow/extract.ts';
 import { playbackDefinition, type PlaybackExtracted } from './extract.ts';
+import { fingerDistanceDefinition } from '#analyzers/finger-distance/extract.ts';
+import { DEFAULT_FINGER_DISTANCE_OPTIONS } from '#analyzers/finger-distance/options.ts';
+import { ALL_FINGERS } from '#input/shapes/geometry.ts';
+import { fingerDistanceRangeTotals, fingerDistanceTotalsAt } from './finger-distance-totals.ts';
 import { derivePlaybackFrame, type PlaybackFrame } from './frame.ts';
 import { DEFAULT_PLAYBACK_OPTIONS, playbackOptions, type PlaybackOptions } from './options.ts';
 import {
@@ -154,6 +158,7 @@ test('解析設定は、時間と速度平均の18項目だけが抽出のキー
     'scale',
     'showArpeggio',
     'showChain',
+    'showFingerDistance',
     'showFingerPositions',
     'showOrderLabels',
     'showPlannedKeys',
@@ -1876,5 +1881,42 @@ test('雪華の「暴」は、3打目と4打目の表に、3打目までで決�
     assert.ok(![...frame.keyLabels.values()].includes('朝'));
     assert.equal(frame.keyLabels.get('k'), '暴');
     assert.equal(frame.currentText, '暴');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 指ごとの移動距離の累計
+// ---------------------------------------------------------------------------
+
+test('指ごとの移動距離の累計: 表示の範囲が1つの時、最後の再生位置の累計は指ごとの距離のAnalyzerの値と一致する', () => {
+  // 条件: 配列qwertyとcolemak・ローマ字（訓令式）・物理配列row-staggered・指の割り当ては既定
+  const text = 'きょうはいいてんきなので、さんぽにでかけた。かえりにほんやによって、しんかんをさがした。';
+  for (const layoutId of ['qwerty', 'colemak']) {
+    const input = resolve(layoutId, text, 'ja');
+    const cache = createEngineCache();
+    const extracted = extractionOf(input, {}, cache);
+    assert.equal(extracted.ranges.bounds.length, 2);
+    const expected = cache.getExtraction(input, fingerDistanceDefinition, DEFAULT_FINGER_DISTANCE_OPTIONS).extracted.fingers.map((item) => item.distance);
+    const total = extracted.analysis.strokes.length;
+    assert.deepEqual(fingerDistanceTotalsAt(extracted.fingerDistance, extracted.ranges, 0, total), expected);
+    assert.deepEqual(fingerDistanceRangeTotals(extracted.fingerDistance, extracted.ranges, 0), expected);
+    assert.ok(expected.some((value) => value > 0));
+  }
+});
+
+test('指ごとの移動距離の累計: どの再生位置でも、範囲の先頭からその位置までの押下の距離の合計になる', () => {
+  // 条件: 配列qwerty・ローマ字（訓令式）・物理配列row-staggered。約2000字のテキストで、表示の範囲が複数に分かれる
+  const text = 'きょうはいいてんきなので、さんぽにでかけた。かえりにほんやによって、しんかんをさがした。'.repeat(45);
+  const extracted = extractionOf(resolve('qwerty', text, 'ja'));
+  const { strokes } = extracted.analysis;
+  const { bounds } = extracted.ranges;
+  assert.ok(bounds.length > 2);
+  for (let range = 0; range + 1 < bounds.length; range++) {
+    const sums = ALL_FINGERS.map(() => 0);
+    assert.deepEqual(fingerDistanceTotalsAt(extracted.fingerDistance, extracted.ranges, range, bounds[range]!), sums);
+    for (let cursor = bounds[range]! + 1; cursor <= bounds[range + 1]!; cursor++) {
+      for (const press of strokes[cursor - 1]!.presses) sums[ALL_FINGERS.indexOf(press.finger)]! += press.distance;
+      assert.deepEqual(fingerDistanceTotalsAt(extracted.fingerDistance, extracted.ranges, range, cursor), sums);
+    }
   }
 });

@@ -23,6 +23,7 @@ import { textRangeBounds } from '#input/text/display-ranges.ts';
 import { ALTERNATE_PLAYBACK_OPTIONS, DEFAULT_PLAYBACK_OPTIONS, playbackOptions, type PlaybackOptions } from './options.ts';
 import { playbackScheduleOf } from './session.ts';
 import { playbackRangesOf, type PlaybackRanges } from './step-ranges.ts';
+import { playbackFingerDistanceTotals, type PlaybackFingerDistanceTotals } from './finger-distance-totals.ts';
 import {
   personalSpeedUseOf,
   playbackAssetsKeyOf,
@@ -69,6 +70,8 @@ export interface PlaybackExtracted {
   readonly rateChart: readonly PlaybackRateChartPoint[];
   /** シークバーと速度の図に一度に出す範囲。長いテキストを約1000字ごとに分ける。表示だけの区切りで、時間にも数値にも関わらない */
   readonly ranges: PlaybackRanges;
+  /** 表示の範囲ごとの、再生位置までに各指が動いた距離の累計。配列図の横の棒が読む */
+  readonly fingerDistance: PlaybackFingerDistanceTotals;
   /**
    * 打鍵の列と構造解析の入力が同じなら同じ値になる識別子。平均方式などの解析設定を変えて抽出が
    * 作り直されても変わらないので、再生位置を保つかどうかの判定に使う
@@ -121,6 +124,7 @@ export function computePlaybackExtraction({
     options.rateAverage,
     options.rateHalfLifeSeconds,
   );
+  const ranges = playbackRangesOf(analysis.strokes, textRangeBounds(text));
   return {
     analysis,
     layerDefinitions,
@@ -135,7 +139,8 @@ export function computePlaybackExtraction({
     waitUse: waitPlan.use,
     bunsetsuUse: segmentation !== undefined && bunsetsuPlan.hasBoundary ? { splitter: segmentation.splitter, origin: segmentation.origin } : undefined,
     rateChart,
-    ranges: playbackRangesOf(analysis.strokes, textRangeBounds(text)),
+    ranges,
+    fingerDistance: playbackFingerDistanceTotals(analysis.strokes, ranges),
     basisId,
   };
 }
