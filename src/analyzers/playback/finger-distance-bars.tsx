@@ -18,9 +18,9 @@ const HAND_GAP_SLOTS = 0.6;
 export const FINGER_DISTANCE_BARS_TITLE = '指ごとの移動距離の累計';
 
 export const FINGER_DISTANCE_BARS_READING =
-  '棒は表示している範囲の先頭から再生位置までに各指が動いた距離の合計です。破線の枠は範囲の最後まで打った時の合計を示し、縦軸の上端はその中で最も大きい指の値に合わせています。範囲を替えると、その範囲の先頭から数え直します。';
+  '棒は表示している範囲の先頭から再生位置までに各指が動いた距離の累計です。破線の枠は範囲の最後まで打った時の累計を示し、縦軸の上端はその中で最も大きい指の値に合わせています。範囲を替えると、その範囲の先頭から数え直します。';
 
-const formatUnits = (value: number): string => `${value.toFixed(1)}u`;
+const formatUnits = (value: number): string => `${value.toFixed(1)} u`;
 
 export function FingerDistanceBars({ current, rangeTotals }: { readonly current: readonly number[]; readonly rangeTotals: readonly number[] }) {
   const high = Math.max(0, ...rangeTotals);
@@ -36,7 +36,7 @@ export function FingerDistanceBars({ current, rangeTotals }: { readonly current:
   return (
     <figure className="playback-finger-distance" data-playback-finger-distance>
       <figcaption className="playback-finger-distance-heading">
-        <span className="playback-finger-distance-title">{FINGER_DISTANCE_BARS_TITLE}</span>
+        <span className="playback-finger-distance-title">{FINGER_DISTANCE_BARS_TITLE}（u）</span>
         <InfoButton name={FINGER_DISTANCE_BARS_TITLE} description={FINGER_DISTANCE_BARS_READING} />
       </figcaption>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={FINGER_DISTANCE_BARS_TITLE}>
@@ -50,7 +50,7 @@ export function FingerDistanceBars({ current, rangeTotals }: { readonly current:
           const wholeH = heightOf(whole);
           const tip = `${FINGER_LABEL[finger]}: ${formatUnits(value)} / ${formatUnits(whole)}`;
           return (
-            <g key={finger} data-playback-finger-distance-bar={finger} data-value={value}>
+            <g key={finger} data-playback-finger-distance-bar={finger}>
               <title>{tip}</title>
               {wholeH > 0.5 ? (
                 <rect className="playback-finger-distance-whole" x={centre - barW / 2} y={baseline - wholeH} width={barW} height={wholeH} rx={2} />
