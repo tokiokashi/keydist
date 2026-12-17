@@ -54,6 +54,7 @@ import { booleanUrlCodec, defineOption, defineOptions, integerUrlCodec, numberUr
  * - `trailSteps`: 押下履歴に残すステップ数。履歴を出さない時は表示に影響しない
  * - `keyFeedbackStyle`: キーを押した瞬間の見せ方
  * - `fingerPreparationSeconds`: 指の位置を、次の押下より前に動かして見せる時間 [秒]。0なら押下の瞬間に切り替える
+ * - `showFingerDistance`: 配列図の横に、再生位置までに各指が動いた距離の累計を棒で出すか
  * - `scale`: 配列図の倍率
  */
 /** 同手・別指の速度に、保存値のどの段まで使うか。向きと組ごと・順序なしの組ごと・代表値だけ。 */
@@ -282,6 +283,13 @@ export const playbackOptions = defineOptions({
     url: numberUrlCodec('prepare', PLAYBACK_PREPARATION_SECONDS_MIN, PLAYBACK_PREPARATION_SECONDS_MAX),
     label: '指位置の準備時間',
   }),
+  showFingerDistance: defineOption<boolean>({
+    schema: v.boolean(),
+    default: true,
+    affects: 'view',
+    url: booleanUrlCodec('fingerDistance'),
+    label: '指ごとの移動距離の累計を表示',
+  }),
   scale: defineOption<number>({
     schema: v.pipe(v.number(), v.minValue(PLAYBACK_SCALE_MIN), v.maxValue(PLAYBACK_SCALE_MAX)),
     default: 1,
@@ -327,5 +335,6 @@ export const ALTERNATE_PLAYBACK_OPTIONS: PlaybackOptions = {
   showOrderLabels: true,
   keyFeedbackStyle: 'bounce',
   fingerPreparationSeconds: 0.5,
+  showFingerDistance: false,
   scale: 2,
 };

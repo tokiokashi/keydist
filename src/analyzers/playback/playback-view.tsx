@@ -15,6 +15,8 @@ import { playbackCalculationNotes } from './calculation-notes.ts';
 import { usePlaybackFields } from './option-fields.tsx';
 import type { PlaybackOptions } from './options.ts';
 import { PlaybackKeyboard } from './playback-keyboard.tsx';
+import { FingerDistanceBars } from './finger-distance-bars.tsx';
+import { fingerDistanceRangeTotals, fingerDistanceTotalsAt } from './finger-distance-totals.ts';
 import { PlaybackBroadcastProvider, usePlaybackBroadcastStore } from './playback-broadcast.tsx';
 import { createPlaybackBroadcast } from './playback-broadcast.ts';
 import { PlaybackSetCell } from './playback-set-cell.tsx';
@@ -96,6 +98,7 @@ function PlaybackBodyInner({
     waitUse,
     bunsetsuUse,
     layerDefinitions,
+    fingerDistance,
   } = extracted;
   // 打鍵の列は構造解析の結果が持つ同じ列を読む。Traceそのものはメインスレッドへ複製しない
   const trace = useMemo(() => ({ strokes: analysis.strokes, layerDefinitions }), [analysis, layerDefinitions]);
@@ -399,16 +402,24 @@ function PlaybackBodyInner({
         {figureSettings.toggle}
       </div>
       {figureSettings.renderWindow(<PlaybackFigureSettings options={options} onOptionsChange={onOptionsChange} />)}
-      <div className="playback-figure">
-        <PlaybackKeyboard
-          layout={layout}
-          geometry={geometry}
-          standard={keyboardStandardForGeometryId(geometry.id)}
-          frame={frame}
-          feedback={session.feedback}
-          feedbackStyle={options.keyFeedbackStyle}
-          scale={options.scale}
-        />
+      <div className="playback-figure-row">
+        <div className="playback-figure">
+          <PlaybackKeyboard
+            layout={layout}
+            geometry={geometry}
+            standard={keyboardStandardForGeometryId(geometry.id)}
+            frame={frame}
+            feedback={session.feedback}
+            feedbackStyle={options.keyFeedbackStyle}
+            scale={options.scale}
+          />
+        </div>
+        {options.showFingerDistance ? (
+          <FingerDistanceBars
+            current={fingerDistanceTotalsAt(fingerDistance, ranges, shownRange, state.cursor)}
+            rangeTotals={fingerDistanceRangeTotals(fingerDistance, ranges, shownRange)}
+          />
+        ) : null}
       </div>
 
       {setTargetPicker ?? null}

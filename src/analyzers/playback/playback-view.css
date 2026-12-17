@@ -267,6 +267,75 @@
   overflow-x: auto;
 }
 
+/* 配列図と指ごとの移動距離の累計を横に並べる。幅が足りない時は累計を配列図の下へ折り返す */
+.playback-figure-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.6rem 1.2rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.playback-figure-row > .playback-figure {
+  flex: 0 1 auto;
+  padding-top: 0;
+  border-top: none;
+}
+
+.playback-finger-distance {
+  flex: 0 0 auto;
+  width: 220px;
+  max-width: 100%;
+  margin: 0;
+}
+
+.playback-finger-distance svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.playback-finger-distance-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.playback-finger-distance-bar {
+  fill: var(--accent);
+}
+
+/* 範囲の最後まで打った時の累計。塗らずに枠の線だけで示し、伸びていく棒と区別する */
+.playback-finger-distance-whole {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.playback-finger-distance-baseline,
+.playback-finger-distance-divider {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.playback-finger-distance-divider {
+  stroke-dasharray: 3 3;
+}
+
+.playback-finger-distance-label {
+  fill: var(--text);
+  font-size: 10px;
+}
+
+.playback-finger-distance-hand {
+  fill: var(--text-muted);
+  font-size: 10px;
+}
+
 .playback-keyboard {
   display: block;
   max-width: none;
