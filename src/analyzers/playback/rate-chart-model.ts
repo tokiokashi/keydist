@@ -26,11 +26,31 @@ export const RATE_CHART_MARGIN = CHART_MARGIN;
 /** 点ごとの丸を描く上限。これを超える長い列では線だけにする（点が重なって線と見分けがつかない） */
 export const RATE_CHART_DOT_LIMIT = CHART_DOT_LIMIT;
 
+/** 表示の小窓で出すかを選ぶ帯の種類。 */
+export type RateChartStructureKind = 'chain' | 'arpeggio';
+
+/** ステップの時間が延びた理由の帯の種類。常に出す。 */
+export type RateChartReasonKind = 'sameFingerMovement' | 'allFingerMovement' | 'wait';
+
+export type RateChartBandKind = RateChartStructureKind | RateChartReasonKind;
+
+/** 延びた理由の帯の段の高さ（viewBoxの座標）。帯は図の下端に段を重ねて置き、線の値を隠さないよう細くする */
+export const RATE_CHART_REASON_LANE_HEIGHT = 6;
+
+/**
+ * 延びた理由の帯を置く段。0が図の下端。打鍵の時間を延ばした項（同指の移動・全指の移動）は1ステップに1つなので同じ段に置き、
+ * 待機は打鍵の時間を延ばした項と同じステップに重なりうるので別の段に置く。
+ */
+const REASON_LANE: Readonly<Record<RateChartReasonKind, number>> = { sameFingerMovement: 0, allFingerMovement: 0, wait: 1 };
+
 export interface RateChartBand {
-  readonly kind: 'chain' | 'arpeggio';
+  readonly kind: RateChartBandKind;
   /** 帯の左端のx座標 */
   readonly x: number;
   readonly width: number;
+  /** 帯の上端のy座標 */
+  readonly y: number;
+  readonly height: number;
 }
 
 export interface RateChartTick {
@@ -83,8 +103,17 @@ export function rateChartVisiblePoints(allPoints: readonly PlaybackRateChartPoin
 }
 
 /** 点が、`kind`の帯に入るか。区間の左端の点は、手前の区間のステップなので帯に数えない。 */
-export function rateChartInBand(point: PlaybackRateChartPoint, kind: 'chain' | 'arpeggio', start: number): boolean {
-  return point.cursor > start && point[kind] === true;
+export function rateChartInBand(point: PlaybackRateChartPoint, kind: RateChartBandKind, start: number): boolean {
+  if (point.cursor <= start) return false;
+  switch (kind) {
+    case 'chain':
+    case 'arpeggio':
+    case 'wait':
+      return point[kind] === true;
+    case 'sameFingerMovement':
+    case 'allFingerMovement':
+      return point.lengthenedBy === kind;
+  }
 }
 
 /**
@@ -100,19 +129,44 @@ export function rateChartPositionAt(viewX: number, total: number, start = 0): nu
   return start + Math.round(chartPositionAt(viewX, total));
 }
 
+/** 帯の種類ごとの上端と高さ。ChainとArpeggioは図の縦いっぱい、延びた理由は下端の段。 */
+function bandVerticalOf(kind: RateChartBandKind): { y: number; height: number } {
+  if (kind === 'chain' || kind === 'arpeggio') return { y: RATE_CHART_MARGIN.top, height: PLOT_HEIGHT };
+  const bottom = RATE_CHART_MARGIN.top + PLOT_HEIGHT - REASON_LANE[kind] * RATE_CHART_REASON_LANE_HEIGHT;
+  return { y: bottom - RATE_CHART_REASON_LANE_HEIGHT, height: RATE_CHART_REASON_LANE_HEIGHT };
+}
+
+/** 延びた理由の帯の種類。凡例と表の列もこの順に並べる。 */
+export const RATE_CHART_REASON_KINDS: readonly RateChartReasonKind[] = ['sameFingerMovement', 'allFingerMovement', 'wait'];
+
+/** 帯の凡例と表の列見出しに出す名前。 */
+export const RATE_CHART_BAND_LABEL: Readonly<Record<RateChartBandKind, string>> = {
+  chain: 'Chain',
+  arpeggio: 'Arpeggio',
+  sameFingerMovement: '同指の移動',
+  allFingerMovement: '全指の移動',
+  wait: '待機',
+};
+
+/** 図に出す帯の種類。ChainとArpeggioは表示する種類（`display`）に含まれる時だけ、延びた理由は常に出す。 */
+export function rateChartBandKinds(display: RateChartDisplay): RateChartBandKind[] {
+  return [...(['chain', 'arpeggio'] as const).filter((kind) => display[kind]), ...RATE_CHART_REASON_KINDS];
+}
+
 /**
  * 連続する同じ種類の区間を1本の帯にまとめる。位置`c`の点は、ステップ`c`（位置`c-1`から`c`の間）を表す。
- * 表示する種類（`display`）に含まれない帯は作らない。`points`は`start`以上の位置の点で、帯のx座標は`start`を左端にして求める。
+ * 種類は`rateChartBandKinds`が決める。
+ * `points`は`start`以上の位置の点で、帯のx座標は`start`を左端にして求める。
  */
 function bandsOf(points: readonly PlaybackRateChartPoint[], start: number, total: number, display: RateChartDisplay): RateChartBand[] {
   const bands: RateChartBand[] = [];
-  for (const kind of ['chain', 'arpeggio'] as const) {
-    if (!display[kind]) continue;
+  for (const kind of rateChartBandKinds(display)) {
+    const vertical = bandVerticalOf(kind);
     let startPosition: number | undefined;
     const close = (endPosition: number) => {
       if (startPosition === undefined) return;
       const x = rateChartX(startPosition - start, total);
-      bands.push({ kind, x, width: rateChartX(endPosition - start, total) - x });
+      bands.push({ kind, x, width: rateChartX(endPosition - start, total) - x, ...vertical });
       startPosition = undefined;
     };
     for (const point of points) {
@@ -185,6 +239,43 @@ export function rateChartModel(
     actionDots: action.dots,
     bands: bandsOf(points, start, total, display),
   };
+}
+
+export type RateChartLegendKind = 'kana' | 'action' | RateChartBandKind;
+
+export interface RateChartLegendItem {
+  readonly kind: RateChartLegendKind;
+  readonly label: string;
+  /** 見本（線か帯）の左端のx座標。名前は見本の右に置く */
+  readonly x: number;
+}
+
+/** 凡例の見本の幅と、見本と名前の間・項目の間の空き（viewBoxの座標） */
+export const RATE_CHART_LEGEND_SWATCH_WIDTH = 18;
+export const RATE_CHART_LEGEND_LABEL_GAP = 6;
+const LEGEND_ITEM_GAP = 16;
+/** 凡例の字の大きさ（`playback-view.css`の`.playback-rate-legend text`）。全角の字はこの幅、他の字は約6割の幅として名前の幅を見積もる */
+const LEGEND_FONT_SIZE = 11;
+
+function legendLabelWidth(label: string): number {
+  let width = 0;
+  for (const char of label) width += char.charCodeAt(0) > 0xff ? LEGEND_FONT_SIZE : LEGEND_FONT_SIZE * 0.6;
+  return width;
+}
+
+/** 図の上の凡例。線の2つの後に、出す帯（`rateChartBandKinds`）を左から詰めて並べる。 */
+export function rateChartLegend(display: RateChartDisplay, kanaUnit: string): RateChartLegendItem[] {
+  const entries: { kind: RateChartLegendKind; label: string }[] = [
+    { kind: 'kana', label: `${kanaUnit}/秒` },
+    { kind: 'action', label: 'アクション/秒' },
+    ...rateChartBandKinds(display).map((kind) => ({ kind, label: RATE_CHART_BAND_LABEL[kind] })),
+  ];
+  let x = RATE_CHART_MARGIN.left;
+  return entries.map((entry) => {
+    const item = { ...entry, x };
+    x += RATE_CHART_LEGEND_SWATCH_WIDTH + RATE_CHART_LEGEND_LABEL_GAP + legendLabelWidth(entry.label) + LEGEND_ITEM_GAP;
+    return item;
+  });
 }
 
 /** かな/秒・アクション/秒の表示。値を出せない時は「—」。 */

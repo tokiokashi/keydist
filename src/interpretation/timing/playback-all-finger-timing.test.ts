@@ -109,6 +109,38 @@ test('全指律速ONは物理的に間に合わない移動だけ必要量を延
   assert.equal(advancePlayback(state, 0, analysis, schedule).cursor, 2);
 });
 
+test('時間表は、ステップの時間を1打の時間より長くした項を持ち、待機を挿入しても変えない', () => {
+  const analysis = analyzeStrokeStructure([
+    stroke(0, [press('LI', at('LI'))]),
+    stroke(1, [press('RI', at('RI'))]),
+    stroke(2, [press('LI', at('LI', 3))]),
+    stroke(3, [press('LI', at('LI', 5), { sfb: true, distance: 2 })]),
+  ]);
+
+  // 3打目は全指の移動の制約で400msまで延び、4打目は同指連続の移動の時間（2u=200ms）が1打の時間（100ms）より長い。
+  // 4打目は制約の時刻（400ms+2u=600ms）と同指連続の終わり（400ms+200ms）が同じなので、同指連続が決めたとみなす
+  const schedule = playbackTimingSchedule(analysis, 10, true, undefined, 1, { allFingerMovementDelay: true, geometry });
+  assert.deepEqual(
+    schedule.map((step) => step.lengthenedBy),
+    [undefined, undefined, 'allFingerMovement', 'sameFingerMovement'],
+  );
+  const withoutConstraint = playbackTimingSchedule(analysis, 10, true);
+  assert.deepEqual(
+    withoutConstraint.map((step) => step.lengthenedBy),
+    [undefined, undefined, undefined, 'sameFingerMovement'],
+  );
+  const waited = playbackTimingSchedule(analysis, 10, true, undefined, 1, { allFingerMovementDelay: true, geometry, waitGapsMs: [0, 0, 0, 50, 0] });
+  assert.deepEqual(
+    waited.map((step) => [step.lengthenedBy, step.waitMs]),
+    [
+      [undefined, undefined],
+      [undefined, undefined],
+      ['allFingerMovement', undefined],
+      ['sameFingerMovement', 50],
+    ],
+  );
+});
+
 test('同時押しの複数指移動は直列加算せず最も遅い指だけで律速する', () => {
   const analysis = analyzeStrokeStructure([stroke(0, [press('LI', at('LI', 3)), press('RI', at('RI', 2))])]);
 

@@ -358,7 +358,7 @@ test('時間表と速度の推移が、固定した値になる', () => {
   const fv = extractionOf(resolve('qwerty', 'fv'));
   assert.deepEqual(fv.schedule, [
     { strokeIndex: 0, startMs: 0, endMs: 800 },
-    { strokeIndex: 1, startMs: 800, endMs: 1694.427190999916 },
+    { strokeIndex: 1, startMs: 800, endMs: 1694.427190999916, lengthenedBy: 'sameFingerMovement' },
   ]);
   assert.deepEqual(rates(fv), [
     [0, undefined, undefined],
@@ -402,7 +402,7 @@ test('時間表と速度の推移が、固定した値になる', () => {
   const personal = extractionOf(resolve('qwerty', 'fv', 'en', EMPTY_SETTINGS_OVERRIDES, CALIBRATION));
   assert.deepEqual(personal.schedule, [
     { strokeIndex: 0, startMs: 0, endMs: 200 },
-    { strokeIndex: 1, startMs: 200, endMs: 511.8033988749895 },
+    { strokeIndex: 1, startMs: 200, endMs: 511.8033988749895, lengthenedBy: 'sameFingerMovement' },
   ]);
   assert.deepEqual(rates(personal), [
     [0, undefined, undefined],

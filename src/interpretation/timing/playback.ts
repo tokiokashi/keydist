@@ -776,7 +776,13 @@ export function playbackStrokeDurationMs(
   speedMultiplier = DEFAULT_PLAYBACK_SPEED_MULTIPLIER,
 ): number {
   const normalMs = playbackTransitionNormalMs(stroke, previousStroke, stepsPerSecond, calibration);
-  return playbackStrokeDurationFromNormalMs(stroke, normalMs, sameFingerDelay, calibration, speedMultiplier);
+  return playbackStrokeDurationFromNormalMs(stroke, normalMs, sameFingerDelay, calibration, speedMultiplier).ms;
+}
+
+interface StrokeDuration {
+  readonly ms: number;
+  /** 同指連続の移動の時間（§3.3）が、1打の時間より長くてステップの時間を決めたか。 */
+  readonly sameFingerMovement: boolean;
 }
 
 function playbackStrokeDurationFromNormalMs(
@@ -790,25 +796,30 @@ function playbackStrokeDurationFromNormalMs(
   sameFingerOverheadMs?: number,
   /** 同時押しのストロークのステップが足す同時押しの上乗せ。 */
   simultaneousMs = 0,
-): number {
+): StrokeDuration {
   const multiplier = Number.isFinite(speedMultiplier) && speedMultiplier > 0 ? speedMultiplier : DEFAULT_PLAYBACK_SPEED_MULTIPLIER;
   // 打鍵の上乗せと同時押しの上乗せは1打の時間の側にだけ足す。指の移動の時間には足さない。
   const baseMs = Math.max(PLAYBACK_MIN_STEP_MS, normalMs + overheadMs + simultaneousMs);
-  if (!stroke || !sameFingerDelay) return baseMs / multiplier;
+  const strokeOnly: StrokeDuration = { ms: baseMs / multiplier, sameFingerMovement: false };
+  if (!stroke || !sameFingerDelay) return strokeOnly;
 
   const sfbPresses = stroke.presses.filter((press) => press.sfb);
-  if (sfbPresses.length === 0) return baseMs / multiplier;
+  if (sfbPresses.length === 0) return strokeOnly;
 
   const sameFingerDistance = Math.max(1, ...sfbPresses.map((press) => press.distance));
   if (calibration) {
     const movementMs = playbackSameFingerMovementMs(stroke, calibration) ?? 0;
     // 同指連続の値を持つ時は、1打の時間と指の移動の時間の遅い方の外に足す。
     if (sameFingerOverheadMs !== undefined) {
-      return Math.max(PLAYBACK_MIN_STEP_MS, Math.max(normalMs, movementMs) + sameFingerOverheadMs + simultaneousMs) / multiplier;
+      return {
+        ms: Math.max(PLAYBACK_MIN_STEP_MS, Math.max(normalMs, movementMs) + sameFingerOverheadMs + simultaneousMs) / multiplier,
+        sameFingerMovement: movementMs > normalMs,
+      };
     }
-    return Math.max(baseMs, movementMs) / multiplier;
+    return { ms: Math.max(baseMs, movementMs) / multiplier, sameFingerMovement: movementMs > baseMs };
   }
-  return Math.max(baseMs, normalMs * sameFingerDistance) / multiplier;
+  const movementMs = normalMs * sameFingerDistance;
+  return { ms: Math.max(baseMs, movementMs) / multiplier, sameFingerMovement: movementMs > baseMs };
 }
 
 /**
@@ -823,6 +834,18 @@ export function playbackStepDurationMs(
   calibration?: PlaybackCalibration,
   speedMultiplier = DEFAULT_PLAYBACK_SPEED_MULTIPLIER,
 ): number {
+  return playbackStepDuration(analysis, strokeIndex, stepsPerSecond, sameFingerDelay, calibration, speedMultiplier).ms;
+}
+
+/** ステップの時間と、同指連続の移動の時間がその時間を決めたか。 */
+function playbackStepDuration(
+  analysis: PlaybackTimingAnalysis,
+  strokeIndex: number,
+  stepsPerSecond: PlaybackStepsPerSecond,
+  sameFingerDelay: boolean,
+  calibration: PlaybackCalibration | undefined,
+  speedMultiplier: number,
+): StrokeDuration {
   const stroke = analysis.strokes[strokeIndex];
   const normalMs = playbackTransitionNormalMsFromAnalysis(analysis, strokeIndex, stepsPerSecond, calibration);
   return playbackStrokeDurationFromNormalMs(
@@ -883,7 +906,15 @@ export interface PlaybackTimingStep {
    * 時刻をずらした後の差から計算し直すと浮動小数の誤差が出るので、値として持つ。持たない時は`endMs - startMs - waitMs`。
    */
   typingMs?: number;
+  /**
+   * ステップの打鍵の時間を、1打の時間より長くした項（`spec/playback-timing.md` §4.1）。
+   * 同指連続の移動の時間（§3.3）か、全指の移動時間による制約（§3.8）。1打の時間で決まったステップは持たない。
+   */
+  lengthenedBy?: PlaybackStepLengthening;
 }
+
+/** ステップの打鍵の時間を、1打の時間より長くした項。 */
+export type PlaybackStepLengthening = 'sameFingerMovement' | 'allFingerMovement';
 
 export interface PlaybackTimingOptions {
   /** 全指の物理移動が間に合う時刻までStrokeを遅らせる。引数を省略した時はfalse（画面の既定は`DEFAULT_PLAYBACK_ALL_FINGER_MOVEMENT_DELAY`が決める）。 */
@@ -944,6 +975,9 @@ export function playbackTimingSchedule(
   return insertWaits(typing, options.waitGapsMs);
 }
 
+/** 全指の移動時間による制約が、ステップの時間を延ばしたとみなす遅れの下限 [ミリ秒]。浮動小数の誤差を延びとみなさない。 */
+const ALL_FINGER_LENGTHENED_EPSILON_MS = 1e-6;
+
 /** 打鍵の時間だけを累積したschedule。待機は含まない。 */
 function playbackTypingSchedule(
   analysis: PlaybackTimingAnalysis,
@@ -954,15 +988,18 @@ function playbackTypingSchedule(
   options: PlaybackTimingOptions,
 ): PlaybackTimingStep[] {
   const baseDurations = analysis.strokes.map((_stroke, strokeIndex) =>
-    playbackStepDurationMs(analysis, strokeIndex, stepsPerSecond, sameFingerDelay, calibration, speedMultiplier),
+    playbackStepDuration(analysis, strokeIndex, stepsPerSecond, sameFingerDelay, calibration, speedMultiplier),
   );
+  const stepOf = (strokeIndex: number, startMs: number, endMs: number, lengthenedBy: PlaybackStepLengthening | undefined): PlaybackTimingStep =>
+    lengthenedBy === undefined ? { strokeIndex, startMs, endMs } : { strokeIndex, startMs, endMs, lengthenedBy };
+  const sameFingerOf = (strokeIndex: number) => (baseDurations[strokeIndex].sameFingerMovement ? 'sameFingerMovement' : undefined);
 
   if (!options.allFingerMovementDelay) {
     let atMs = 0;
-    return baseDurations.map((durationMs, strokeIndex) => {
+    return baseDurations.map((duration, strokeIndex) => {
       const startMs = atMs;
-      atMs += durationMs;
-      return { strokeIndex, startMs, endMs: atMs };
+      atMs += duration.ms;
+      return stepOf(strokeIndex, startMs, atMs, sameFingerOf(strokeIndex));
     });
   }
 
@@ -981,7 +1018,8 @@ function playbackTypingSchedule(
 
   for (const [strokeIndex, stroke] of analysis.strokes.entries()) {
     const startMs = atMs;
-    let endMs = startMs + baseDurations[strokeIndex];
+    const baseEndMs = startMs + baseDurations[strokeIndex].ms;
+    let endMs = baseEndMs;
 
     // actual Pressだけが新しい移動要求。held-trigger/continueは後段で占有時間だけ延ばす。
     for (const press of stroke.presses) {
@@ -989,7 +1027,10 @@ function playbackTypingSchedule(
       endMs = Math.max(endMs, freeAtMs[press.finger] + moveMs);
     }
 
-    schedule.push({ strokeIndex, startMs, endMs });
+    // 同指連続では、制約の時刻と§3.3の移動の時間が同じ式の値になり、浮動小数の誤差で制約の側がわずかに遅れることがある。
+    // 誤差より大きく遅れた時だけ、制約が時間を延ばしたとみなす。
+    const allFingerLengthened = endMs - baseEndMs > ALL_FINGER_LENGTHENED_EPSILON_MS;
+    schedule.push(stepOf(strokeIndex, startMs, endMs, allFingerLengthened ? 'allFingerMovement' : sameFingerOf(strokeIndex)));
     atMs = endMs;
 
     const pressedFingers = new Set(stroke.presses.map((press) => press.finger));
@@ -1023,7 +1064,7 @@ function insertWaits(typing: PlaybackTimingStep[], gapsMs: readonly number[] | u
     shiftMs += waitMs;
     const endMs = step.endMs + shiftMs;
     const typingMs = Math.max(0, step.endMs - step.startMs);
-    return waitMs > 0 ? { strokeIndex: step.strokeIndex, startMs, endMs, waitMs, typingMs } : { strokeIndex: step.strokeIndex, startMs, endMs, typingMs };
+    return { ...step, startMs, endMs, ...(waitMs > 0 ? { waitMs } : {}), typingMs };
   });
 }
 
@@ -1134,6 +1175,10 @@ export interface PlaybackRateChartPoint {
   actionsPerSecond?: number;
   chain?: boolean;
   arpeggio?: boolean;
+  /** この位置までのステップの打鍵の時間を、1打の時間より長くした項（`PlaybackTimingStep.lengthenedBy`）。 */
+  lengthenedBy?: PlaybackStepLengthening;
+  /** この位置までのステップが待機（§3.9）を持つか。 */
+  wait?: boolean;
 }
 
 function playbackRecentRateWindow(
@@ -1400,6 +1445,7 @@ export function playbackRateChartData(
         : recent && recent.durationMs > 0
           ? ((recent.end - recent.start) * 1000) / recent.durationMs
           : undefined;
+    const step = schedule?.[cursor - 1];
     points.push({
       cursor,
       inputText: ewma?.inputText ?? (recent ? playbackRateWindowInputText(strokes, recent) : ''),
@@ -1407,6 +1453,8 @@ export function playbackRateChartData(
       ...(actionsPerSecond === undefined ? {} : { actionsPerSecond }),
       chain: inChain[cursor - 1] === 1,
       arpeggio: analysis.annotations[cursor - 1]?.inArpeggio ?? false,
+      ...(step?.lengthenedBy === undefined ? {} : { lengthenedBy: step.lengthenedBy }),
+      ...((step?.waitMs ?? 0) > 0 ? { wait: true } : {}),
     });
   }
   return points;
