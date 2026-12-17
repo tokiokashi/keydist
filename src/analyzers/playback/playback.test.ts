@@ -337,7 +337,7 @@ test('既定と違う計算の知らせ: 使われない項目は挙げず、個
   // 個人速度で計算している間、基準速度は数値に入らない。再生倍率は入る
   assert.deepEqual(notes({ stepsPerSecond: 2, speedMultiplier: 3 }, 'applied').changes, ['再生倍率: 3倍']);
   assert.deepEqual(notes({ sameFingerDelay: false, allFingerMovementDelay: false, applyPersonalSpeed: false }, 'not-applied').changes, [
-    '同じ指の移動時間を考慮しない',
+    '同指の移動時間を考慮しない',
     '全指の移動時間を考慮しない',
     '個人速度を適用しない',
   ]);
@@ -492,7 +492,7 @@ const CALIBRATION: PlaybackCalibration = {
 
 const STEP_ENDS = (extracted: PlaybackExtracted) => extracted.schedule.map((step) => step.endMs);
 
-test('基準速度・再生倍率・同じ指の移動時間の考慮の設定が、再生の時間表に届く', () => {
+test('基準速度・再生倍率・同指の移動時間の考慮の設定が、再生の時間表に届く', () => {
   // 条件: 配列qwerty・物理配列row-staggered・テキスト「fjdk」（どの隣り合うステップも指が違う）。既定は800ms。
   const fjdk = resolve('qwerty', 'fjdk');
   assert.deepEqual(STEP_ENDS(extractionOf(fjdk)), [800, 1600, 2400, 3200]);
@@ -502,7 +502,7 @@ test('基準速度・再生倍率・同じ指の移動時間の考慮の設定�
   // 再生倍率2は最後に掛かる → 400ms
   const doubled = extractionOf(fjdk, { speedMultiplier: 2 });
   assert.deepEqual(STEP_ENDS(doubled), [400, 800, 1200, 1600]);
-  // 同じ指の移動時間を考慮しなければ、同指連続のステップも800msになる（テキスト「fv」）
+  // 同指の移動時間を考慮しなければ、同指連続のステップも800msになる（テキスト「fv」）
   const fv = resolve('qwerty', 'fv');
   const off = extractionOf(fv, { sameFingerDelay: false, allFingerMovementDelay: false });
   assert.deepEqual(STEP_ENDS(off), [800, 1600]);
@@ -619,10 +619,10 @@ test('既定と違う計算の知らせ: 打鍵の上乗せは、時間に入る
       undefined,
       ALL_OVERHEAD_USE,
     ).keystrokeOverheadInUse;
-  // 同指連続の値だけの時は、同じ指の移動時間を考慮する時だけ時間に入る
+  // 同指連続の値だけの時は、同指の移動時間を考慮する時だけ時間に入る
   assert.equal(notes(true, { sfb: 40 }), true);
   assert.equal(notes(false, { sfb: 40 }), false);
-  // 他の種類の値は、同じ指の移動時間の考慮によらず時間に入る
+  // 他の種類の値は、同指の移動時間の考慮によらず時間に入る
   for (const kind of ['arpeggio', 'chain', 'other', 'repeat'] as const) {
     assert.equal(notes(true, { [kind]: 40 }), true, kind);
     assert.equal(notes(false, { [kind]: 40 }), true, kind);
@@ -968,7 +968,7 @@ test('配列図の表示の7項目は、既定と違う時だけURLに書き、�
   }
 });
 
-test('同指移動の動的表示: 設定が真の時だけ、同じ指の移動元から移動先への動きが出る', () => {
+test('同指の移動の動的表示: 設定が真の時だけ、同指の移動元から移動先への動きが出る', () => {
   const off = frameAt('qwerty', 'fv', 2);
   assert.deepEqual(off.frame.motions, []);
   const on = frameAt('qwerty', 'fv', 2, { showSameFingerMotion: true });
@@ -1332,7 +1332,7 @@ test('既定と違う計算の知らせ: 打鍵の上乗せは、再生するス
   // 続け打ちの値は、続け打ちのステップがある時だけ入る
   assert.equal(notesOf('fjdk', { repeat: 40 }), false);
   assert.equal(notesOf('ff', { repeat: 40 }), true);
-  // 同じ指の移動時間を考慮しない時、同指連続のステップは構造の種類の値で判定する
+  // 同指の移動時間を考慮しない時、同指連続のステップは構造の種類の値で判定する
   assert.equal(notesOf('edc', { sfb: 40 }, { sameFingerDelay: false }), false);
   assert.equal(notesOf('edc', { sfb: 40, other: 10 }, { sameFingerDelay: false }), true);
 });

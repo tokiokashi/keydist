@@ -46,7 +46,7 @@ export function playbackCalculationNotes(
   const defaults = DEFAULT_PLAYBACK_OPTIONS;
   const personalSpeedInUse = personalSpeedUse === 'applied';
   // 「足している」は、保存値が0でない上乗せを持ち、かつ再生するステップの中にその上乗せを式に入れるステップがある時。
-  // 時間に入る種類は、続け打ちと構造の種類が常に、同指連続が同じ指の移動時間を考慮する時だけ。
+  // 時間に入る種類は、続け打ちと構造の種類が常に、同指連続が同指の移動時間を考慮する時だけ。
   const keystrokeOverheadInUse = personalSpeedInUse && keystrokeOverheadAdds(calibration, options.sameFingerDelay) && overheadUse.keystroke;
   const simultaneousOverheadInUse = personalSpeedInUse && simultaneousOverheadAdds(calibration) && overheadUse.simultaneous;
   const changes: string[] = [];
@@ -55,7 +55,7 @@ export function playbackCalculationNotes(
   }
   if (options.speedMultiplier !== defaults.speedMultiplier) changes.push(`再生倍率: ${options.speedMultiplier}倍`);
   if (options.sameFingerDelay !== defaults.sameFingerDelay) {
-    changes.push(options.sameFingerDelay ? '同じ指の移動時間を考慮する' : '同じ指の移動時間を考慮しない');
+    changes.push(options.sameFingerDelay ? '同指の移動時間を考慮する' : '同指の移動時間を考慮しない');
   }
   if (options.allFingerMovementDelay !== defaults.allFingerMovementDelay) {
     changes.push(options.allFingerMovementDelay ? '全指の移動時間を考慮する' : '全指の移動時間を考慮しない');
