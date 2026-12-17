@@ -110,6 +110,8 @@ const SPECS: Readonly<Record<ComparisonColumnId, AxisNameSpec>> = {
   alternationRuns: {},
   alternationMeanLength: {},
   alternationMaxLength: {},
+  triggerParticipationRate: { unit: '%' },
+  triggerSameHandRate: { unit: '%' },
   rollActionShare: { unit: '%' },
   arpeggioActionShare: { unit: '%' },
   redirectPivotShare: { unit: '%' },

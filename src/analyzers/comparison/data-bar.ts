@@ -62,6 +62,9 @@ export const COMPARISON_BAR_SCALE: Readonly<Record<ComparisonColumnId, Compariso
   alternationRuns: 'zero',
   alternationMeanLength: 'zero',
   alternationMaxLength: 'zero',
+  // 切り替えのキーの割合（%）。値が無い行（切り替えのキーを使ったアクションが無い）はバーを出さない。
+  triggerParticipationRate: 'zero',
+  triggerSameHandRate: 'zero',
   // 打鍵の構造の割合（%）。0は該当が無い。
   rollActionShare: 'zero',
   arpeggioActionShare: 'zero',
