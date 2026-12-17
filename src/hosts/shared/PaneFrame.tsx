@@ -45,8 +45,8 @@ export interface PaneFrameProps {
    * 狭い時は効かず、ペインの幅に縮む。
    */
   readonly recommendedWidthRem: number;
-  /** 個別画面ではペインのAnalyzer名がページのh1になる。Workspaceでは2。 */
-  readonly headingLevel?: 1 | 2 | undefined;
+  /** 個別画面ではペインのAnalyzer名がページのh1になる。Workspaceでは2、トップの節の中に置く時は3。 */
+  readonly headingLevel?: 1 | 2 | 3 | undefined;
   /**
    * 読み上げ用の名前に添える対象の名前（「Bigram Flow — QWERTY」）。Workspaceでは
    * 解析設定の小窓にも出す（どのペインの設定か分かるように）。
@@ -98,6 +98,8 @@ export interface PaneFrameProps {
   readonly conditionRows: readonly ConditionSummaryRow[];
   /** 条件のモーダルが全体のレベルの条件を書き換えるための手持ち。 */
   readonly conditionEditor: ConditionEditorContext;
+  /** 条件の要約を読むだけにする（`ConditionSummary`の`readOnly`）。 */
+  readonly conditionReadOnly?: boolean | undefined;
   /** 数値の出どころとして条件の要約に添える項目（読みの辞書の名前と版など）。条件の設定値ではないので、行とは別に渡す。 */
   readonly conditionProvenance?: readonly ConditionProvenanceItem[] | undefined;
   /**
@@ -196,6 +198,7 @@ export function PaneFrame({
   header,
   conditionRows,
   conditionEditor,
+  conditionReadOnly = false,
   conditionTargetDiffs,
   conditionProvenance,
   reading,
@@ -232,7 +235,7 @@ export function PaneFrame({
       ? describeEngineRequestError(engineState.error)
       : undefined;
   const paneName = targetName === undefined ? name : `${name} — ${targetName}`;
-  const Heading = headingLevel === 1 ? 'h1' : 'h2';
+  const Heading = headingLevel === 1 ? 'h1' : headingLevel === 3 ? 'h3' : 'h2';
   const nameInLead = useContext(PaneNameInLeadContext);
   const headerLead = useContext(PaneHeaderLeadContext);
   // 文字で出せるかを見出しの実際の幅から測る。先頭を持つ見出し（Workspaceのペイン）と、名前の行に出す個別画面の見出しが対象
@@ -295,6 +298,7 @@ export function PaneFrame({
       provenance={conditionProvenance}
       editor={conditionEditor}
       compact={nameInLead}
+      readOnly={conditionReadOnly}
     />
   );
 
