@@ -705,15 +705,15 @@ directed finger-pair / cross-hand Calibrationはすでに `T(i)` のbase duratio
 構造ラベルや表示設定から別のdurationを足さない（待機は設定の項目で、§3.9の規則で足す）。
 再生・速度の移動平均・指位置表示は同じ確定scheduleを再利用し、描画フレームごとに全StrokeのTimingを再計算しない。
 
-各ステップは、打鍵の時間を1打の時間より長くした項 `lengthenedBy` を持つ。値は次の2つで、どちらでもないステップは持たない。
+各ステップは打鍵の時間を1打の時間より長くした項 `lengthenedBy` を持つ。値は次の2つで、どちらでもないステップは持たない。
 
-- `sameFingerMovement`: §3.3 の同指連続の移動の時間が、1打の時間より長く、ステップの時間を決めた。個人速度がある時は、`s` を持つ式では `movementMs > normalMs`、`s` を持たない式では `movementMs > max(MIN_STEP_MS, normalMs + o + c)` のステップである。個人速度が無い時は、`normalMs × d` が `max(MIN_STEP_MS, normalMs)` より長いステップである
+- `sameFingerMovement`: §3.3 の同指連続の移動の時間が1打の時間より長く、ステップの時間を決めた。個人速度がある時は、`s` を持つ式では `movementMs > normalMs`、`s` を持たない式では `movementMs > max(MIN_STEP_MS, normalMs + o + c)` のステップである。個人速度が無い時は、`normalMs × d` が `max(MIN_STEP_MS, normalMs)` より長いステップである
 - `allFingerMovement`: §3.8 の制約で、`end(i)` が `baseEnd(i)` より遅くなった。同指連続では制約の時刻と §3.3 の時間が同じ式の値になり、浮動小数の誤差で制約の側がわずかに遅れることがある。そのため、遅れが `1e-6` ミリ秒以下のステップは制約で延びたとみなさず、§3.3 の判定に従う
 
 `lengthenedBy` は時間を決めた項を記録するだけで、時間の値を変えない。
 打鍵の上乗せ（§3.1.1）と同時押しの上乗せ（§3.1.2）は、当てはまるステップすべてに足す値で、1打の時間の側に入るので、項にしない。
 待機は `waitMs` で表し、`lengthenedBy` には入れない。待機は打鍵の時間の外に足すので、同じステップが `lengthenedBy` と `waitMs` の両方を持つことがある。
-速度の推移の各点は、その点までのステップの `lengthenedBy` と、`waitMs` を持つかを持ち、速度グラフはこれを帯で示す。
+速度の推移の各点は、その点までのステップの `lengthenedBy` と待機の有無を持つ。待機の有無は、そのステップが `waitMs` を持つかで決める。速度グラフはこの2つを帯で示す。
 
 指位置表示の準備時間は、この**確定済みscheduleを読むだけの表示機能**とする。
 準備時間を `π`、次にその指が実際にPressする時刻を `T`、現在位置から次位置までの
