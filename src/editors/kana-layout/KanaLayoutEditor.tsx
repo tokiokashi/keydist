@@ -1,4 +1,5 @@
 import { useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { builtInLayoutsOf, contentOfBuiltInLayout } from '#input/layouts/builtin-duplicate.ts';
 import { blankFaceLayoutDraft, contentOfFaceLayout, draftOf } from '#input/layouts/face-layout-edit.ts';
 import type { FaceLayoutContent, KanaLayoutContent } from '#input/layouts/face-layout-file.ts';
 import { importKanaLayoutFile } from '#input/layouts/import.ts';
@@ -14,6 +15,8 @@ import { KANA_LAYOUT_LABEL } from './label.ts';
 import './kana-layout.css';
 
 const NEW = 'new';
+/** 一覧に並べる組み込みのかな配列。編集はできず、複製だけができる。 */
+const BUILT_IN_LAYOUTS = builtInLayoutsOf('kana');
 
 export interface KanaLayoutEditorProps {
   /** 自作の配列。かなの種類の面の形だけを一覧に出す。 */
@@ -125,9 +128,11 @@ export function KanaLayoutEditor({
 
   const editable = useMemo(() => layouts.filter(isKanaFaceUserLayout), [layouts]);
 
+  const builtIn = BUILT_IN_LAYOUTS.find((candidate) => candidate.id === selectedId);
+  const builtInContent = useMemo(() => (builtIn === undefined ? undefined : contentOfBuiltInLayout(builtIn)), [builtIn]);
   // 選んでいた配列が元に戻すなどで無くなった時は、先頭の配列（無ければ新規作成）に移る
-  const layout = selectedId === NEW ? undefined : (editable.find((candidate) => candidate.id === selectedId) ?? editable[0]);
-  const isNew = layout === undefined;
+  const layout = selectedId === NEW || builtIn !== undefined ? undefined : (editable.find((candidate) => candidate.id === selectedId) ?? editable[0]);
+  const isNew = layout === undefined && builtIn === undefined;
 
   const initial = useMemo(() => {
     if (layout !== undefined) return draftOf(contentOfFaceLayout(layout));
@@ -146,11 +151,12 @@ export function KanaLayoutEditor({
     }
   };
 
-  // 保存済みの中身を写す。編集中で保存していない変更は写さない
+  // 保存済みの中身を写す。編集中で保存していない変更は写さない。組み込みの配列は、複製できる配列だけを写す
   const duplicate = () => {
-    if (layout === undefined) return;
+    const source = layout !== undefined ? contentOfFaceLayout(layout) : builtInContent?.ok === true ? builtInContent.content : undefined;
+    if (source === undefined) return;
     const id = newUserLayoutId();
-    onCreate(id, { ...contentOfFaceLayout(layout), name: copiedLayoutName(layout.name) });
+    onCreate(id, { ...source, name: copiedLayoutName(source.name) });
     setSelectedId(id);
   };
 
@@ -181,20 +187,29 @@ export function KanaLayoutEditor({
       {!ready ? null : (
         <>
           <div className="face-layout-actions">
-            {editable.length === 0 ? null : (
-              <label>
-                編集する配列
-                <select value={layout?.id ?? NEW} data-kana-pick onChange={(event) => setSelectedId(event.currentTarget.value)}>
-                  {editable.map((item) => (
+            <label>
+              配列
+              <select value={builtIn?.id ?? layout?.id ?? NEW} data-kana-pick onChange={(event) => setSelectedId(event.currentTarget.value)}>
+                {editable.length === 0 && !isNew ? null : (
+                  <optgroup label="自作">
+                    {editable.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                    {isNew ? <option value={NEW}>新しい配列</option> : null}
+                  </optgroup>
+                )}
+                <optgroup label="組み込み">
+                  {BUILT_IN_LAYOUTS.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name}
                     </option>
                   ))}
-                  {isNew ? <option value={NEW}>新しい配列</option> : null}
-                </select>
-              </label>
-            )}
-            <button type="button" data-kana-duplicate disabled={isNew} onClick={duplicate}>
+                </optgroup>
+              </select>
+            </label>
+            <button type="button" data-kana-duplicate disabled={isNew || builtInContent?.ok === false} onClick={duplicate}>
               複製
             </button>
             <button
@@ -246,21 +261,25 @@ export function KanaLayoutEditor({
               )}
             </div>
           )}
-          <h2>{isNew ? '新しい配列' : layout.name}</h2>
-          <FaceLayoutForm
-            key={formKey}
-            initial={initial}
-            fingerAssignments={fingerAssignments}
-            isNew={isNew}
-            onSubmit={submit}
-            onDownload={onDownload}
-            renderAfterFaces={(context) => <CompositionFields {...context} />}
-            renderAfterHome={(context) => <CoverageSection {...context} />}
-            renderMeasure={(content) =>
-              renderDraftMeasure({ savedLayoutId: layout?.id, draft: content === undefined ? undefined : { form: 'face', content } })
-            }
-            renderAfterJson={(context) => <GoogleImeTableSection {...context} onDownload={onDownloadTable} />}
-          />
+          <h2>{builtIn?.name ?? layout?.name ?? '新しい配列'}</h2>
+          {builtIn !== undefined ? (
+            <p className="face-layout-note">組み込みの配列のため、編集できません。</p>
+          ) : (
+            <FaceLayoutForm
+              key={formKey}
+              initial={initial}
+              fingerAssignments={fingerAssignments}
+              isNew={isNew}
+              onSubmit={submit}
+              onDownload={onDownload}
+              renderAfterFaces={(context) => <CompositionFields {...context} />}
+              renderAfterHome={(context) => <CoverageSection {...context} />}
+              renderMeasure={(content) =>
+                renderDraftMeasure({ savedLayoutId: layout?.id, draft: content === undefined ? undefined : { form: 'face', content } })
+              }
+              renderAfterJson={(context) => <GoogleImeTableSection {...context} onDownload={onDownloadTable} />}
+            />
+          )}
         </>
       )}
     </article>

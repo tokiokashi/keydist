@@ -86,3 +86,4 @@
 | [0044](0044-text-set-prepared-by-host.md) | 複数のテキストを測るAnalyzerには、器が読みに直したテキストの組を渡し、抽出がテキストごとにTraceを頼む | 採用 |
 | [0045](0045-measure-layout-draft-in-substituted-catalog.md) | 配列の編集画面の下書きは、計算の対象の種類に足さず、保存済みの配列と同じidで中身を差し替えたカタログで測る | 採用 |
 | [0046](0046-trigger-columns-absent-without-trigger-strokes.md) | 切り替えのキーの参加率と同手率を比較表の列にし、切り替えのキーを使ったアクションが無い配列は値を持たない | 採用 |
+| [0047](0047-duplicate-builtin-layouts-by-rebuild-comparison.md) | 組み込みの配列は、写した中身から組み立て直した配列が元と同じになる時だけ、自作の面の形の配列として複製する | 採用 |
