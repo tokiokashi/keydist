@@ -58,7 +58,7 @@ test('computeScatterExtraction: 解決できたメンバーは比較表の列の
   const failedRow = extracted.rows.find((row) => row.targetKey === 'setup:setup-deleted');
   assert.equal(okRow?.kind, 'ok');
   if (okRow?.kind === 'ok') {
-    assert.deepEqual(okRow.values, computeComparisonRowValues(metrics, trace));
+    assert.deepEqual(okRow.values, computeComparisonRowValues(metrics, trace, analysis));
     assert.equal(okRow.inputChars, 'hello world'.length);
   }
   assert.equal(failedRow?.kind, 'failed');

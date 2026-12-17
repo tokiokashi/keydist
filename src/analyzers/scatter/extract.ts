@@ -53,7 +53,7 @@ function memberToRow(member: AnalyzerSetMember): ScatterOkRow {
   return {
     kind: 'ok',
     targetKey: analysisTargetKey(member.target),
-    values: computeComparisonRowValues(member.metrics, member.trace),
+    values: computeComparisonRowValues(member.metrics, member.trace, member.analysis),
     inputChars: member.trace.inputChars,
   };
 }

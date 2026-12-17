@@ -143,7 +143,7 @@ test('computeMemberSeries: 既定のNの点は、一覧の全指標でメンバ�
       remember: noRemember,
     });
     const values = series.points.find((point) => point.windowSize === input.tracePolicy.windowSize)!.values;
-    const comparison = computeComparisonRowValues(metrics, traceResult.trace);
+    const comparison = computeComparisonRowValues(metrics, traceResult.trace, cache.getInterpretation(input).analysis);
     assert.deepEqual(
       values,
       {

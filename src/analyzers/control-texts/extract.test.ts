@@ -53,7 +53,11 @@ function extractRow(layoutId: string, text: string, language: 'ja' | 'en'): { ro
 function comparisonValues(input: ResolvedInput, text: string): ControlColumnValues {
   const cache = createEngineCache();
   const changed = { ...input, text };
-  const values = computeComparisonRowValues(cache.getInterpretation(changed).metrics, cache.getTrace(changed).trace);
+  const values = computeComparisonRowValues(
+    cache.getInterpretation(changed).metrics,
+    cache.getTrace(changed).trace,
+    cache.getInterpretation(changed).analysis,
+  );
   return Object.fromEntries(CONTROL_COLUMN_IDS.map((id) => [id, values[id]])) as ControlColumnValues;
 }
 
