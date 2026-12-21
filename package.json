@@ -39,8 +39,8 @@
     "motion": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-grid-layout": "^2.4.0",
-    "react-resizable": "^4.0.2",
+    "react-grid-layout": "^3.1.0",
+    "react-resizable": "^5.0.0",
     "valibot": "^1.6.0"
   },
   "devDependencies": {
@@ -49,7 +49,7 @@
     "@playwright/test": "^1.65.2",
     "@tanstack/router-cli": "^1.168.2",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^6.3.1",
     "nitro": "^3.0.260903-beta",
